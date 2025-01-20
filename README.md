@@ -40,5 +40,5 @@ The backend is running using `tsx --watch`, and is mounting your local project t
 _When you are done developing, just simply run the command below to clean up the containers_
 
 ```
-docker-compose down
+docker-compose down -v
 ```
