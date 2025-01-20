@@ -1,5 +1,5 @@
 import express from 'express';
-import baseRouter from './baseRouter.ts';
+import baseRouter from './base.router.ts';
 import { LOGGER } from 'logger.ts';
 
 const app = express();

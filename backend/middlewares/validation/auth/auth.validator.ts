@@ -1,7 +1,7 @@
 import { RequestHandler } from 'express';
 import { isValidPhoneNumber } from 'libphonenumber-js';
 import { LOGGER } from 'logger.ts';
-import { AuthRoutes } from 'routes/authRouter.ts';
+import { AuthRoutes } from 'routes/auth.router.ts';
 import { z, ZodError } from 'zod';
 
 const signUpSchema = z.object({

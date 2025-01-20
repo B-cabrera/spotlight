@@ -1,6 +1,6 @@
-import { signUserUp } from 'controllers/authController.ts';
+import { signUserUp } from 'controllers/auth.controller.ts';
 import { Router } from 'express';
-import { validateAuthData } from 'middlewares/validation/auth/authValidator.ts';
+import { validateAuthData } from 'middlewares/validation/auth/auth.validator.ts';
 
 export enum AuthRoutes {
   SIGNUP = '/signup',
