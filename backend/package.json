@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "music discovery app",
   "scripts": {
-    "dev-server": "npx tsx --watch routes/index.ts"
+    "dev-server": "npx tsx --watch src/routes/index.ts"
   },
   "repository": {
     "type": "git",
@@ -20,6 +20,7 @@
     "drizzle-kit": "^0.30.2",
     "eslint": "^9.18.0",
     "globals": "^15.14.0",
+    "jest": "^29.7.0",
     "prettier": "3.4.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.3",
