@@ -42,3 +42,7 @@ _When you are done developing, just simply run the command below to clean up the
 ```
 docker-compose down -v
 ```
+
+### Tests
+
+When starting up the containers, the unit tests will run automatically. If you would like more info on the test coverage results, open the index.html file in the coverage folder.
