@@ -1,0 +1,35 @@
+import { RequestHandler } from 'express';
+import { isValidPhoneNumber } from 'libphonenumber-js';
+import { LOGGER } from 'logger.ts';
+import { AuthRoutes } from 'routes/authRouter.ts';
+import { z, ZodError } from 'zod';
+
+const signUpSchema = z.object({
+  phoneNumber: z
+    .string({
+      required_error: 'Phone number is required',
+      invalid_type_error: 'Phone number must be a string',
+    })
+    .refine((number) => isValidPhoneNumber(`+${number}`), { message: 'Invalid phone number.' }),
+});
+
+export const validateAuthData: RequestHandler = (req, res, next) => {
+  try {
+    switch (req.path) {
+      case AuthRoutes.SIGNUP:
+        signUpSchema.parse(req.body);
+        break;
+    }
+
+    next();
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const validationErrors = error.errors.map((err) => err.message);
+      res.status(400).send({ validationErrors });
+      return;
+    }
+
+    LOGGER.error(error);
+    res.status(500).send();
+  }
+};

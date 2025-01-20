@@ -1,9 +1,8 @@
 import { Router } from 'express';
+import authRouter from './authRouter.ts';
 
 const baseRouter = Router();
 
-baseRouter.get('/', (_, res) => {
-  res.send('This is a new response!!');
-});
+baseRouter.use('/auth', authRouter);
 
 export default baseRouter;
