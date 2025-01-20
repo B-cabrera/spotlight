@@ -1,4 +1,5 @@
 import { RequestHandler } from 'express';
+import { StatusCodes } from 'http-status-codes';
 import { isValidPhoneNumber } from 'libphonenumber-js';
 import { LOGGER } from 'logger.ts';
 import { AuthRoutes } from 'routes/auth.router.ts';
@@ -25,11 +26,11 @@ export const validateAuthData: RequestHandler = (req, res, next) => {
   } catch (error) {
     if (error instanceof ZodError) {
       const validationErrors = error.errors.map((err) => err.message);
-      res.status(400).send({ validationErrors });
+      res.status(StatusCodes.BAD_REQUEST).send({ validationErrors });
       return;
     }
 
     LOGGER.error(error);
-    res.status(500).send();
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).send();
   }
 };
