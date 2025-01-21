@@ -11,7 +11,10 @@ const config: Config = {
   coverageDirectory: 'coverage',
   coverageProvider: 'v8',
   coverageThreshold: undefined, // will set later...
-  coverageReporters: ['html', 'json'],
+  coverageReporters: ['html', 'json', 'text'],
+  testMatch: ['<rootDir>/tst/**/*.test.ts'],
+  preset: 'ts-jest',
+  collectCoverageFrom: ['<rootDir>/src/**', '!<rootDir>/src/db/**', '!<rootDir>/src/routes/**'],
 };
 
 export default config;

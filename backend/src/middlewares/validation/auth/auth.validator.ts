@@ -1,11 +1,11 @@
 import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { isValidPhoneNumber } from 'libphonenumber-js';
-import { LOGGER } from 'logger.ts';
-import { AuthRoutes } from 'src/routes/auth.router.ts';
 import { z, ZodError } from 'zod';
+import { LOGGER } from '../../../../logger.ts';
+import { AuthRoutes } from '../../../routes/auth.router.ts';
 
-const signUpSchema = z.object({
+export const signUpSchema = z.object({
   phoneNumber: z
     .string({
       required_error: 'Phone number is required',
