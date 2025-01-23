@@ -2,6 +2,7 @@ import { boolean, integer, pgTable, serial, timestamp, uuid, varchar } from 'dri
 
 export const usersTable = pgTable('users', {
   id: uuid().defaultRandom().primaryKey(),
+  phoneNumber: varchar({ length: 15 }).unique(),
   username: varchar({ length: 30 }).unique(),
   city: varchar({ length: 30 }),
   bio: varchar({ length: 100 }),
