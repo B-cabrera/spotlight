@@ -36,7 +36,7 @@ export const snippetsTable = pgTable('snippets', {
   genre: integer().references(() => genreLookupTable.id),
   submittedForSpotlight: boolean(),
   submittedTimestamp: timestamp().defaultNow(),
-  spotlightedTimestamp: timestamp().default(null),
+  spotlightedTimestamp: timestamp(),
 });
 
 export const songsTable = pgTable('songs', {
