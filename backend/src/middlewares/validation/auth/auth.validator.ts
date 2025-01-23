@@ -2,8 +2,10 @@ import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { isValidPhoneNumber } from 'libphonenumber-js';
 import { z, ZodError } from 'zod';
-import { LOGGER } from '../../../../logger.ts';
-import { AuthRoutes } from '../../../routes/auth.router.ts';
+import { AuthRoutes } from '../../../routes/routes.ts';
+import { LoggerFactory } from '../../../../logger.ts';
+
+const LOGGER = LoggerFactory.get('auth.validator.ts');
 
 export const signUpSchema = z.object({
   phoneNumber: z
