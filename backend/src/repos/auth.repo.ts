@@ -12,7 +12,7 @@ export async function checkIfUserExists(validatedPhoneNumber: string): Promise<b
         dbPhoneNumber: usersTable.phoneNumber,
       })
       .from(usersTable)
-      .where(eq(usersTable.phoneNumber, `+${validatedPhoneNumber}`));
+      .where(eq(usersTable.phoneNumber, validatedPhoneNumber));
 
     return existingUser.length > 0;
   } catch (error) {
