@@ -7,6 +7,7 @@ import type { Config } from 'jest';
 
 const config: Config = {
   clearMocks: true,
+  resetMocks: true,
   collectCoverage: true,
   coverageDirectory: 'coverage',
   coverageProvider: 'v8',
@@ -14,7 +15,12 @@ const config: Config = {
   coverageReporters: ['html', 'json', 'text'],
   testMatch: ['<rootDir>/tst/**/*.test.ts'],
   preset: 'ts-jest',
-  collectCoverageFrom: ['<rootDir>/src/**', '!<rootDir>/src/db/**', '!<rootDir>/src/routes/**'],
+  collectCoverageFrom: [
+    '<rootDir>/src/**',
+    '!<rootDir>/src/db/**',
+    '!<rootDir>/src/routes/**',
+    '!<rootDir>/src/repos/**', // will test db queries with integ tests, not unit tests
+  ],
 };
 
 export default config;
