@@ -1,11 +1,17 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { createRequest, createResponse, MockRequest, MockResponse } from 'node-mocks-http';
+import {
+  createRequest,
+  createResponse,
+  MockRequest,
+  MockResponse,
+  ResponseCookie,
+} from 'node-mocks-http';
 import { Request, Response } from 'express';
 import * as authRepo from '../../src/repos/auth.repo.ts';
 import { StatusCodes } from 'http-status-codes';
 import * as supabaseClient from '../../src/db/supabase/supabase.ts';
-import { signUserUp } from '../../src/controllers/auth.controller.ts';
-import { AuthError } from '@supabase/supabase-js';
+import { signUserUp, verifyOTP } from '../../src/controllers/auth.controller.ts';
+import { AuthError, Session, User } from '@supabase/supabase-js';
 
 describe('AuthController', () => {
   describe('signUserUp', () => {
@@ -87,6 +93,115 @@ describe('AuthController', () => {
 
       expect(response.statusCode).toBe(StatusCodes.OK);
       expect(response._getData()).toBe('Verification code sent.');
+    });
+  });
+
+  describe('verifyOTP', () => {
+    let request: MockRequest<Request>;
+    let response: MockResponse<Response>;
+
+    beforeEach(() => {
+      request = createRequest();
+      response = createResponse();
+    });
+
+    it('should succesfully pass the code from req to supabase', async () => {
+      request.body = {
+        phoneNumber: '123',
+        code: '123456',
+      };
+
+      const fakeSupabaseError = {
+        status: StatusCodes.BAD_REQUEST,
+        message: 'fake supabase error',
+      } as AuthError;
+
+      const supabaseSpy = jest
+        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
+        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+
+      await verifyOTP(request, response, jest.fn());
+
+      expect(supabaseSpy).toBeCalledWith({ phone: '+123', token: '123456', type: 'sms' });
+    });
+
+    it('should respond with supabase status if supabase error', async () => {
+      const fakeSupabaseError = {
+        status: StatusCodes.BAD_REQUEST,
+        message: 'fake supabase error',
+      } as AuthError;
+
+      jest
+        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
+        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+
+      await verifyOTP(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
+      expect(response._getData()).toBe('fake supabase error');
+    });
+
+    it('should respond with 500 if no status from supabase error', async () => {
+      const fakeSupabaseError = {
+        message: 'fake supabase error',
+      } as AuthError;
+
+      jest
+        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
+        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+
+      await verifyOTP(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+      expect(response._getData()).toBe('fake supabase error');
+    });
+
+    it('should respond with 500 if no data or session from supabase', async () => {
+      jest
+        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
+        .mockResolvedValueOnce({ data: { user: null, session: null }, error: null });
+
+      await verifyOTP(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+      expect(response._getData()).toBe('Error verifying OTP.');
+    });
+
+    it('should respond with set-cookie headers if verification succeeds', async () => {
+      const fakeUser = {
+        id: '123',
+      } as User;
+      const fakeSession = {
+        access_token: 'test access token',
+        refresh_token: 'test refresh token',
+      } as Session;
+
+      const expectedCookes: { [name: string]: ResponseCookie } = {
+        access_token: {
+          value: 'test access token',
+          options: {
+            sameSite: true,
+            httpOnly: true,
+          },
+        },
+        refresh_token: {
+          value: 'test refresh token',
+          options: {
+            sameSite: true,
+            httpOnly: true,
+          },
+        },
+      };
+
+      jest
+        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
+        .mockResolvedValueOnce({ data: { user: fakeUser, session: fakeSession }, error: null });
+
+      await verifyOTP(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.OK);
+      expect(response._getData()).toStrictEqual({ id: '123' });
+      expect(response.cookies).toStrictEqual(expectedCookes);
     });
   });
 });
