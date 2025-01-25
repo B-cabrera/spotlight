@@ -13,6 +13,7 @@ export const LoggerFactory = (() => {
         format.printf((info) => `${info.timestamp} ${info.level} [${info.caller}] ${info.message}`),
       ),
       transports: [new transports.Console()],
+      silent: process.env.NODE_ENV === 'test',
     });
   }
 
