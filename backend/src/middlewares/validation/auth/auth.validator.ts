@@ -16,18 +16,30 @@ export const signUpSchema = z.object({
     .refine((number) => isValidPhoneNumber(`+${number}`), { message: 'Invalid phone number.' }),
 });
 
+export const verifyOTPSchema = signUpSchema.extend({
+  code: z
+    .string({
+      required_error: 'Verification code is required.',
+      invalid_type_error: 'Verification code must be a string.',
+    })
+    .regex(/^\d{6}$/, 'Invalid Code.'),
+});
+
 export const validateAuthData: RequestHandler = (req, res, next) => {
   try {
     switch (req.path) {
       case AuthRoutes.SIGNUP:
         signUpSchema.parse(req.body);
         break;
+      case AuthRoutes.VERIFY:
+        verifyOTPSchema.parse(req.body);
+        break;
     }
 
     next();
   } catch (error) {
     if (error instanceof ZodError) {
-      const validationErrors = error.errors.map((err) => err.message);
+      const validationErrors = [...new Set([...error.errors.map((err) => err.message)])]; // hacky way to avoid duplicate error messages
       res.status(StatusCodes.BAD_REQUEST).send({ validationErrors });
       return;
     }
