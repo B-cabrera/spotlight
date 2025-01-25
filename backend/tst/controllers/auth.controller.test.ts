@@ -10,7 +10,7 @@ import { Request, Response } from 'express';
 import * as authRepo from '../../src/repos/auth.repo.ts';
 import { StatusCodes } from 'http-status-codes';
 import * as supabaseClient from '../../src/db/supabase/supabase.ts';
-import { signUserUp, verifyOTP } from '../../src/controllers/auth.controller.ts';
+import { logUserIn, signUserUp, verifyOTP } from '../../src/controllers/auth.controller.ts';
 import { AuthError, Session, User } from '@supabase/supabase-js';
 
 describe('AuthController', () => {
@@ -92,7 +92,7 @@ describe('AuthController', () => {
       await signUserUp(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.OK);
-      expect(response._getData()).toBe('Verification code sent.');
+      expect(response._getData()).toBe('Signup verification code sent.');
     });
   });
 
@@ -202,6 +202,76 @@ describe('AuthController', () => {
       expect(response.statusCode).toBe(StatusCodes.OK);
       expect(response._getData()).toStrictEqual({ id: '123' });
       expect(response.cookies).toStrictEqual(expectedCookes);
+    });
+  });
+
+  // basically duplicate tests as sign up
+  // it is essentially the same logic, just doesn't create a user
+  describe('logUserIn', () => {
+    let request: MockRequest<Request>;
+    let response: MockResponse<Response>;
+
+    beforeEach(() => {
+      request = createRequest();
+      request.body = {
+        phoneNumber: '1234',
+      };
+      response = createResponse();
+    });
+
+    it('should respond with 422 and custom message if user doesnt exist', async () => {
+      const fakeSupabaseError = {
+        status: StatusCodes.UNPROCESSABLE_ENTITY,
+        message: 'fake supabase error',
+      } as AuthError;
+      jest
+        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
+        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+
+      await logUserIn(request, response, () => {});
+
+      expect(response.statusCode).toBe(StatusCodes.UNPROCESSABLE_ENTITY);
+      expect(response._getData()).toBe("User doesn't exist.");
+    });
+
+    it('should respond with supabase status and message if error is not 422', async () => {
+      const fakeSupabaseError = {
+        status: StatusCodes.BAD_REQUEST,
+        message: 'fake supabase error',
+      } as AuthError;
+      jest
+        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
+        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+
+      await logUserIn(request, response, () => {});
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
+      expect(response._getData()).toBe('fake supabase error');
+    });
+
+    it('should respond with 500 if no status from supabase error', async () => {
+      const fakeSupabaseError = {
+        message: 'fake supabase error',
+      } as AuthError;
+      jest
+        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
+        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+
+      await logUserIn(request, response, () => {});
+
+      expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+      expect(response._getData()).toBe('fake supabase error');
+    });
+
+    it('should respond with 200 if valid user and verification code sends', async () => {
+      jest
+        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
+        .mockResolvedValueOnce({ data: { user: null, session: null }, error: null });
+
+      await logUserIn(request, response, () => {});
+
+      expect(response.statusCode).toBe(StatusCodes.OK);
+      expect(response._getData()).toBe('Login verification code sent.');
     });
   });
 });

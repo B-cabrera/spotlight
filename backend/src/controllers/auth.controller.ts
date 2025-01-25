@@ -3,7 +3,11 @@ import { supabaseClient } from '../db/supabase/supabase.ts';
 import { StatusCodes } from 'http-status-codes';
 import { checkIfUserExists } from '../repos/auth.repo.ts';
 import { LoggerFactory } from '../../logger.ts';
-import { SignUpRequest, VerifyOTPRequest } from '../middlewares/validation/auth/auth.validator.ts';
+import {
+  LoginRequest,
+  SignUpRequest,
+  VerifyOTPRequest,
+} from '../middlewares/validation/auth/auth.validator.ts';
 
 const LOGGER = LoggerFactory.get('auth.controller.ts');
 
@@ -25,7 +29,7 @@ export const signUserUp: RequestHandler = async (req: Request, res: Response) =>
   const { error } = await supabaseClient.auth.signInWithOtp({ phone: `+${phoneNumber}` });
 
   if (error) {
-    LOGGER.error(`Error sending OTP: ${error.message}`);
+    LOGGER.error(`Error sending signup OTP: ${error.message}`);
 
     if (error.status) {
       res.status(error.status).send(error.message);
@@ -36,7 +40,7 @@ export const signUserUp: RequestHandler = async (req: Request, res: Response) =>
     return;
   }
 
-  res.status(StatusCodes.OK).send('Verification code sent.');
+  res.status(StatusCodes.OK).send('Signup verification code sent.');
   return;
 };
 
@@ -77,4 +81,29 @@ export const verifyOTP: RequestHandler = async (req: Request, res: Response) => 
       httpOnly: true,
     })
     .send({ id: data.user.id });
+};
+
+export const logUserIn: RequestHandler = async (req: Request, res: Response) => {
+  const { phoneNumber } = req.body as LoginRequest;
+
+  const { error } = await supabaseClient.auth.signInWithOtp({
+    phone: `+${phoneNumber}`,
+    options: {
+      shouldCreateUser: false,
+    },
+  });
+
+  if (error) {
+    if (error.status) {
+      // supabase sends 422 here if user doesn't exist
+      res.status(error.status).send(error.status == 422 ? "User doesn't exist." : error.message);
+      return;
+    }
+
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).send(error.message);
+    return;
+  }
+
+  res.status(StatusCodes.OK).send('Login verification code sent.');
+  return;
 };
