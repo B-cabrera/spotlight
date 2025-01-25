@@ -15,6 +15,7 @@ export const signUpSchema = z.object({
     })
     .refine((number) => isValidPhoneNumber(`+${number}`), { message: 'Invalid phone number.' }),
 });
+export type SignUpRequest = z.infer<typeof signUpSchema>;
 
 export const verifyOTPSchema = signUpSchema.extend({
   code: z
@@ -24,6 +25,7 @@ export const verifyOTPSchema = signUpSchema.extend({
     })
     .regex(/^\d{6}$/, 'Invalid Code.'),
 });
+export type VerifyOTPRequest = z.infer<typeof verifyOTPSchema>;
 
 export const validateAuthData: RequestHandler = (req, res, next) => {
   try {

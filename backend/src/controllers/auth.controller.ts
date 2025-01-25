@@ -3,13 +3,12 @@ import { supabaseClient } from '../db/supabase/supabase.ts';
 import { StatusCodes } from 'http-status-codes';
 import { checkIfUserExists } from '../repos/auth.repo.ts';
 import { LoggerFactory } from '../../logger.ts';
-import { signUpSchema, verifyOTPSchema } from '../middlewares/validation/auth/auth.validator.ts';
-import { z } from 'zod';
+import { SignUpRequest, VerifyOTPRequest } from '../middlewares/validation/auth/auth.validator.ts';
 
 const LOGGER = LoggerFactory.get('auth.controller.ts');
 
 export const signUserUp: RequestHandler = async (req: Request, res: Response) => {
-  const { phoneNumber } = req.body as z.infer<typeof signUpSchema>;
+  const { phoneNumber } = req.body as SignUpRequest;
   const userExists = await checkIfUserExists(phoneNumber);
 
   if (userExists instanceof Error) {
@@ -42,7 +41,7 @@ export const signUserUp: RequestHandler = async (req: Request, res: Response) =>
 };
 
 export const verifyOTP: RequestHandler = async (req: Request, res: Response) => {
-  const { phoneNumber, code } = req.body as z.infer<typeof verifyOTPSchema>;
+  const { phoneNumber, code } = req.body as VerifyOTPRequest;
 
   const { data, error } = await supabaseClient.auth.verifyOtp({
     phone: `+${phoneNumber}`,
