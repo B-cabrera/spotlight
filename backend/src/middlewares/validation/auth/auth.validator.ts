@@ -27,6 +27,9 @@ export const verifyOTPSchema = signUpSchema.extend({
 });
 export type VerifyOTPRequest = z.infer<typeof verifyOTPSchema>;
 
+export const loginSchema = signUpSchema;
+export type LoginRequest = z.infer<typeof loginSchema>;
+
 export const validateAuthData: RequestHandler = (req, res, next) => {
   try {
     switch (req.path) {
@@ -35,6 +38,9 @@ export const validateAuthData: RequestHandler = (req, res, next) => {
         break;
       case AuthRoutes.VERIFY:
         verifyOTPSchema.parse(req.body);
+        break;
+      case AuthRoutes.LOGIN:
+        loginSchema.parse(req.body);
         break;
     }
 

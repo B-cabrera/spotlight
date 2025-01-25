@@ -51,7 +51,7 @@ describe('AuthValidator', () => {
 
     it('should show internal error on other error', async () => {
       const mockNextFn = jest.fn();
-      jest.spyOn(signUpSchema, 'parse').mockImplementation(() => {
+      const parseMock = jest.spyOn(signUpSchema, 'parse').mockImplementationOnce(() => {
         throw new Error('Internal error');
       });
 
@@ -59,6 +59,8 @@ describe('AuthValidator', () => {
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
       expect(mockNextFn).not.toBeCalled();
+
+      parseMock.mockRestore();
     });
   });
 
@@ -140,6 +142,48 @@ describe('AuthValidator', () => {
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
       expect(result.validationErrors).toStrictEqual(['Verification code must be a string.']);
+      expect(mockNextFn).not.toBeCalled();
+    });
+  });
+
+  // duplicate test suite as sign up since the schema is reused
+  describe('login', () => {
+    let request: MockRequest<Request>;
+    let response: MockResponse<Response>;
+
+    beforeEach(() => {
+      request = createRequest({
+        path: AuthRoutes.LOGIN,
+      });
+      response = createResponse();
+    });
+
+    it('should except a valid phone number', async () => {
+      request.body = {
+        phoneNumber: '12063428631',
+      };
+      const mockNextFn = jest.fn();
+
+      await validateAuthData(request, response, mockNextFn);
+
+      const result = response._getData();
+
+      expect(result.validationErrors).toBeUndefined();
+      expect(mockNextFn).toBeCalled();
+    });
+
+    it('should reject invalid phone number', async () => {
+      request.body = {
+        phoneNumber: '123',
+      };
+      const mockNextFn = jest.fn();
+
+      await validateAuthData(request, response, mockNextFn);
+
+      const result = response._getData();
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
+      expect(result.validationErrors).toStrictEqual(['Invalid phone number.']);
       expect(mockNextFn).not.toBeCalled();
     });
   });
