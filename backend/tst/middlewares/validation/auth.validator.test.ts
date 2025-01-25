@@ -3,7 +3,7 @@ import { createRequest, createResponse, MockRequest, MockResponse } from 'node-m
 import {
   signUpSchema,
   validateAuthData,
-} from '../../../src/middlewares/validation/auth/auth.validator.ts';
+} from '../../../src/middlewares/validation/auth.validator.ts';
 import { StatusCodes } from 'http-status-codes';
 import { Request, Response } from 'express';
 import { AuthRoutes } from '../../../src/routes/routes.ts';

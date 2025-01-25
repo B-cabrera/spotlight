@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { logUserIn, signUserUp, verifyOTP } from '../controllers/auth.controller.ts';
-import { validateAuthData } from '../middlewares/validation/auth/auth.validator.ts';
+import { validateAuthData } from '../middlewares/validation/auth.validator.ts';
 import { AuthRoutes } from './routes.ts';
 
 const authRouter = Router();

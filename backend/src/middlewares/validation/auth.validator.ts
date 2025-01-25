@@ -2,8 +2,8 @@ import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { isValidPhoneNumber } from 'libphonenumber-js';
 import { z, ZodError } from 'zod';
-import { AuthRoutes } from '../../../routes/routes.ts';
-import { LoggerFactory } from '../../../../logger.ts';
+import { LoggerFactory } from '../../../logger.ts';
+import { AuthRoutes } from '../../routes/routes.ts';
 
 const LOGGER = LoggerFactory.get('auth.validator.ts');
 

@@ -7,7 +7,7 @@ import {
   LoginRequest,
   SignUpRequest,
   VerifyOTPRequest,
-} from '../middlewares/validation/auth/auth.validator.ts';
+} from '../middlewares/validation/auth.validator.ts';
 
 const LOGGER = LoggerFactory.get('auth.controller.ts');
 
