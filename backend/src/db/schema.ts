@@ -1,4 +1,13 @@
-import { boolean, integer, pgTable, serial, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  integer,
+  pgTable,
+  primaryKey,
+  serial,
+  timestamp,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 export const usersTable = pgTable('users', {
   id: uuid().defaultRandom().primaryKey(),
@@ -9,10 +18,14 @@ export const usersTable = pgTable('users', {
   profilePictureLink: varchar({ length: 255 }),
 });
 
-export const userPreferences = pgTable('user_preferences', {
-  userId: uuid().references(() => usersTable.id),
-  genrePreference: integer().references(() => genreLookupTable.id),
-});
+export const userPreferences = pgTable(
+  'user_preferences',
+  {
+    userId: uuid().references(() => usersTable.id),
+    genrePreference: integer().references(() => genreLookupTable.id),
+  },
+  ({ userId, genrePreference }) => [primaryKey({ columns: [userId, genrePreference] })],
+);
 
 export const genreLookupTable = pgTable('genre_lookup', {
   id: serial().primaryKey().unique(),
