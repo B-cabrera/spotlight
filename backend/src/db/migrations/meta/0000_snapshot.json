@@ -1,5 +1,5 @@
 {
-  "id": "1790098d-82d7-41da-951b-fdb0179ff3c9",
+  "id": "a7f0ba62-4dc2-41b0-97b7-0607d6e6e3b8",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -89,8 +89,7 @@
           "name": "spotlightedTimestamp",
           "type": "timestamp",
           "primaryKey": false,
-          "notNull": false,
-          "default": null
+          "notNull": false
         }
       },
       "indexes": {},
@@ -145,7 +144,26 @@
           ]
         }
       },
-      "policies": {},
+      "policies": {
+        "Users can post their own snippets": {
+          "name": "Users can post their own snippets",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "(select auth.uid()) = \"snippets\".\"artistId\""
+        },
+        "Users can delete their own snippets": {
+          "name": "Users can delete their own snippets",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(select auth.uid()) = \"snippets\".\"artistId\""
+        }
+      },
       "checkConstraints": {},
       "isRLSEnabled": false
     },
@@ -217,7 +235,26 @@
           ]
         }
       },
-      "policies": {},
+      "policies": {
+        "Users can create their own songs": {
+          "name": "Users can create their own songs",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "(select auth.uid()) = \"songs\".\"artistId\""
+        },
+        "Users can delete their own songs": {
+          "name": "Users can delete their own songs",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(select auth.uid()) = \"songs\".\"artistId\""
+        }
+      },
       "checkConstraints": {},
       "isRLSEnabled": false
     },
@@ -286,9 +323,45 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "user_likes_likee_snippetId_pk": {
+          "name": "user_likes_likee_snippetId_pk",
+          "columns": [
+            "likee",
+            "snippetId"
+          ]
+        }
+      },
       "uniqueConstraints": {},
-      "policies": {},
+      "policies": {
+        "Users can like other users snippets": {
+          "name": "Users can like other users snippets",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "(select auth.uid()) = \"user_likes\".\"liker\""
+        },
+        "Users can unlike snippets that they have liked": {
+          "name": "Users can unlike snippets that they have liked",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(select auth.uid()) = \"user_likes\".\"liker\""
+        },
+        "Likee must be the owner of the snippet": {
+          "name": "Likee must be the owner of the snippet",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"user_likes\".\"likee\" = (SELECT \"artistId\" FROM \"snippets\" WHERE \"artistId\" = \"user_likes\".\"likee\")"
+        }
+      },
       "checkConstraints": {},
       "isRLSEnabled": false
     },
@@ -338,9 +411,37 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "user_preferences_userId_genrePreference_pk": {
+          "name": "user_preferences_userId_genrePreference_pk",
+          "columns": [
+            "userId",
+            "genrePreference"
+          ]
+        }
+      },
       "uniqueConstraints": {},
-      "policies": {},
+      "policies": {
+        "Users can only view their own preferences": {
+          "name": "Users can only view their own preferences",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(select auth.uid()) = \"user_preferences\".\"userId\""
+        },
+        "Users can only edit their own preferences": {
+          "name": "Users can only edit their own preferences",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(select auth.uid()) = \"user_preferences\".\"userId\"",
+          "withCheck": "(select auth.uid()) = \"user_preferences\".\"userId\""
+        }
+      },
       "checkConstraints": {},
       "isRLSEnabled": false
     },
@@ -390,9 +491,36 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "user_saves_saverId_snippetId_pk": {
+          "name": "user_saves_saverId_snippetId_pk",
+          "columns": [
+            "saverId",
+            "snippetId"
+          ]
+        }
+      },
       "uniqueConstraints": {},
-      "policies": {},
+      "policies": {
+        "Users can save other snippets": {
+          "name": "Users can save other snippets",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "((select auth.uid()) = \"user_saves\".\"saverId\" and not (select auth.uid()) = (SELECT \"artistId\" FROM \"snippets\" WHERE \"artistId\" = \"user_saves\".\"saverId\"))"
+        },
+        "Users can un-save their saved snippets": {
+          "name": "Users can un-save their saved snippets",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(select auth.uid()) = \"user_saves\".\"saverId\""
+        }
+      },
       "checkConstraints": {},
       "isRLSEnabled": false
     },
@@ -444,7 +572,26 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
+      "policies": {
+        "Users can support other users": {
+          "name": "Users can support other users",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "(select auth.uid()) = \"user_support\".\"supporter\""
+        },
+        "Users can unsupport other users": {
+          "name": "Users can unsupport other users",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(select auth.uid()) = \"user_support\".\"supporter\""
+        }
+      },
       "checkConstraints": {},
       "isRLSEnabled": false
     },
@@ -458,6 +605,12 @@
           "primaryKey": true,
           "notNull": true,
           "default": "gen_random_uuid()"
+        },
+        "phoneNumber": {
+          "name": "phoneNumber",
+          "type": "varchar(15)",
+          "primaryKey": false,
+          "notNull": false
         },
         "username": {
           "name": "username",
@@ -485,9 +638,31 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "users_id_users_id_fk": {
+          "name": "users_id_users_id_fk",
+          "tableFrom": "users",
+          "tableTo": "users",
+          "schemaTo": "auth",
+          "columnsFrom": [
+            "id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
+        "users_phoneNumber_unique": {
+          "name": "users_phoneNumber_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "phoneNumber"
+          ]
+        },
         "users_username_unique": {
           "name": "users_username_unique",
           "nullsNotDistinct": false,
@@ -496,7 +671,36 @@
           ]
         }
       },
-      "policies": {},
+      "policies": {
+        "Users can view other users profiles": {
+          "name": "Users can view other users profiles",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "true"
+        },
+        "Users can only edit their own profile": {
+          "name": "Users can only edit their own profile",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(select auth.uid()) = \"users\".\"id\"",
+          "withCheck": "(select auth.uid()) = \"users\".\"id\""
+        },
+        "Auth Admin can create user rows": {
+          "name": "Auth Admin can create user rows",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "supabase_auth_admin"
+          ],
+          "withCheck": "true"
+        }
+      },
       "checkConstraints": {},
       "isRLSEnabled": false
     }
