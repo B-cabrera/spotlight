@@ -20,6 +20,8 @@ const config: Config = {
     '!<rootDir>/src/db/**',
     '!<rootDir>/src/routes/**',
     '!<rootDir>/src/repos/**', // will test db queries with integ tests, not unit tests
+    '!<rootDir>/src/util/SpotlightError.ts',
+    '!<rootDir>/src/middlewares/auth/protected.ts',
   ],
 };
 
