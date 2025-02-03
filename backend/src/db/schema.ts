@@ -59,6 +59,11 @@ export const userPreferences = pgTable(
   },
   ({ userId, genrePreference }) => [
     primaryKey({ columns: [userId, genrePreference] }),
+    pgPolicy('Users can create their own preferences', {
+      to: authenticatedRole,
+      for: 'insert',
+      withCheck: eq(authUid, userId),
+    }),
     pgPolicy('Users can only view their own preferences', {
       to: authenticatedRole,
       for: 'select',

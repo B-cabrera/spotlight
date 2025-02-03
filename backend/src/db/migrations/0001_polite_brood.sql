@@ -1,0 +1,1 @@
+CREATE POLICY "Users can create their own preferences" ON "user_preferences" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((select auth.uid()) = "user_preferences"."userId");
