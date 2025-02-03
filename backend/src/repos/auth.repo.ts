@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { db } from '../db/index.ts';
+import { admin } from '../db/index.ts';
 import { usersTable } from '../db/schema.ts';
 import { LoggerFactory } from '../../logger.ts';
 
@@ -7,7 +7,7 @@ const LOGGER = LoggerFactory.get('auth.repo.ts');
 
 export async function checkIfUserExists(validatedPhoneNumber: string): Promise<boolean | Error> {
   try {
-    const existingUser = await db
+    const existingUser = await admin
       .select({
         dbPhoneNumber: usersTable.phoneNumber,
       })
