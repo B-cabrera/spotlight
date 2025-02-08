@@ -1,0 +1,163 @@
+import { eq, ExtractTablesWithRelations, inArray } from 'drizzle-orm';
+import { genreLookupTable, userPreferences, usersTable } from '../db/schema.ts';
+import { CompleteProfileRequest } from '../middlewares/validation/user.validator.ts';
+import { SpotlightError } from '../util/SpotlightError.ts';
+import { StatusCodes } from 'http-status-codes';
+import postgres from 'postgres';
+import { LoggerFactory } from '../../logger.ts';
+import { supabaseClient } from '../db/supabase/supabase.ts';
+import { BUCKET_NAME, getProfilePicUploadPath } from '../util/bucket.constants.ts';
+import { PgTransaction } from 'drizzle-orm/pg-core';
+import { PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js';
+import { createDrizzleSupabaseClient } from '../db/index.ts';
+
+const LOGGER = LoggerFactory.get('user.repo.ts');
+
+export async function completeUserProfile(
+  userId: string,
+  values: CompleteProfileRequest,
+  accessToken: string,
+) {
+  const { genrePreferences, username, bio, city } = values;
+  const db = await createDrizzleSupabaseClient(accessToken);
+
+  try {
+    return await db.rls(async (tx) => {
+      const existingUsername = await getUsernameFromIdInDbTransaction(userId, tx);
+
+      // if the user already has a username, then their profile has already been completed
+      if (existingUsername.username) {
+        throw SpotlightError.fromStatusCodeAndMessage(
+          StatusCodes.BAD_REQUEST,
+          'Profile has already been completed.',
+        );
+      }
+
+      // adding username, bio, and city to users profile
+      await tx
+        .update(usersTable)
+        .set({
+          username,
+          bio,
+          city,
+        })
+        .where(eq(usersTable.id, userId));
+
+      await validateAndInsertUserGenrePreferencesInTransaction(tx, genrePreferences, userId);
+
+      // lastly, create pre-signed url so user can upload their profile picture
+      const pfpSignedUrlInfo = await generatePresignedProfilePictureUrl(userId);
+
+      if (!pfpSignedUrlInfo)
+        throw SpotlightError.fromMessage('Profile completion failed due to storage error.');
+
+      return pfpSignedUrlInfo;
+    });
+  } catch (error) {
+    if (error instanceof postgres.PostgresError) {
+      if (error.code === '23505') {
+        // username is taken
+        return SpotlightError.fromStatusCodeAndMessage(
+          StatusCodes.CONFLICT,
+          'Username is already in use.',
+        );
+      }
+    }
+
+    if (error instanceof SpotlightError) return error;
+
+    // unexpected error here
+    LOGGER.error(`Error completing user profile: ${error}`);
+
+    return SpotlightError.fromMessage((error as Error).message);
+  }
+}
+
+async function generatePresignedProfilePictureUrl(userId: string) {
+  const { data, error } = await supabaseClient.storage
+    .from(BUCKET_NAME)
+    .createSignedUploadUrl(getProfilePicUploadPath(userId));
+
+  if (error) {
+    LOGGER.error(`Error generating pre-signed url for profile picture upload: ${error.message}`);
+    return null;
+  }
+
+  return data;
+}
+
+/**
+ * This function is for use in transactions only, so it will throw an error if the user does not exists.
+ *
+ * If the user does exist, it will return an object with the users username
+ *
+ * @param id userId
+ * @param transactionClient client taken from `db.transaction`
+ */
+async function getUsernameFromIdInDbTransaction(
+  id: string,
+  transactionClient: PgTransaction<
+    PostgresJsQueryResultHKT,
+    Record<string, never>,
+    ExtractTablesWithRelations<Record<string, never>>
+  >,
+) {
+  const [existingUser] = await transactionClient
+    .select({ username: usersTable.username })
+    .from(usersTable)
+    .where(eq(usersTable.id, id));
+
+  // profile here will be undefined if they didn't exist
+  if (!existingUser) {
+    throw SpotlightError.fromStatusCodeAndMessage(StatusCodes.NOT_FOUND, 'User does not exist.');
+  }
+
+  return existingUser;
+}
+
+/**
+ *
+ * This function is for use in transactions only, so it will openly throw an error if the queries fail.
+ *
+ * Does a db lookup for the users preferred genres, and throws an error with the unmatching genres if they exist.
+ * If all genres are valid, writes them to the user preferences table.
+ *
+ * @param transactionClient client taken from `db.transaction`
+ * @param genrePreferences list of genre names that the user prefers
+ * @param userId the user's id
+ */
+async function validateAndInsertUserGenrePreferencesInTransaction(
+  transactionClient: PgTransaction<
+    PostgresJsQueryResultHKT,
+    Record<string, never>,
+    ExtractTablesWithRelations<Record<string, never>>
+  >,
+  genrePreferences: string[],
+  userId: string,
+) {
+  // performing db lookup with the genres from the request
+  const genreLookupResult = await transactionClient
+    .select()
+    .from(genreLookupTable)
+    .where(inArray(genreLookupTable.genre, genrePreferences));
+  const genresFromLookupTable = new Set(genreLookupResult.map((genre) => genre.genre)); // using for constant lookup
+
+  // checking if any of them got "rejected" aka they weren't a valid lookup in our table
+  if (genresFromLookupTable.size !== genrePreferences.length) {
+    const unsupportedGenres = genrePreferences.filter((preferredGenre) => {
+      return !genresFromLookupTable.has(preferredGenre);
+    });
+
+    throw SpotlightError.fromStatusCodeAndMessage(
+      StatusCodes.BAD_REQUEST,
+      `Genre(s): ${unsupportedGenres.join(', ')} ${unsupportedGenres.length === 1 ? "isn't" : "aren't"} currently supported`,
+    );
+  }
+
+  // now we can update the preferences table with the valid genres
+  await transactionClient.insert(userPreferences).values(
+    genreLookupResult.map((genre) => {
+      return { userId, genrePreference: genre.id };
+    }),
+  );
+}
