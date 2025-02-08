@@ -3,3 +3,7 @@ export enum AuthRoutes {
   VERIFY = '/verify',
   LOGIN = '/login',
 }
+
+export enum UserRoutes {
+  COMPLETE_PROFILE = '/:id',
+}
