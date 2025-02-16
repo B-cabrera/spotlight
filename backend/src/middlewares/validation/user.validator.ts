@@ -2,6 +2,9 @@ import { RequestHandler } from 'express';
 import { z, ZodError } from 'zod';
 import { StatusCodes } from 'http-status-codes';
 import { LoggerFactory } from '../../../logger.ts';
+import { matchParametizedRoute } from '../../routes/routes.util.ts';
+import { match } from 'path-to-regexp';
+import { UserRoutes } from '../../routes/routes.ts';
 
 const LOGGER = LoggerFactory.get('user.validator.ts');
 
@@ -45,10 +48,11 @@ export type CompleteProfileRequest = z.infer<typeof completeProfileSchema>;
 
 export const validateUserRouteData: RequestHandler = (req, res, next) => {
   try {
-    switch (req.path) {
-      default:
+    switch (true) {
+      case matchParametizedRoute(req, match(UserRoutes.COMPLETE_PROFILE), 'PUT'):
         uuidSchema.parse(req.params.id);
         completeProfileSchema.parse(req.body);
+        break;
     }
 
     next();

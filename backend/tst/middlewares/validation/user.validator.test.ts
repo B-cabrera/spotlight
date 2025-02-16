@@ -10,6 +10,7 @@ describe('UserValidator', () => {
   describe('/:id completeProfile', () => {
     it('should reject invalid uuid', async () => {
       const request = createRequest({
+        method: 'PUT',
         path: '/123',
         params: {
           id: '123',
@@ -26,6 +27,7 @@ describe('UserValidator', () => {
 
     it('should flag all required fields if missing', async () => {
       const request = createRequest({
+        method: 'PUT',
         path: '/123',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
@@ -49,6 +51,7 @@ describe('UserValidator', () => {
 
     it('should reject invalid username', async () => {
       const request = createRequest({
+        method: 'PUT',
         path: '/123',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
@@ -72,6 +75,7 @@ describe('UserValidator', () => {
 
     it('should flag empty preferences', async () => {
       const request = createRequest({
+        method: 'PUT',
         path: '/123',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
@@ -95,6 +99,7 @@ describe('UserValidator', () => {
 
     it('should flag long bio', async () => {
       const request = createRequest({
+        method: 'PUT',
         path: '/123',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
@@ -122,6 +127,7 @@ describe('UserValidator', () => {
 
     it('should flag invalid city', async () => {
       const request = createRequest({
+        method: 'PUT',
         path: '/123',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
@@ -145,6 +151,7 @@ describe('UserValidator', () => {
 
     it('should allow valid values', async () => {
       const request = createRequest({
+        method: 'PUT',
         path: '/123',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
@@ -166,6 +173,7 @@ describe('UserValidator', () => {
 
     it('should respond with 500 for other errors', async () => {
       const request = createRequest({
+        method: 'PUT',
         path: '/123',
         params: {
           id: '00000000-0000-0000-0000-000000000012',

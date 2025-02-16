@@ -4,6 +4,7 @@ import { isValidPhoneNumber } from 'libphonenumber-js';
 import { z, ZodError } from 'zod';
 import { LoggerFactory } from '../../../logger.ts';
 import { AuthRoutes } from '../../routes/routes.ts';
+import { matchExactRoute } from '../../routes/routes.util.ts';
 
 const LOGGER = LoggerFactory.get('auth.validator.ts');
 
@@ -32,14 +33,14 @@ export type LoginRequest = z.infer<typeof loginSchema>;
 
 export const validateAuthData: RequestHandler = (req, res, next) => {
   try {
-    switch (req.path) {
-      case AuthRoutes.SIGNUP:
+    switch (true) {
+      case matchExactRoute(req, AuthRoutes.SIGNUP, 'POST'):
         signUpSchema.parse(req.body);
         break;
-      case AuthRoutes.VERIFY:
+      case matchExactRoute(req, AuthRoutes.VERIFY, 'POST'):
         verifyOTPSchema.parse(req.body);
         break;
-      case AuthRoutes.LOGIN:
+      case matchExactRoute(req, AuthRoutes.LOGIN, 'POST'):
         loginSchema.parse(req.body);
         break;
     }

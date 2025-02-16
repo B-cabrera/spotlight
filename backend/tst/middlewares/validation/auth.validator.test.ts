@@ -16,6 +16,7 @@ describe('AuthValidator', () => {
     beforeEach(() => {
       request = createRequest({
         path: AuthRoutes.SIGNUP,
+        method: 'POST',
       });
       response = createResponse();
     });
@@ -72,6 +73,7 @@ describe('AuthValidator', () => {
     beforeEach(() => {
       request = createRequest({
         path: AuthRoutes.VERIFY,
+        method: 'POST',
       });
       response = createResponse();
       mockNextFn = jest.fn();
@@ -154,6 +156,7 @@ describe('AuthValidator', () => {
     beforeEach(() => {
       request = createRequest({
         path: AuthRoutes.LOGIN,
+        method: 'POST',
       });
       response = createResponse();
     });
