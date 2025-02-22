@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "spotlight-frontend",
+    "slug": "spotlight-frontend",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "myapp",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.brendenc29.spotlight-frontend"
+    },
+    "android": {},
+    "web": {},
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
