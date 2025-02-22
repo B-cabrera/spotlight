@@ -1,0 +1,11 @@
+{
+  "name": "spotlight-validation",
+  "version": "1.0.0",
+  "description": "",
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "libphonenumber-js": "^1.11.20",
+    "zod": "^3.24.2"
+  }
+}

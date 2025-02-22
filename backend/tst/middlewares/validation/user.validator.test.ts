@@ -1,10 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { createRequest, createResponse } from 'node-mocks-http';
-import {
-  completeProfileSchema,
-  validateUserRouteData,
-} from '../../../src/middlewares/validation/user.validator.ts';
 import { StatusCodes } from 'http-status-codes';
+import { completeProfileSchema } from '../../../../validation/user.schema';
+import { validateUserRouteData } from '../../../src/middlewares/validation/user.validator';
 
 describe('UserValidator', () => {
   describe('/:id completeProfile', () => {

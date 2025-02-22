@@ -1,35 +1,12 @@
 import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { isValidPhoneNumber } from 'libphonenumber-js';
-import { z, ZodError } from 'zod';
 import { LoggerFactory } from '../../../logger.ts';
 import { AuthRoutes } from '../../routes/routes.ts';
 import { matchExactRoute } from '../../routes/routes.util.ts';
+import { loginSchema, signUpSchema, verifyOTPSchema } from '../../../../validation/auth.schema.ts';
+import { ValidationError } from '../../../../validation/common.ts';
 
 const LOGGER = LoggerFactory.get('auth.validator.ts');
-
-export const signUpSchema = z.object({
-  phoneNumber: z
-    .string({
-      required_error: 'Phone number is required',
-      invalid_type_error: 'Phone number must be a string',
-    })
-    .refine((number) => isValidPhoneNumber(`+${number}`), { message: 'Invalid phone number.' }),
-});
-export type SignUpRequest = z.infer<typeof signUpSchema>;
-
-export const verifyOTPSchema = signUpSchema.extend({
-  code: z
-    .string({
-      required_error: 'Verification code is required.',
-      invalid_type_error: 'Verification code must be a string.',
-    })
-    .regex(/^\d{6}$/, 'Invalid Code.'),
-});
-export type VerifyOTPRequest = z.infer<typeof verifyOTPSchema>;
-
-export const loginSchema = signUpSchema;
-export type LoginRequest = z.infer<typeof loginSchema>;
 
 export const validateAuthData: RequestHandler = (req, res, next) => {
   try {
@@ -47,7 +24,7 @@ export const validateAuthData: RequestHandler = (req, res, next) => {
 
     next();
   } catch (error) {
-    if (error instanceof ZodError) {
+    if (error instanceof ValidationError) {
       const validationErrors = [...new Set([...error.errors.map((err) => err.message)])]; // hacky way to avoid duplicate error messages
       res.status(StatusCodes.BAD_REQUEST).json({ validationErrors });
       return;

@@ -1,6 +1,5 @@
 import { eq, ExtractTablesWithRelations, inArray } from 'drizzle-orm';
 import { genreLookupTable, userPreferences, usersTable } from '../db/schema.ts';
-import { CompleteProfileRequest } from '../middlewares/validation/user.validator.ts';
 import { SpotlightError } from '../util/SpotlightError.ts';
 import { StatusCodes } from 'http-status-codes';
 import postgres from 'postgres';
@@ -10,6 +9,7 @@ import { BUCKET_NAME, getProfilePicUploadPath } from '../util/bucket.constants.t
 import { PgTransaction } from 'drizzle-orm/pg-core';
 import { PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js';
 import { createDrizzleSupabaseClient } from '../db/index.ts';
+import { CompleteProfileRequest } from '../../../validation/user.schema';
 
 const LOGGER = LoggerFactory.get('user.repo.ts');
 

@@ -1,5 +1,5 @@
 {
-  "name": "spotlight",
+  "name": "spotlight-backend",
   "type": "module",
   "version": "1.0.0",
   "description": "music discovery app",
@@ -45,7 +45,6 @@
     "libphonenumber-js": "^1.11.18",
     "path-to-regexp": "^8.2.0",
     "postgres": "^3.4.5",
-    "winston": "^3.17.0",
-    "zod": "^3.24.1"
+    "winston": "^3.17.0"
   }
 }

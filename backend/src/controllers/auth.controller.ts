@@ -3,11 +3,7 @@ import { supabaseClient } from '../db/supabase/supabase.ts';
 import { StatusCodes } from 'http-status-codes';
 import { checkIfUserExists } from '../repos/auth.repo.ts';
 import { LoggerFactory } from '../../logger.ts';
-import {
-  LoginRequest,
-  SignUpRequest,
-  VerifyOTPRequest,
-} from '../middlewares/validation/auth.validator.ts';
+import { LoginRequest, SignUpRequest, VerifyOTPRequest } from '../../../validation/auth.schema';
 
 const LOGGER = LoggerFactory.get('auth.controller.ts');
 
