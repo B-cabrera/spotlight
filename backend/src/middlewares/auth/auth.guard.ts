@@ -8,7 +8,7 @@ export const guardProtectedRoutes: RequestHandler = async (req, res, next) => {
 
   // 401 off the bat if they don't even have the tokens
   if (!access_token || !refresh_token) {
-    res.status(StatusCodes.UNAUTHORIZED).send('Unauthorized');
+    res.status(StatusCodes.UNAUTHORIZED).json('Unauthorized');
     return;
   }
 
@@ -22,7 +22,7 @@ export const guardProtectedRoutes: RequestHandler = async (req, res, next) => {
     return;
   }
 
-  res.status(StatusCodes.UNAUTHORIZED).send('Unauthorized');
+  res.status(StatusCodes.UNAUTHORIZED).json('Unauthorized');
 };
 
 const verifyAccessToken = async (accessToken: string) => {

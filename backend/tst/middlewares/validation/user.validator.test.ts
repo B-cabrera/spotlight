@@ -22,7 +22,7 @@ describe('UserValidator', () => {
       await validateUserRouteData(request, response, mockNextFn);
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getData()).toStrictEqual({ validationErrors: ['Invalid uuid'] });
+      expect(response._getJSONData()).toStrictEqual({ validationErrors: ['Invalid uuid'] });
     });
 
     it('should flag all required fields if missing', async () => {
@@ -40,7 +40,7 @@ describe('UserValidator', () => {
       await validateUserRouteData(request, response, mockNextFn);
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getData()).toStrictEqual({
+      expect(response._getJSONData()).toStrictEqual({
         validationErrors: [
           'Username is required.',
           'Genre preferences are required.',
@@ -68,7 +68,7 @@ describe('UserValidator', () => {
       await validateUserRouteData(request, response, mockNextFn);
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getData()).toStrictEqual({
+      expect(response._getJSONData()).toStrictEqual({
         validationErrors: ['Username must be longer than 3 characters and shorter than 30'],
       });
     });
@@ -92,7 +92,7 @@ describe('UserValidator', () => {
       await validateUserRouteData(request, response, mockNextFn);
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getData()).toStrictEqual({
+      expect(response._getJSONData()).toStrictEqual({
         validationErrors: ['Genre preferences should not be empty'],
       });
     });
@@ -120,7 +120,7 @@ describe('UserValidator', () => {
       await validateUserRouteData(request, response, mockNextFn);
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getData()).toStrictEqual({
+      expect(response._getJSONData()).toStrictEqual({
         validationErrors: ['Bio must be no longer than 100 characters.'],
       });
     });
@@ -144,7 +144,7 @@ describe('UserValidator', () => {
       await validateUserRouteData(request, response, mockNextFn);
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getData()).toStrictEqual({
+      expect(response._getJSONData()).toStrictEqual({
         validationErrors: ['Invalid city.'],
       });
     });

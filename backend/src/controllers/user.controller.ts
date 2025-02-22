@@ -11,9 +11,9 @@ export const completeProfile: RequestHandler = async (req: Request, res: Respons
   const completionResult = await completeUserProfile(userId, typedBody, req.cookies.access_token);
 
   if (completionResult instanceof SpotlightError) {
-    res.status(completionResult.status).send(completionResult.message);
+    res.status(completionResult.status).json(completionResult.message);
     return;
   }
 
-  res.status(StatusCodes.OK).send(completionResult);
+  res.status(StatusCodes.OK).json(completionResult);
 };

@@ -21,7 +21,7 @@ describe('Auth Guard', () => {
     await guardProtectedRoutes(request, response, mockNextFn);
 
     expect(response._getStatusCode()).toBe(StatusCodes.UNAUTHORIZED);
-    expect(response._getData()).toBe('Unauthorized');
+    expect(response._getJSONData()).toEqual('Unauthorized');
   });
 
   it('should return 401 if no refresh token', async () => {
@@ -38,7 +38,7 @@ describe('Auth Guard', () => {
     await guardProtectedRoutes(request, response, mockNextFn);
 
     expect(response._getStatusCode()).toBe(StatusCodes.UNAUTHORIZED);
-    expect(response._getData()).toBe('Unauthorized');
+    expect(response._getJSONData()).toBe('Unauthorized');
   });
 
   it('should try to refresh token if access token is invalid', async () => {
@@ -70,7 +70,7 @@ describe('Auth Guard', () => {
     await guardProtectedRoutes(request, response, jest.fn());
 
     expect(response._getStatusCode()).toBe(StatusCodes.UNAUTHORIZED);
-    expect(response._getData()).toBe('Unauthorized');
+    expect(response._getJSONData()).toBe('Unauthorized');
     expect(refreshSpy).toBeCalled();
   });
 

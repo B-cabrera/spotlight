@@ -37,7 +37,7 @@ describe('AuthController', () => {
       await signUserUp(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getData()).toBe('test error');
+      expect(response._getJSONData()).toBe('test error');
     });
 
     it('should respond with 409 conflict if user exists', async () => {
@@ -49,7 +49,7 @@ describe('AuthController', () => {
       await signUserUp(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.CONFLICT);
-      expect(response._getData()).toBe('Phone number already in use.');
+      expect(response._getJSONData()).toBe('Phone number already in use.');
     });
 
     it('should respond with status from supabase error if present', async () => {
@@ -65,7 +65,7 @@ describe('AuthController', () => {
       await signUserUp(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe('fake supabase error');
     });
 
     it('should respond with 500 if no status from supabase error', async () => {
@@ -80,7 +80,7 @@ describe('AuthController', () => {
       await signUserUp(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe('fake supabase error');
     });
 
     it('should respond with 200 if new user and verification code sends', async () => {
@@ -92,7 +92,7 @@ describe('AuthController', () => {
       await signUserUp(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.OK);
-      expect(response._getData()).toBe('Signup verification code sent.');
+      expect(response._getJSONData()).toBe('Signup verification code sent.');
     });
   });
 
@@ -138,7 +138,7 @@ describe('AuthController', () => {
       await verifyOTP(request, response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe('fake supabase error');
     });
 
     it('should respond with 500 if no status from supabase error', async () => {
@@ -153,7 +153,7 @@ describe('AuthController', () => {
       await verifyOTP(request, response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe('fake supabase error');
     });
 
     it('should respond with 500 if no data or session from supabase', async () => {
@@ -164,7 +164,7 @@ describe('AuthController', () => {
       await verifyOTP(request, response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getData()).toBe('Error verifying OTP.');
+      expect(response._getJSONData()).toBe('Error verifying OTP.');
     });
 
     it('should respond with set-cookie headers if verification succeeds', async () => {
@@ -200,7 +200,7 @@ describe('AuthController', () => {
       await verifyOTP(request, response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.OK);
-      expect(response._getData()).toStrictEqual({ id: '123' });
+      expect(response._getJSONData()).toStrictEqual({ id: '123' });
       expect(response.cookies).toStrictEqual(expectedCookes);
     });
   });
@@ -231,7 +231,7 @@ describe('AuthController', () => {
       await logUserIn(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.UNPROCESSABLE_ENTITY);
-      expect(response._getData()).toBe("User doesn't exist.");
+      expect(response._getJSONData()).toBe("User doesn't exist.");
     });
 
     it('should respond with supabase status and message if error is not 422', async () => {
@@ -246,7 +246,7 @@ describe('AuthController', () => {
       await logUserIn(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe('fake supabase error');
     });
 
     it('should respond with 500 if no status from supabase error', async () => {
@@ -260,7 +260,7 @@ describe('AuthController', () => {
       await logUserIn(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe('fake supabase error');
     });
 
     it('should respond with 200 if valid user and verification code sends', async () => {
@@ -271,7 +271,7 @@ describe('AuthController', () => {
       await logUserIn(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.OK);
-      expect(response._getData()).toBe('Login verification code sent.');
+      expect(response._getJSONData()).toBe('Login verification code sent.');
     });
   });
 });

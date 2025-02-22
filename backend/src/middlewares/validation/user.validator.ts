@@ -59,11 +59,11 @@ export const validateUserRouteData: RequestHandler = (req, res, next) => {
   } catch (error) {
     if (error instanceof ZodError) {
       const validationErrors = [...new Set([...error.errors.map((err) => err.message)])];
-      res.status(StatusCodes.BAD_REQUEST).send({ validationErrors });
+      res.status(StatusCodes.BAD_REQUEST).json({ validationErrors });
       return;
     }
 
     LOGGER.error(error);
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).send();
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json();
   }
 };

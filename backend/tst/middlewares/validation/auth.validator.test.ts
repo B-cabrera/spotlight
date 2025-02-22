@@ -29,9 +29,6 @@ describe('AuthValidator', () => {
 
       await validateAuthData(request, response, mockNextFn);
 
-      const result = response._getData();
-
-      expect(result.validationErrors).toBeUndefined();
       expect(mockNextFn).toBeCalled();
     });
 
@@ -43,7 +40,7 @@ describe('AuthValidator', () => {
 
       await validateAuthData(request, response, mockNextFn);
 
-      const result = response._getData();
+      const result = response._getJSONData();
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
       expect(result.validationErrors).toStrictEqual(['Invalid phone number.']);
@@ -86,9 +83,7 @@ describe('AuthValidator', () => {
       };
 
       await validateAuthData(request, response, mockNextFn);
-      const result = response._getData();
 
-      expect(result.validationErrors).toBeUndefined();
       expect(mockNextFn).toBeCalled();
     });
 
@@ -99,7 +94,7 @@ describe('AuthValidator', () => {
       };
 
       await validateAuthData(request, response, mockNextFn);
-      const result = response._getData();
+      const result = response._getJSONData();
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
       expect(result.validationErrors).toStrictEqual(['Invalid Code.']);
@@ -113,7 +108,7 @@ describe('AuthValidator', () => {
       };
 
       await validateAuthData(request, response, mockNextFn);
-      const result = response._getData();
+      const result = response._getJSONData();
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
       expect(result.validationErrors).toStrictEqual(['Invalid Code.']);
@@ -126,7 +121,7 @@ describe('AuthValidator', () => {
       };
 
       await validateAuthData(request, response, mockNextFn);
-      const result = response._getData();
+      const result = response._getJSONData();
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
       expect(result.validationErrors).toStrictEqual(['Verification code is required.']);
@@ -140,7 +135,7 @@ describe('AuthValidator', () => {
       };
 
       await validateAuthData(request, response, mockNextFn);
-      const result = response._getData();
+      const result = response._getJSONData();
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
       expect(result.validationErrors).toStrictEqual(['Verification code must be a string.']);
@@ -169,9 +164,6 @@ describe('AuthValidator', () => {
 
       await validateAuthData(request, response, mockNextFn);
 
-      const result = response._getData();
-
-      expect(result.validationErrors).toBeUndefined();
       expect(mockNextFn).toBeCalled();
     });
 
@@ -183,7 +175,7 @@ describe('AuthValidator', () => {
 
       await validateAuthData(request, response, mockNextFn);
 
-      const result = response._getData();
+      const result = response._getJSONData();
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
       expect(result.validationErrors).toStrictEqual(['Invalid phone number.']);

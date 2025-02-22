@@ -31,7 +31,7 @@ describe('UserController', () => {
 
       expect(userRepoMock).toBeCalledWith('test-id', { test: 'test body' }, 'test-access-token');
       expect(response.statusCode).toBe(StatusCodes.CONFLICT);
-      expect(response._getData()).toBe('this is a fake error');
+      expect(response._getJSONData()).toBe('this is a fake error');
     });
 
     it('should return 200 if everything went well', async () => {
@@ -56,7 +56,7 @@ describe('UserController', () => {
 
       expect(userRepoMock).toBeCalledWith('test-id', { test: 'test body' }, 'test-access-token');
       expect(response.statusCode).toBe(StatusCodes.OK);
-      expect(response._getData()).toStrictEqual({
+      expect(response._getJSONData()).toStrictEqual({
         signedUrl: 'test',
         token: 'test',
         path: 'string',

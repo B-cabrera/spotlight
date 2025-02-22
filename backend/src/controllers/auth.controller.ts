@@ -16,13 +16,13 @@ export const signUserUp: RequestHandler = async (req: Request, res: Response) =>
   const userExists = await checkIfUserExists(phoneNumber);
 
   if (userExists instanceof Error) {
-    res.send(StatusCodes.INTERNAL_SERVER_ERROR).send(userExists.message);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(userExists.message);
     return;
   }
 
   if (userExists) {
     // user already exists...
-    res.status(StatusCodes.CONFLICT).send('Phone number already in use.');
+    res.status(StatusCodes.CONFLICT).json('Phone number already in use.');
     return;
   }
 
@@ -32,15 +32,15 @@ export const signUserUp: RequestHandler = async (req: Request, res: Response) =>
     LOGGER.error(`Error sending signup OTP: ${error.message}`);
 
     if (error.status) {
-      res.status(error.status).send(error.message);
+      res.status(error.status).json(error.message);
       return;
     }
 
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).send(error.message);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(error.message);
     return;
   }
 
-  res.status(StatusCodes.OK).send('Signup verification code sent.');
+  res.status(StatusCodes.OK).json('Signup verification code sent.');
   return;
 };
 
@@ -57,16 +57,16 @@ export const verifyOTP: RequestHandler = async (req: Request, res: Response) => 
     LOGGER.error(`Error verifying OTP: ${error.message}`);
 
     if (error.status) {
-      res.status(error.status).send(error.message);
+      res.status(error.status).json(error.message);
       return;
     }
 
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).send(error.message);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(error.message);
     return;
   }
 
   if (!data.session || !data.user) {
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).send('Error verifying OTP.');
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json('Error verifying OTP.');
     return;
   }
 
@@ -80,7 +80,7 @@ export const verifyOTP: RequestHandler = async (req: Request, res: Response) => 
       sameSite: true,
       httpOnly: true,
     })
-    .send({ id: data.user.id });
+    .json({ id: data.user.id });
 };
 
 export const logUserIn: RequestHandler = async (req: Request, res: Response) => {
@@ -96,14 +96,14 @@ export const logUserIn: RequestHandler = async (req: Request, res: Response) => 
   if (error) {
     if (error.status) {
       // supabase sends 422 here if user doesn't exist
-      res.status(error.status).send(error.status == 422 ? "User doesn't exist." : error.message);
+      res.status(error.status).json(error.status == 422 ? "User doesn't exist." : error.message);
       return;
     }
 
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).send(error.message);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(error.message);
     return;
   }
 
-  res.status(StatusCodes.OK).send('Login verification code sent.');
+  res.status(StatusCodes.OK).json('Login verification code sent.');
   return;
 };
