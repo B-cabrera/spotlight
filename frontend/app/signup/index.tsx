@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, SafeAreaView } from 'react-native';
+import { SafeAreaView } from 'react-native';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -28,9 +28,7 @@ export default function SignUpScreen() {
   return (
     <SafeAreaView style={globalStyles.safeAreaView}>
       <SpotlightButton text="Back" onPress={() => router.back()} />
-      <KeyboardAvoidingView style={{ flex: 1, padding: 50, gap: 50 }}>
-        {renderStepContent()}
-      </KeyboardAvoidingView>
+      {renderStepContent()}
     </SafeAreaView>
   );
 }
