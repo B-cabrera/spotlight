@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { globalStyles } from '../globalStyles';
 
-export const styles = StyleSheet.create({
+const styles = StyleSheet.create({
   rootView: {
     ...globalStyles.safeAreaView,
     alignItems: 'center',
@@ -14,3 +14,5 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
 });
+
+export default styles;

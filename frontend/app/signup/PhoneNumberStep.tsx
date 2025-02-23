@@ -3,14 +3,15 @@ import { SpotlightButton } from '../../components/SpotlightButton';
 import { Banner } from '../../components/Banner';
 import { useSignUpWithPhoneNumberMutation } from '../../fetcher/mutations/useSignUpWithPhoneNumberMutation';
 import { signUpSchema } from '../../../validation/auth.schema';
-import { commonStyles, phoneNumberStepStyles } from './styles';
 import { View, Text, TextInput } from 'react-native';
+import styles from './styles';
 
 type PhoneNumberStepProps = {
   finalizePhoneNumber: (phoneNumber: string) => void;
 };
 
-export const PhoneNumberStep = ({ finalizePhoneNumber }: PhoneNumberStepProps) => {
+export default function PhoneNumberStep({ finalizePhoneNumber }: PhoneNumberStepProps) {
+  const { commonStyles, phoneNumberStepStyles } = styles;
   const {
     mutate: submitPhoneNumber,
     error,
@@ -76,4 +77,4 @@ export const PhoneNumberStep = ({ finalizePhoneNumber }: PhoneNumberStepProps) =
       </View>
     </View>
   );
-};
+}

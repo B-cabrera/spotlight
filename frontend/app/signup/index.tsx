@@ -3,7 +3,7 @@ import { SpotlightButton } from '../../components/SpotlightButton';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { globalStyles } from '../../globalStyles';
-import { PhoneNumberStep } from './PhoneNumberStep';
+import PhoneNumberStep from './PhoneNumberStep';
 
 export default function SignUpScreen() {
   const [currentStep, setCurrentStep] = useState(1);

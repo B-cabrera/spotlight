@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { BLACK, TERTIARY_COLOR } from '../../globalStyles';
 
-export const commonStyles = StyleSheet.create({
+const commonStyles = StyleSheet.create({
   rootView: {
     padding: 50,
     flex: 1,
@@ -32,7 +32,7 @@ export const commonStyles = StyleSheet.create({
   },
 });
 
-export const phoneNumberStepStyles = StyleSheet.create({
+const phoneNumberStepStyles = StyleSheet.create({
   phoneNumberContainer: {
     display: 'flex',
     flexDirection: 'row',
@@ -57,3 +57,8 @@ export const phoneNumberStepStyles = StyleSheet.create({
     paddingLeft: 8,
   },
 });
+
+export default {
+  commonStyles,
+  phoneNumberStepStyles,
+};
