@@ -1,11 +1,15 @@
-import { SafeAreaView, Text, View } from 'react-native';
+import { SafeAreaView, View } from 'react-native';
 import { styles } from './styles';
+import { SpotlightButton } from '../components/SpotlightButton';
+import { Link } from 'expo-router';
 
 export default function RootPage() {
   return (
     <SafeAreaView style={styles.rootView}>
       <View style={styles.bottomView}>
-        <Text>Starting Screen Here</Text>
+        <Link href={'/signup'} asChild>
+          <SpotlightButton text="Sign up" />
+        </Link>
       </View>
     </SafeAreaView>
   );
