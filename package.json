@@ -1,0 +1,17 @@
+{
+  "name": "spotlight",
+  "version": "1.0.0",
+  "bugs": {
+    "url": "https://github.com/B-cabrera/spotlight/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/B-cabrera/spotlight.git"
+  },
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend",
+    "validation"
+  ]
+}
