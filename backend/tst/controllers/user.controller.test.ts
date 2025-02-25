@@ -21,8 +21,8 @@ describe('UserController', () => {
         params: {
           id: 'test-id',
         },
-        cookies: {
-          access_token: 'test-access-token',
+        headers: {
+          'Spotlight-Access': 'test-access-token',
         },
       });
       const response = createResponse();
@@ -46,8 +46,8 @@ describe('UserController', () => {
         params: {
           id: 'test-id',
         },
-        cookies: {
-          access_token: 'test-access-token',
+        headers: {
+          'Spotlight-Access': 'test-access-token',
         },
       });
       const response = createResponse();

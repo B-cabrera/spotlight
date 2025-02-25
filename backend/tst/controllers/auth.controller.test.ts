@@ -1,17 +1,15 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import {
-  createRequest,
-  createResponse,
-  MockRequest,
-  MockResponse,
-  ResponseCookie,
-} from 'node-mocks-http';
+import { createRequest, createResponse, MockRequest, MockResponse } from 'node-mocks-http';
 import { Request, Response } from 'express';
 import * as authRepo from '../../src/repos/auth.repo.ts';
 import { StatusCodes } from 'http-status-codes';
 import * as supabaseClient from '../../src/db/supabase/supabase.ts';
 import { logUserIn, signUserUp, verifyOTP } from '../../src/controllers/auth.controller.ts';
 import { AuthError, Session, User } from '@supabase/supabase-js';
+import {
+  SET_ACCESS_TOKEN_HEADER,
+  SET_REFRESH_TOKEN_HEADER,
+} from '../../src/middlewares/auth/auth.guard';
 
 describe('AuthController', () => {
   describe('signUserUp', () => {
@@ -167,7 +165,7 @@ describe('AuthController', () => {
       expect(response._getJSONData()).toBe('Error verifying OTP.');
     });
 
-    it('should respond with set-cookie headers if verification succeeds', async () => {
+    it('should respond with set-tokens headers if verification succeeds', async () => {
       const fakeUser = {
         id: '123',
       } as User;
@@ -175,23 +173,6 @@ describe('AuthController', () => {
         access_token: 'test access token',
         refresh_token: 'test refresh token',
       } as Session;
-
-      const expectedCookes: { [name: string]: ResponseCookie } = {
-        access_token: {
-          value: 'test access token',
-          options: {
-            sameSite: true,
-            httpOnly: true,
-          },
-        },
-        refresh_token: {
-          value: 'test refresh token',
-          options: {
-            sameSite: true,
-            httpOnly: true,
-          },
-        },
-      };
 
       jest
         .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
@@ -201,7 +182,8 @@ describe('AuthController', () => {
 
       expect(response.statusCode).toBe(StatusCodes.OK);
       expect(response._getJSONData()).toStrictEqual({ id: '123' });
-      expect(response.cookies).toStrictEqual(expectedCookes);
+      expect(response.getHeader(SET_ACCESS_TOKEN_HEADER)).toBe(fakeSession.access_token);
+      expect(response.getHeader(SET_REFRESH_TOKEN_HEADER)).toBe(fakeSession.refresh_token);
     });
   });
 

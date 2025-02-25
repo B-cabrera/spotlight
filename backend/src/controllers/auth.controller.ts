@@ -4,6 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import { checkIfUserExists } from '../repos/auth.repo.ts';
 import { LoggerFactory } from '../../logger.ts';
 import { LoginRequest, SignUpRequest, VerifyOTPRequest } from '../../../validation/auth.schema';
+import { SET_ACCESS_TOKEN_HEADER, SET_REFRESH_TOKEN_HEADER } from '../middlewares/auth/auth.guard';
 
 const LOGGER = LoggerFactory.get('auth.controller.ts');
 
@@ -68,15 +69,11 @@ export const verifyOTP: RequestHandler = async (req: Request, res: Response) => 
 
   res
     .status(StatusCodes.OK)
-    .cookie('access_token', data.session.access_token, {
-      sameSite: true,
-      httpOnly: true,
-    })
-    .cookie('refresh_token', data.session.refresh_token, {
-      sameSite: true,
-      httpOnly: true,
-    })
-    .json({ id: data.user.id });
+    .set(SET_ACCESS_TOKEN_HEADER, data.session.access_token)
+    .set(SET_REFRESH_TOKEN_HEADER, data.session.refresh_token)
+    .json({
+      id: data.user.id,
+    });
 };
 
 export const logUserIn: RequestHandler = async (req: Request, res: Response) => {
