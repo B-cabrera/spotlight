@@ -5,7 +5,7 @@ const commonStyles = StyleSheet.create({
   rootView: {
     padding: 50,
     flex: 1,
-    gap: 100,
+    gap: '20%',
   },
   upperTextView: {
     gap: 48,

@@ -3,7 +3,7 @@ import { SpotlightButton } from '../../components/SpotlightButton';
 import { Banner } from '../../components/Banner';
 import { useSignUpWithPhoneNumberMutation } from '../../fetcher/mutations/useSignUpWithPhoneNumberMutation';
 import { signUpSchema } from '../../../validation/auth.schema';
-import { View, Text, TextInput } from 'react-native';
+import { View, Text, TextInput, KeyboardAvoidingView } from 'react-native';
 import styles from './styles';
 
 type PhoneNumberStepProps = {
@@ -23,7 +23,7 @@ export default function PhoneNumberStep({ finalizePhoneNumber }: PhoneNumberStep
   const [isInvalidPhoneNumber, setIsInvalidPhoneNumber] = useState(false);
 
   return (
-    <View style={commonStyles.rootView}>
+    <KeyboardAvoidingView behavior="padding" style={commonStyles.rootView}>
       <View style={commonStyles.upperTextView}>
         <Text style={commonStyles.titleText}>Welcome!</Text>
         <Text style={commonStyles.descriptionText}>
@@ -75,6 +75,6 @@ export default function PhoneNumberStep({ finalizePhoneNumber }: PhoneNumberStep
           disabled={rawPhoneNumber.length < 10}
         />
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
