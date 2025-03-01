@@ -4,10 +4,11 @@ import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { globalStyles } from '../../globalStyles';
 import PhoneNumberStep from './PhoneNumberStep';
+import VerifyOtpStep from './VerifyOtpStep';
 
 export default function SignUpScreen() {
   const [currentStep, setCurrentStep] = useState(1);
-  const [finalPhoneNumber, setFinalPhoneNumber] = useState<string | null>(null);
+  const [finalPhoneNumber, setFinalPhoneNumber] = useState<string>('');
 
   const renderStepContent = () => {
     switch (currentStep) {
@@ -19,6 +20,10 @@ export default function SignUpScreen() {
               setCurrentStep(2);
             }}
           />
+        );
+      case 2:
+        return (
+          <VerifyOtpStep next={() => setCurrentStep(3)} finalizedPhoneNumber={finalPhoneNumber} />
         );
       default:
         return null;

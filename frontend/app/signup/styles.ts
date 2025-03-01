@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
-import { BLACK, TERTIARY_COLOR } from '../../globalStyles';
+import { BLACK, PRIMARY_COLOR, TERTIARY_COLOR } from '../../globalStyles';
+import { Theme } from 'react-native-otp-entry';
 
 const commonStyles = StyleSheet.create({
   rootView: {
     padding: 50,
     flex: 1,
-    gap: '20%',
+    gap: '10%',
   },
   upperTextView: {
     gap: 48,
@@ -58,7 +59,50 @@ const phoneNumberStepStyles = StyleSheet.create({
   },
 });
 
+const verifyStepStyles = StyleSheet.create({
+  inputView: {
+    display: 'flex',
+    width: '100%',
+    gap: '30%',
+  },
+  nextButtonStyle: {
+    width: '90%',
+  },
+  errorBannerStyle: {
+    paddingHorizontal: 50,
+  },
+});
+const otpInputStyle: Theme = {
+  containerStyle: {
+    paddingHorizontal: 20,
+    alignSelf: 'center',
+    width: undefined,
+    gap: 9,
+  },
+  pinCodeContainerStyle: {
+    width: 50,
+    height: 54,
+    borderWidth: 0,
+    backgroundColor: BLACK,
+    borderRadius: 5,
+  },
+  pinCodeTextStyle: {
+    fontSize: 15,
+    color: 'white',
+    fontFamily: 'Montserrat',
+    fontWeight: 600,
+  },
+  filledPinCodeContainerStyle: {
+    backgroundColor: '#424242',
+  },
+  focusStickStyle: {
+    backgroundColor: PRIMARY_COLOR,
+  },
+};
+
 export default {
   commonStyles,
   phoneNumberStepStyles,
+  verifyStepStyles,
+  otpInputStyle,
 };

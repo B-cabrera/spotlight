@@ -1,5 +1,5 @@
 import { fetcher } from './fetcher';
-import { SignUpRequest } from '../../validation/auth.schema';
+import { SignUpRequest, VerifyOTPRequest } from '../../validation/auth.schema';
 
 export const signUpWithPhoneNumber = async (phoneNumber: string) =>
   fetcher<SignUpRequest, {}>(
@@ -8,4 +8,13 @@ export const signUpWithPhoneNumber = async (phoneNumber: string) =>
       method: 'POST',
     },
     { phoneNumber }
+  );
+
+export const verifyOtp = async ({ phoneNumber, code }: VerifyOTPRequest) =>
+  fetcher<VerifyOTPRequest, {}>(
+    '/auth/verify',
+    {
+      method: 'POST',
+    },
+    { phoneNumber, code }
   );
