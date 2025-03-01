@@ -1,4 +1,5 @@
 import { SpotlightBadRequest } from './common';
+import { retrieveToken, saveToken } from './tokenService';
 
 const BASE_URL = 'http://localhost:8080/api';
 
@@ -7,10 +8,20 @@ export async function fetcher<Request, Response>(
   options: Omit<RequestInit, 'body'>,
   body?: Request
 ): Promise<Response> {
-  const headers = {
+  const headers = new Headers({
     'Content-Type': 'application/json',
     ...options.headers,
-  };
+  });
+  const accessToken = await retrieveToken('access');
+  const refreshToken = await retrieveToken('refresh');
+
+  if (accessToken) {
+    headers.append('Spotlight-Access', accessToken);
+  }
+
+  if (refreshToken) {
+    headers.append('Spotlight-Refresh', refreshToken);
+  }
 
   const response = await fetch(`${BASE_URL}${relativeUrl}`, {
     ...options,
@@ -20,6 +31,15 @@ export async function fetcher<Request, Response>(
 
   if (!response.ok) {
     await processFailedRequest(response);
+  }
+
+  // save auth tokens if set headers are found
+  if (response.headers.has('Set-Spotlight-Access')) {
+    saveToken('access', response.headers.get('Set-Spotlight-Access')!);
+  }
+
+  if (response.headers.has('Set-Spotlight-Refresh')) {
+    saveToken('refresh', response.headers.get('Set-Spotlight-Refresh')!);
   }
 
   return (await response.json()) as Response;
