@@ -204,8 +204,6 @@ describe('Auth Guard', () => {
 
     await guardProtectedRoutes(request, response, mockNextFn);
 
-    console.log(response._getData());
-
     expect(refreshSpy).toBeCalled();
     expect(response.getHeader(SET_ACCESS_TOKEN_HEADER)).toStrictEqual('new_access');
     expect(response.getHeader(SET_REFRESH_TOKEN_HEADER)).toStrictEqual('new_refresh');

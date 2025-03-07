@@ -7,3 +7,7 @@ export enum AuthRoutes {
 export enum UserRoutes {
   COMPLETE_PROFILE = '/:id',
 }
+
+export enum BaseRoutes {
+  GENRES = '/genres',
+}
