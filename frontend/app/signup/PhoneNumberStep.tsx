@@ -3,8 +3,9 @@ import { SpotlightButton } from '../../components/SpotlightButton';
 import { Banner } from '../../components/Banner';
 import { useSignUpWithPhoneNumberMutation } from '../../fetcher/mutations/useSignUpWithPhoneNumberMutation';
 import { signUpSchema } from '../../../validation/auth.schema';
-import { View, Text, TextInput, KeyboardAvoidingView } from 'react-native';
+import { View, Text, TextInput, KeyboardAvoidingView, ActivityIndicator } from 'react-native';
 import styles from './styles';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 
 type PhoneNumberStepProps = {
   finalizePhoneNumber: (phoneNumber: string) => void;
@@ -16,11 +17,13 @@ export default function PhoneNumberStep({ finalizePhoneNumber }: PhoneNumberStep
     mutate: submitPhoneNumber,
     error,
     reset,
+    isPending,
   } = useSignUpWithPhoneNumberMutation(() => finalizePhoneNumber(`1${rawPhoneNumber}`));
 
   const [rawPhoneNumber, setRawPhoneNumber] = useState('');
   const [displayPhoneNumber, setDisplayPhoneNumber] = useState('');
   const [isInvalidPhoneNumber, setIsInvalidPhoneNumber] = useState(false);
+  const { delayedLoading } = useDelayedLoading(isPending, 500);
 
   return (
     <KeyboardAvoidingView behavior="padding" style={commonStyles.rootView}>
@@ -60,6 +63,7 @@ export default function PhoneNumberStep({ finalizePhoneNumber }: PhoneNumberStep
         </View>
         {isInvalidPhoneNumber && <Banner text="Invalid phone number." type="error" />}
         {error && <Banner text={error.message} type="error" />}
+        {delayedLoading && <ActivityIndicator />}
         <SpotlightButton
           text="Next"
           onPress={async () => {

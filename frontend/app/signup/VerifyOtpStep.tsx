@@ -1,10 +1,11 @@
-import { KeyboardAvoidingView, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Text, View } from 'react-native';
 import { OtpInput } from 'react-native-otp-entry';
 import { useState } from 'react';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import styles from './styles';
 import { useVerifyOtpMutation } from '../../fetcher/mutations/useVerifyOtpMutation';
 import { Banner } from '../../components/Banner';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 
 const { commonStyles, verifyStepStyles, otpInputStyle } = styles;
 
@@ -15,7 +16,8 @@ type VerifyOtpStepProps = {
 
 export default function VerifyOtpStep({ finalizedPhoneNumber, next }: VerifyOtpStepProps) {
   const [otp, setOtp] = useState('');
-  const { mutate: verifyCode, error } = useVerifyOtpMutation(next);
+  const { mutate: verifyCode, error, isPending } = useVerifyOtpMutation(next);
+  const { delayedLoading } = useDelayedLoading(isPending);
 
   return (
     <KeyboardAvoidingView behavior="padding" style={commonStyles.rootView}>
@@ -41,6 +43,7 @@ export default function VerifyOtpStep({ finalizedPhoneNumber, next }: VerifyOtpS
         />
       </View>
       <View style={verifyStepStyles.errorBannerStyle}>
+        {delayedLoading && <ActivityIndicator />}
         {error && <Banner text={error.message} type="error" />}
       </View>
     </KeyboardAvoidingView>
