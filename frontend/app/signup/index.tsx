@@ -14,7 +14,6 @@ enum SignUpSteps {
   PHONE_NUMBER = 'phone number',
   VERIFY = 'verify',
   COMPLETE_PROFILE = 'complete profile',
-  LOADING = 'loading',
 }
 
 export default function SignUpScreen() {
