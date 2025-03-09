@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+export const bioSchema = z
+  .string({
+    invalid_type_error: 'Bio must be a string.',
+  })
+  .max(100, 'Bio must be no longer than 100 characters.')
+  .optional();
+
 export const completeProfileSchema = z.object({
   username: z
     .string({
@@ -23,12 +30,7 @@ export const completeProfileSchema = z.object({
       }
     )
     .nonempty('Genre preferences should not be empty'), // not validating values here, will happen using db lookup table
-  bio: z
-    .string({
-      invalid_type_error: 'Bio must be a string.',
-    })
-    .max(100, 'Bio must be no longer than 100 characters.')
-    .optional(),
+  bio: bioSchema,
   city: z
     .string({
       invalid_type_error: 'City must be a string.',

@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native';
+import { SafeAreaView, Text } from 'react-native';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -10,12 +10,14 @@ import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { LoadingScreen } from '../../util-screens/LoadingScreen';
 import { ErrorScreen } from '../../util-screens/ErrorScreen';
 import CompleteProfileStep from './CompleteProfileStep';
+import AddBioStep from './AddBioStep';
 
 enum SignUpSteps {
   PHONE_NUMBER = 'phone number',
   VERIFY = 'verify',
   COMPLETE_PROFILE = 'complete profile',
   BIO = 'bio',
+  PFP = 'pfp',
 }
 
 export default function SignUpScreen() {
@@ -88,6 +90,15 @@ export default function SignUpScreen() {
             genres={data?.genres ?? []}
           />
         );
+      case SignUpSteps.BIO:
+        return (
+          <AddBioStep
+            nextStep={() => setCurrentStep(SignUpSteps.PFP)}
+            finalizedAccountInfo={accountDetails!}
+          />
+        );
+      case SignUpSteps.PFP:
+        <Text>We completed the nyameen already!!!</Text>;
       default:
         return null;
     }

@@ -1,5 +1,7 @@
 import { fetcher } from './fetcher';
 import { SignUpRequest, VerifyOTPRequest } from '../../validation/auth.schema';
+import { CompleteProfileRequest } from '../../validation/user.schema';
+import { retrieveInfo } from './storageService';
 
 export const signUpWithPhoneNumber = async (phoneNumber: string) =>
   fetcher<SignUpRequest, {}>(
@@ -23,3 +25,17 @@ export const getGenres = async () =>
   fetcher<{}, { genres: string[] }>('/genres', {
     method: 'GET',
   });
+
+export const completeProfile = async ({
+  username,
+  genrePreferences,
+  bio,
+  city,
+}: CompleteProfileRequest) =>
+  fetcher<CompleteProfileRequest, { signedUrl: string; token: string; path: string }>(
+    `/user/${await retrieveInfo('userId')}`,
+    {
+      method: 'PUT',
+    },
+    { username, genrePreferences, bio, city }
+  );
