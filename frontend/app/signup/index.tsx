@@ -1,4 +1,4 @@
-import { SafeAreaView, Text } from 'react-native';
+import { SafeAreaView } from 'react-native';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
@@ -9,17 +9,24 @@ import { useGenresQuery } from '../../fetcher/queries/useGenresQuery';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { LoadingScreen } from '../../util-screens/LoadingScreen';
 import { ErrorScreen } from '../../util-screens/ErrorScreen';
+import CompleteProfileStep from './CompleteProfileStep';
 
 enum SignUpSteps {
   PHONE_NUMBER = 'phone number',
   VERIFY = 'verify',
   COMPLETE_PROFILE = 'complete profile',
+  BIO = 'bio',
 }
 
 export default function SignUpScreen() {
   const [currentStep, setCurrentStep] = useState<`${SignUpSteps}`>(SignUpSteps.PHONE_NUMBER);
   const [finalPhoneNumber, setFinalPhoneNumber] = useState<string>('');
   const [currentError, setCurrentError] = useState<Error | null>(null);
+  const [accountDetails, setAccountDetails] = useState<{
+    username: string;
+    genrePreferences: string[];
+    city: string;
+  } | null>(null);
 
   const {
     query: { data, error, isLoading, refetch },
@@ -72,7 +79,15 @@ export default function SignUpScreen() {
       case SignUpSteps.VERIFY:
         return <VerifyOtpStep next={activate} finalizedPhoneNumber={finalPhoneNumber} />;
       case SignUpSteps.COMPLETE_PROFILE:
-        return <Text>This is the next screen</Text>;
+        return (
+          <CompleteProfileStep
+            submitAccountDetails={(data) => {
+              setAccountDetails(data);
+              setCurrentStep(SignUpSteps.BIO);
+            }}
+            genres={data?.genres ?? []}
+          />
+        );
       default:
         return null;
     }
