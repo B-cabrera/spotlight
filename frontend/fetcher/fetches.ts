@@ -18,3 +18,8 @@ export const verifyOtp = async ({ phoneNumber, code }: VerifyOTPRequest) =>
     },
     { phoneNumber, code }
   );
+
+export const getGenres = async () =>
+  fetcher<{}, { genres: string[] }>('/genres', {
+    method: 'GET',
+  });
