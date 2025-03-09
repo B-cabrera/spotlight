@@ -7,7 +7,8 @@ export const completeProfileSchema = z.object({
       required_error: 'Username is required.',
     })
     .min(3, 'Username must be longer than 3 characters and shorter than 30')
-    .max(30, 'Username must be longer than 3 characters and shorter than 30'),
+    .max(30, 'Username must be longer than 3 characters and shorter than 30')
+    .regex(/^[a-zA-Z0-9]+$/, 'Username must not contain spaces or special characters'),
   genrePreferences: z
     .array(
       z
