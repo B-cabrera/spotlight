@@ -1,30 +1,79 @@
-import { SafeAreaView } from 'react-native';
+import { SafeAreaView, Text } from 'react-native';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { globalStyles } from '../../globalStyles';
 import PhoneNumberStep from './PhoneNumberStep';
 import VerifyOtpStep from './VerifyOtpStep';
+import { useGenresQuery } from '../../fetcher/queries/useGenresQuery';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
+import { LoadingScreen } from '../../util-screens/LoadingScreen';
+import { ErrorScreen } from '../../util-screens/ErrorScreen';
+
+enum SignUpSteps {
+  PHONE_NUMBER = 'phone number',
+  VERIFY = 'verify',
+  COMPLETE_PROFILE = 'complete profile',
+  LOADING = 'loading',
+}
 
 export default function SignUpScreen() {
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState<`${SignUpSteps}`>(SignUpSteps.PHONE_NUMBER);
   const [finalPhoneNumber, setFinalPhoneNumber] = useState<string>('');
+  const [currentError, setCurrentError] = useState<Error | null>(null);
+
+  const {
+    query: { data, error, isLoading, refetch },
+    activate,
+  } = useGenresQuery();
+  const { delayedLoading } = useDelayedLoading(isLoading);
+
+  useEffect(() => {
+    if (data) {
+      setCurrentError(null);
+      setCurrentStep(SignUpSteps.COMPLETE_PROFILE);
+    }
+  }, [isLoading]);
 
   const renderStepContent = () => {
+    if (delayedLoading) {
+      return (
+        <LoadingScreen
+          mainText="Fetching content..."
+          descriptionText="We are loading the data needed to continue."
+        />
+      );
+    }
+
+    if (error || currentError) {
+      return (
+        <ErrorScreen
+          titleText="Oh no!"
+          error={(error ?? currentError) as Error}
+          retryable
+          retryFn={async () => {
+            setCurrentError(error);
+            await refetch();
+          }}
+          retryButtonText="Try again"
+        />
+      );
+    }
+
     switch (currentStep) {
-      case 1:
+      case SignUpSteps.PHONE_NUMBER:
         return (
           <PhoneNumberStep
             finalizePhoneNumber={(phoneNumber) => {
               setFinalPhoneNumber(phoneNumber);
-              setCurrentStep(2);
+              setCurrentStep(SignUpSteps.VERIFY);
             }}
           />
         );
-      case 2:
-        return (
-          <VerifyOtpStep next={() => setCurrentStep(3)} finalizedPhoneNumber={finalPhoneNumber} />
-        );
+      case SignUpSteps.VERIFY:
+        return <VerifyOtpStep next={activate} finalizedPhoneNumber={finalPhoneNumber} />;
+      case SignUpSteps.COMPLETE_PROFILE:
+        return <Text>This is the next screen</Text>;
       default:
         return null;
     }
