@@ -11,7 +11,7 @@ export const signUpWithPhoneNumber = async (phoneNumber: string) =>
   );
 
 export const verifyOtp = async ({ phoneNumber, code }: VerifyOTPRequest) =>
-  fetcher<VerifyOTPRequest, {}>(
+  fetcher<VerifyOTPRequest, { id: string }>(
     '/auth/verify',
     {
       method: 'POST',
