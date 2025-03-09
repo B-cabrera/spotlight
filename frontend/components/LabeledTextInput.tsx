@@ -32,13 +32,14 @@ export const LabeledTextInput = ({
       <TextInput
         style={{
           backgroundColor: '#424242',
-          height: 32,
+          height: multiline ? numberofLines! * 32 : 32,
           borderRadius: 5,
           color: TERTIARY_COLOR,
           fontFamily: 'Montserrat',
           fontSize: 15,
           fontWeight: 400,
           paddingLeft: 10,
+          textAlignVertical: multiline ? 'top' : 'center',
         }}
         selectionColor={BLACK}
         autoCapitalize="none"
