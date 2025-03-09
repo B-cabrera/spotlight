@@ -1,4 +1,11 @@
-import React, { Pressable, Text, TextStyle, ViewStyle, PressableProps, View } from 'react-native';
+import React, {
+  Text,
+  TextStyle,
+  ViewStyle,
+  PressableProps,
+  View,
+  TouchableOpacity,
+} from 'react-native';
 import { PRIMARY_COLOR, SECONDARY_COLOR, TERTIARY_COLOR } from '../globalStyles';
 import { forwardRef } from 'react';
 
@@ -33,16 +40,15 @@ export const SpotlightButton = forwardRef<View, SpotlightButtonProps>(
     const { background, text } = getColorSchemeFromVariant(variant);
 
     return (
-      <Pressable
+      <TouchableOpacity
         disabled={disabled}
         ref={ref}
         onPress={onPress}
-        style={({ pressed }) => [
+        style={[
           {
             backgroundColor: background,
             padding: 10,
             borderRadius: 5,
-            opacity: pressed ? 0.5 : 1,
             alignSelf: 'center',
           },
           disabled && { opacity: 0.5 },
@@ -52,7 +58,7 @@ export const SpotlightButton = forwardRef<View, SpotlightButtonProps>(
         <Text style={[{ color: text, letterSpacing: 1, fontFamily: 'Monsterrat' }, textStyle]}>
           {label}
         </Text>
-      </Pressable>
+      </TouchableOpacity>
     );
   }
 );
