@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validateUserRouteData } from '../middlewares/validation/user.validator.ts';
-import { completeProfile } from '../controllers/user.controller.ts';
+import { completeProfile, confirmPfpUpload } from '../controllers/user.controller.ts';
 import { UserRoutes } from './routes.ts';
 import { guardProtectedRoutes } from '../middlewares/auth/auth.guard.ts';
 
@@ -11,6 +11,13 @@ userRouter.put(
   guardProtectedRoutes,
   validateUserRouteData,
   completeProfile,
+);
+
+userRouter.post(
+  UserRoutes.CONFIRM_UPLOAD,
+  guardProtectedRoutes,
+  validateUserRouteData,
+  confirmPfpUpload,
 );
 
 export default userRouter;

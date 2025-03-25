@@ -28,7 +28,7 @@ export async function completeUserProfile(
       // if the user already has a username, then their profile has already been completed
       if (existingUsername.username) {
         throw SpotlightError.fromStatusCodeAndMessage(
-          StatusCodes.BAD_REQUEST,
+          StatusCodes.CONFLICT,
           'Profile has already been completed.',
         );
       }
@@ -69,6 +69,30 @@ export async function completeUserProfile(
     // unexpected error here
     LOGGER.error(`Error completing user profile: ${error}`);
 
+    return SpotlightError.fromMessage((error as Error).message);
+  }
+}
+
+export async function confirmProfilePictureUpload(
+  userId: string,
+  fileKey: string,
+  accessToken: string,
+) {
+  const dbClient = await createDrizzleSupabaseClient(accessToken);
+
+  try {
+    await dbClient.rls(async (tx) => {
+      await tx
+        .update(usersTable)
+        .set({
+          profilePictureLink: fileKey,
+        })
+        .where(eq(usersTable.id, userId));
+    });
+
+    return true;
+  } catch (error) {
+    LOGGER.error(`Error confirming profile picture upload: ${error}`);
     return SpotlightError.fromMessage((error as Error).message);
   }
 }
