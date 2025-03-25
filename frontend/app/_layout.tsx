@@ -23,6 +23,9 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import Toast, { ToastConfig } from 'react-native-toast-message';
+import { Banner } from '../components/Banner';
+import { View } from 'react-native';
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -67,6 +70,18 @@ export default function RootLayout() {
       >
         <Stack.Screen name="signup" />
       </Stack>
+      <Toast
+        position="bottom"
+        config={{
+          error: ({ text1 }) => {
+            return (
+              <View style={{ width: '80%' }}>
+                <Banner text={text1 ?? 'Toast text1 not set'} type="error" />
+              </View>
+            );
+          },
+        }}
+      />
     </QueryClientProvider>
   );
 }

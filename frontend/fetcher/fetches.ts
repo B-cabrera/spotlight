@@ -1,6 +1,6 @@
 import { fetcher } from './fetcher';
 import { SignUpRequest, VerifyOTPRequest } from '../../validation/auth.schema';
-import { CompleteProfileRequest } from '../../validation/user.schema';
+import { CompleteProfileRequest, ConfirmUploadRequest } from '../../validation/user.schema';
 import { retrieveInfo } from './storageService';
 
 export const signUpWithPhoneNumber = async (phoneNumber: string) =>
@@ -38,4 +38,13 @@ export const completeProfile = async ({
       method: 'PUT',
     },
     { username, genrePreferences, bio, city }
+  );
+
+export const confirmPfpUpload = async ({ fileKey }: ConfirmUploadRequest) =>
+  fetcher<ConfirmUploadRequest, { signedUrl: string; token: string; path: string }>(
+    `/user/${await retrieveInfo('userId')}/confirm`,
+    {
+      method: 'POST',
+    },
+    { fileKey }
   );

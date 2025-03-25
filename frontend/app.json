@@ -15,7 +15,14 @@
     "web": {},
     "plugins": [
       "expo-router",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "This app accesses your photos to allow you to upload a profile picture.",
+          "cameraPermission": "This app accesses your camera to allow you to take a profile picture."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

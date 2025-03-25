@@ -11,6 +11,7 @@ import { LoadingScreen } from '../../util-screens/LoadingScreen';
 import { ErrorScreen } from '../../util-screens/ErrorScreen';
 import CompleteProfileStep from './CompleteProfileStep';
 import AddBioStep from './AddBioStep';
+import ProfilePictureUploadStep from './ProfilePictureUploadStep';
 
 enum SignUpSteps {
   PHONE_NUMBER = 'phone number',
@@ -29,6 +30,7 @@ export default function SignUpScreen() {
     genrePreferences: string[];
     city: string;
   } | null>(null);
+  const [signedUrl, setSignedUrl] = useState<string>('');
 
   const {
     query: { data, error, isLoading, refetch },
@@ -93,12 +95,20 @@ export default function SignUpScreen() {
       case SignUpSteps.BIO:
         return (
           <AddBioStep
-            nextStep={() => setCurrentStep(SignUpSteps.PFP)}
+            nextStep={(signedUrl) => {
+              setSignedUrl(signedUrl);
+              setCurrentStep(SignUpSteps.PFP);
+            }}
             finalizedAccountInfo={accountDetails!}
           />
         );
       case SignUpSteps.PFP:
-        <Text>We completed the nyameen already!!!</Text>;
+        return (
+          <ProfilePictureUploadStep
+            next={() => console.log('moving on to next step')}
+            signedUrl={signedUrl}
+          />
+        );
       default:
         return null;
     }

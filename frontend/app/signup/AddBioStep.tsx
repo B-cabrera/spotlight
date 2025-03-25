@@ -11,7 +11,7 @@ import { Banner } from '../../components/Banner';
 
 const { commonStyles } = styles;
 type AddBioStepProps = {
-  nextStep: () => void;
+  nextStep: (signedUrl: string) => void;
   finalizedAccountInfo: { username: string; genrePreferences: string[]; city: string };
 };
 
@@ -22,8 +22,8 @@ export default function AddBioStep({ nextStep, finalizedAccountInfo }: AddBioSte
     mutate: completeProfile,
     error,
     isPending,
-  } = useCompleteProfileMutation((data) => {
-    nextStep();
+  } = useCompleteProfileMutation(({ signedUrl }) => {
+    nextStep(signedUrl);
   });
   const { delayedLoading } = useDelayedLoading(isPending, 300);
 
