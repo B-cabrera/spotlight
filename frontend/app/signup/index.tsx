@@ -3,7 +3,7 @@ import { SpotlightButton } from '../../components/SpotlightButton';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { globalStyles } from '../../globalStyles';
-import PhoneNumberStep from './PhoneNumberStep';
+import SignUpPhoneNumberStep from './SignUpPhoneNumberStep';
 import VerifyOtpStep from './VerifyOtpStep';
 import { useGenresQuery } from '../../fetcher/queries/useGenresQuery';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
@@ -73,7 +73,7 @@ export default function SignUpScreen() {
     switch (currentStep) {
       case SignUpSteps.PHONE_NUMBER:
         return (
-          <PhoneNumberStep
+          <SignUpPhoneNumberStep
             finalizePhoneNumber={(phoneNumber) => {
               setFinalPhoneNumber(phoneNumber);
               setCurrentStep(SignUpSteps.VERIFY);
