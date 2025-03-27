@@ -4,6 +4,7 @@ import { SpotlightButton } from '../../components/SpotlightButton';
 import { PRIMARY_BACKGROUND } from '../../globalStyles';
 import { router } from 'expo-router';
 import LoginPhoneNumberStep from './LoginPhoneNumberStep';
+import VerifyOtpStep from '../signup/VerifyOtpStep';
 
 enum LoginSteps {
   PHONE_NUMBER = 'phone number',
@@ -26,7 +27,12 @@ export default function LoginScreen() {
           />
         );
       case LoginSteps.VERIFY:
-        return <Text>Verify step</Text>;
+        return (
+          <VerifyOtpStep
+            finalizedPhoneNumber={finalizedPhoneNumber}
+            next={() => console.log('moving on from the login flow')}
+          />
+        );
     }
   };
 
