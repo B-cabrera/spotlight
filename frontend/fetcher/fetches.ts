@@ -1,5 +1,5 @@
 import { fetcher } from './fetcher';
-import { SignUpRequest, VerifyOTPRequest } from '../../validation/auth.schema';
+import { LoginRequest, SignUpRequest, VerifyOTPRequest } from '../../validation/auth.schema';
 import { CompleteProfileRequest, ConfirmUploadRequest } from '../../validation/user.schema';
 import { retrieveInfo } from './storageService';
 
@@ -47,4 +47,13 @@ export const confirmPfpUpload = async ({ fileKey }: ConfirmUploadRequest) =>
       method: 'POST',
     },
     { fileKey }
+  );
+
+export const login = async (phoneNumber: string) =>
+  fetcher<LoginRequest, {}>(
+    '/auth/login',
+    {
+      method: 'POST',
+    },
+    { phoneNumber }
   );

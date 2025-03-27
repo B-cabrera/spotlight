@@ -10,6 +10,10 @@ export default function RootPage() {
         <Link href="/signup" asChild>
           <SpotlightButton text="Sign up" />
         </Link>
+
+        <Link href="/login" asChild>
+          <SpotlightButton text="Login" />
+        </Link>
       </View>
     </SafeAreaView>
   );
