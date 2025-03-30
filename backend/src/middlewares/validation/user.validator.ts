@@ -1,7 +1,7 @@
 import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { LoggerFactory } from '../../../logger.ts';
-import { completeProfileSchema, confirmUploadSchema } from '../../../../validation/user.schema.ts';
+import { completeProfileSchema } from '../../../../validation/user.schema.ts';
 import { matchParametizedRoute } from '../../routes/routes.util.ts';
 import { match } from 'path-to-regexp';
 import { UserRoutes } from '../../routes/routes.ts';
@@ -16,10 +16,6 @@ export const validateUserRouteData: RequestHandler = (req, res, next) => {
       case matchParametizedRoute(req, match(UserRoutes.COMPLETE_PROFILE), 'PUT'):
         uuidSchema.parse(req.params.id);
         completeProfileSchema.parse(req.body);
-        break;
-      case matchParametizedRoute(req, match(UserRoutes.CONFIRM_UPLOAD), 'POST'):
-        uuidSchema.parse(req.params.id);
-        confirmUploadSchema.parse(req.body);
         break;
     }
 

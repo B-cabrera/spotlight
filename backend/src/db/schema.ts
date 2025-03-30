@@ -29,7 +29,6 @@ export const usersTable = pgTable(
     username: varchar({ length: 30 }).unique(),
     city: varchar({ length: 30 }),
     bio: varchar({ length: 100 }),
-    profilePictureLink: varchar({ length: 255 }),
   },
   (table) => [
     pgPolicy('Users can view other users profiles', {
@@ -78,10 +77,20 @@ export const userPreferences = pgTable(
   ],
 );
 
-export const genreLookupTable = pgTable('genre_lookup', {
-  id: serial().primaryKey().unique(),
-  genre: varchar({ length: 30 }).unique(),
-});
+export const genreLookupTable = pgTable(
+  'genre_lookup',
+  {
+    id: serial().primaryKey().unique(),
+    genre: varchar({ length: 30 }).unique(),
+  },
+  () => [
+    pgPolicy('Every authenticated user can view the supported genres.', {
+      to: authenticatedRole,
+      for: 'select',
+      using: sql`true`,
+    }),
+  ],
+);
 
 export const userLikesTable = pgTable(
   'user_likes',

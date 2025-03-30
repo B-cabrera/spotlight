@@ -73,30 +73,6 @@ export async function completeUserProfile(
   }
 }
 
-export async function confirmProfilePictureUpload(
-  userId: string,
-  fileKey: string,
-  accessToken: string,
-) {
-  const dbClient = await createDrizzleSupabaseClient(accessToken);
-
-  try {
-    await dbClient.rls(async (tx) => {
-      await tx
-        .update(usersTable)
-        .set({
-          profilePictureLink: fileKey,
-        })
-        .where(eq(usersTable.id, userId));
-    });
-
-    return true;
-  } catch (error) {
-    LOGGER.error(`Error confirming profile picture upload: ${error}`);
-    return SpotlightError.fromMessage((error as Error).message);
-  }
-}
-
 async function generatePresignedProfilePictureUrl(userId: string) {
   const { data, error } = await supabaseClient.storage
     .from(BUCKET_NAME)

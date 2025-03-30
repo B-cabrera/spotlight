@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, Text, View, Image, Pressable, TouchableOpacity } from 'react-native';
+import { KeyboardAvoidingView, Text, View, TouchableOpacity } from 'react-native';
 import styles from './styles';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import * as ImagePicker from 'expo-image-picker';
@@ -7,7 +7,6 @@ import { Avatar } from '@rneui/themed';
 import { useUploadProfilePictureMutation } from '../../fetcher/mutations/useUploadProfilePictureMutation';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import Toast from 'react-native-toast-message';
-import { useConfirmProfilePictureMutation } from '../../fetcher/mutations/useConfirmProfilePictureMutation';
 
 type ProfilePictureUploadStepProps = {
   next: () => void;
@@ -20,31 +19,22 @@ export default function ProfilePictureUploadStep({
   signedUrl,
 }: ProfilePictureUploadStepProps) {
   const [image, setImage] = useState<string | null>(null);
-  const [fileKey, setFileKey] = useState<string | null>(null);
-  const {
-    mutate: confirmUpload,
-    error: confirmationFailure,
-    isPending: isConfirmationPending,
-  } = useConfirmProfilePictureMutation(next);
   const {
     mutate: uploadPfp,
     error,
     isPending: isUploadPending,
-  } = useUploadProfilePictureMutation(({ Key: fileKey }) => {
-    setFileKey(fileKey);
-    confirmUpload({ fileKey });
-  });
-  const { delayedLoading } = useDelayedLoading(isUploadPending || isConfirmationPending, 200);
+  } = useUploadProfilePictureMutation(next);
+  const { delayedLoading } = useDelayedLoading(isUploadPending);
 
   useEffect(() => {
-    if (error || confirmationFailure) {
+    if (error) {
       Toast.show({
         type: 'error',
-        text1: `Oops! ${error ? error.message : confirmationFailure}`,
+        text1: `Oops! ${error.message}`,
         visibilityTime: 1200,
       });
     }
-  }, [error, confirmationFailure]);
+  }, [error]);
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[commonStyles.rootView, { gap: '5%' }]}>
@@ -122,12 +112,6 @@ export default function ProfilePictureUploadStep({
           style={{ ...commonStyles.buttonTextStyle, flex: 0.5 }}
           textStyle={commonStyles.buttonTextStyle}
           onPress={() => {
-            if (fileKey) {
-              // don't upload again, just confirm
-              confirmUpload({ fileKey });
-              return;
-            }
-
             uploadPfp({ signedUrl, fileURI: image! });
           }}
         />

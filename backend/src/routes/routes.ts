@@ -6,7 +6,6 @@ export enum AuthRoutes {
 
 export enum UserRoutes {
   COMPLETE_PROFILE = '/:id',
-  CONFIRM_UPLOAD = '/:id/confirm',
 }
 
 export enum BaseRoutes {
