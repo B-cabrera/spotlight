@@ -105,7 +105,9 @@ export default function SignUpScreen() {
       case SignUpSteps.PFP:
         return (
           <ProfilePictureUploadStep
-            next={() => console.log('moving on to next step')}
+            next={() => {
+              router.push('/(tabs)/home');
+            }}
             signedUrl={signedUrl}
           />
         );

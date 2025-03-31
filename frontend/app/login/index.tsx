@@ -30,7 +30,7 @@ export default function LoginScreen() {
         return (
           <VerifyOtpStep
             finalizedPhoneNumber={finalizedPhoneNumber}
-            next={() => console.log('moving on from the login flow')}
+            next={() => router.push('/(tabs)/home')}
           />
         );
     }
