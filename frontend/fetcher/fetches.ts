@@ -48,3 +48,29 @@ export const login = async (phoneNumber: string) =>
     },
     { phoneNumber }
   );
+
+export const getUserProfile = async () =>
+  fetcher<
+    {},
+    {
+      userId: string;
+      username: string;
+      userBio: string | null;
+      userCity: string;
+      supporterCount: number;
+      supportingCount: number;
+      initPosts: {
+        id: number;
+        artistId: string | null;
+        genre: number | null;
+        songId: number | null;
+        submittedForSpotlight: boolean | null;
+        submittedTimestamp: Date | null;
+        spotlightedTimestamp: Date | null;
+      }[];
+      pfpLink: string | null;
+      totalPostCount: number;
+    }
+  >(`/user/${await retrieveInfo('userId')}/profile`, {
+    method: 'GET',
+  });

@@ -13,7 +13,10 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { backgroundColor: BLACK },
+        tabBarStyle: {
+          backgroundColor: BLACK,
+          borderTopWidth: 0,
+        },
         tabBarLabelStyle: {
           fontFamily: 'Montserrat',
         },
@@ -119,6 +122,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'Profile',
+          href: '/(tabs)/profile',
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'person-sharp' : 'person-outline'}
@@ -137,6 +141,7 @@ export default function TabLayout() {
               Profile
             </Text>
           ),
+          lazy: false,
         }}
       />
     </Tabs>
