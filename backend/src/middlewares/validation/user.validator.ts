@@ -17,6 +17,9 @@ export const validateUserRouteData: RequestHandler = (req, res, next) => {
         uuidSchema.parse(req.params.id);
         completeProfileSchema.parse(req.body);
         break;
+      case matchParametizedRoute(req, match(UserRoutes.GET_PROFILE), 'GET'):
+        uuidSchema.parse(req.params.id);
+        break;
     }
 
     next();

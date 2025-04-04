@@ -1,5 +1,11 @@
 import { eq, ExtractTablesWithRelations, inArray } from 'drizzle-orm';
-import { genreLookupTable, userPreferences, usersTable } from '../db/schema.ts';
+import {
+  genreLookupTable,
+  snippetsTable,
+  userPreferences,
+  usersTable,
+  userSupportTable,
+} from '../db/schema.ts';
 import { SpotlightError } from '../util/SpotlightError.ts';
 import { StatusCodes } from 'http-status-codes';
 import postgres from 'postgres';
@@ -69,6 +75,62 @@ export async function completeUserProfile(
     // unexpected error here
     LOGGER.error(`Error completing user profile: ${error}`);
 
+    return SpotlightError.fromMessage((error as Error).message);
+  }
+}
+
+export async function getProfile(userId: string, accessToken: string) {
+  const db = await createDrizzleSupabaseClient(accessToken);
+
+  try {
+    return await db.rls(async (tx) => {
+      // const [{ userID, username, userBio, userCity }] = await tx;
+      const [
+        { userID, username, userBio, userCity, supporterCount, supportingCount, totalPostCount },
+      ] = await tx
+        .select({
+          userID: usersTable.id,
+          username: usersTable.username,
+          userBio: usersTable.bio,
+          userCity: usersTable.city,
+          supporterCount: tx.$count(userSupportTable, eq(userSupportTable.supportee, userId)),
+          supportingCount: tx.$count(userSupportTable, eq(userSupportTable.supporter, userId)),
+          totalPostCount: tx.$count(snippetsTable, eq(snippetsTable.artistId, userId)),
+        })
+        .from(usersTable)
+        .where(eq(usersTable.id, userId));
+
+      const initPosts = await tx
+        .select()
+        .from(snippetsTable)
+        .where(eq(snippetsTable.artistId, userId))
+        .limit(10);
+
+      const { data: pfpExists } = await supabaseClient.storage
+        .from(BUCKET_NAME)
+        .exists(getProfilePicUploadPath(userID));
+
+      let pfpLink: string | null = null;
+
+      if (pfpExists) {
+        pfpLink = supabaseClient.storage
+          .from(BUCKET_NAME)
+          .getPublicUrl(getProfilePicUploadPath(userID)).data.publicUrl;
+      }
+
+      return {
+        userID,
+        username,
+        userBio,
+        userCity,
+        supporterCount,
+        supportingCount,
+        initPosts,
+        pfpLink,
+        totalPostCount,
+      };
+    });
+  } catch (error) {
     return SpotlightError.fromMessage((error as Error).message);
   }
 }
