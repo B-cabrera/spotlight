@@ -18,6 +18,7 @@ export default function ProfileTab() {
         supportingCount={data.supportingCount}
         pfpLink={data.pfpLink}
         postCount={data.totalPostCount}
+        bio={data.userBio}
       />
       <LowerPostsDisplay />
     </SafeAreaView>

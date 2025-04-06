@@ -8,6 +8,7 @@ type LabeledTextInputProps = {
   multiline?: boolean;
   numberofLines?: number;
   errorMessage?: string;
+  text?: string;
 };
 
 export const LabeledTextInput = ({
@@ -17,6 +18,7 @@ export const LabeledTextInput = ({
   multiline,
   numberofLines,
   errorMessage,
+  text,
 }: LabeledTextInputProps) => {
   return (
     <View
@@ -48,6 +50,7 @@ export const LabeledTextInput = ({
         maxLength={maxLength}
         multiline={multiline}
         numberOfLines={numberofLines}
+        value={text}
       />
       {errorMessage && (
         <Text

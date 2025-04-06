@@ -22,6 +22,7 @@ enum VariantOptions {
   ALT1 = 'alt1',
   ALT2 = 'alt2',
   SECONDARY = 'secondary',
+  JUST_TEXT = 'justText',
 }
 type Variant = `${VariantOptions}`;
 
@@ -84,6 +85,11 @@ function getColorSchemeFromVariant(variant: Variant): { background: string; text
       return {
         background: TERTIARY_COLOR,
         text: SECONDARY_COLOR,
+      };
+    case VariantOptions.JUST_TEXT:
+      return {
+        background: 'transparent',
+        text: PRIMARY_COLOR,
       };
     default:
       return {
