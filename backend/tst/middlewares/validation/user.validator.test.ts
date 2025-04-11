@@ -214,4 +214,23 @@ describe('UserValidator', () => {
       expect(response._getJSONData()).toStrictEqual({ validationErrors: ['Invalid uuid'] });
     });
   });
+
+  describe('/:id/preferences', () => {
+    it('should reject invalid uuid', async () => {
+      const request = createRequest({
+        method: 'GET',
+        path: '/123/preferences',
+        params: {
+          id: '123',
+        },
+      });
+      const response = createResponse();
+      const mockNextFn = jest.fn();
+
+      await validateUserRouteData(request, response, mockNextFn);
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
+      expect(response._getJSONData()).toStrictEqual({ validationErrors: ['Invalid uuid'] });
+    });
+  });
 });

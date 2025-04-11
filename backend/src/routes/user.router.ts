@@ -1,6 +1,10 @@
 import { Router } from 'express';
 import { validateUserRouteData } from '../middlewares/validation/user.validator.ts';
-import { completeProfile, getUserProfile } from '../controllers/user.controller.ts';
+import {
+  completeProfile,
+  getUserGenrePreferences,
+  getUserProfile,
+} from '../controllers/user.controller.ts';
 import { UserRoutes } from './routes.ts';
 import { guardProtectedRoutes } from '../middlewares/auth/auth.guard.ts';
 
@@ -14,5 +18,11 @@ userRouter.put(
 );
 
 userRouter.get(UserRoutes.GET_PROFILE, guardProtectedRoutes, validateUserRouteData, getUserProfile);
+userRouter.get(
+  UserRoutes.GET_GENRE_PREFERENCES,
+  guardProtectedRoutes,
+  validateUserRouteData,
+  getUserGenrePreferences,
+);
 
 export default userRouter;

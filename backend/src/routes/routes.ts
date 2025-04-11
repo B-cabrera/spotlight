@@ -7,6 +7,7 @@ export enum AuthRoutes {
 export enum UserRoutes {
   COMPLETE_PROFILE = '/:id',
   GET_PROFILE = '/:id/profile',
+  GET_GENRE_PREFERENCES = '/:id/preferences',
 }
 
 export enum BaseRoutes {

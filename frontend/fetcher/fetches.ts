@@ -74,3 +74,11 @@ export const getUserProfile = async () =>
   >(`/user/${await retrieveInfo('userId')}/profile`, {
     method: 'GET',
   });
+
+export const getGenrePreferences = async () =>
+  fetcher<{}, { genre: string; isPreferred: boolean }[]>(
+    `/user/${await retrieveInfo('userId')}/preferences`,
+    {
+      method: 'GET',
+    }
+  );

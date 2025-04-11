@@ -135,6 +135,34 @@ export async function getProfile(userId: string, accessToken: string) {
   }
 }
 
+export async function getGenrePreferences(userId: string, accessToken: string) {
+  const db = await createDrizzleSupabaseClient(accessToken);
+  try {
+    return await db.rls(async (tx) => {
+      const genrePreferences = await tx
+        .select()
+        .from(userPreferences)
+        .leftJoin(genreLookupTable, eq(userPreferences.genrePreference, genreLookupTable.id))
+        .where(eq(userPreferences.userId, userId));
+
+      const allGenres = await tx.select().from(genreLookupTable);
+
+      return allGenres.map((genre) => {
+        const userPreferred = genrePreferences.some(
+          (userPreferredGenre) => userPreferredGenre.user_preferences.genrePreference === genre.id,
+        );
+
+        return {
+          genre: genre.genre,
+          isPreferred: userPreferred,
+        };
+      });
+    });
+  } catch (error) {
+    return SpotlightError.fromMessage((error as Error).message);
+  }
+}
+
 async function generatePresignedProfilePictureUrl(userId: string) {
   const { data, error } = await supabaseClient.storage
     .from(BUCKET_NAME)
