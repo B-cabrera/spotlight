@@ -47,7 +47,7 @@ export const EditProfileModal = ({
     <>
       <View style={{ marginTop: 15, marginHorizontal: 20 }}>
         <SpotlightButton
-          text="Edit Profile"
+          text={isLoading ? 'Loading profile..' : 'Edit Profile'}
           disabled={isLoading}
           textStyle={{ fontFamily: 'Montserrat', textAlign: 'center' }}
           style={{
