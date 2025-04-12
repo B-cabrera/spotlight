@@ -12,8 +12,14 @@ type EditProfileModalProps = {
   pfpLink: string | null;
   prevUsername: string;
   prevBio: string | null;
+  isLoading: boolean;
 };
-export const EditProfileModal = ({ pfpLink, prevBio, prevUsername }: EditProfileModalProps) => {
+export const EditProfileModal = ({
+  pfpLink,
+  prevBio,
+  prevUsername,
+  isLoading,
+}: EditProfileModalProps) => {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [newUsername, setNewUsername] = useState(prevUsername);
   const [newBio, setNewBio] = useState(prevBio || '');
@@ -42,6 +48,7 @@ export const EditProfileModal = ({ pfpLink, prevBio, prevUsername }: EditProfile
       <View style={{ marginTop: 15, marginHorizontal: 20 }}>
         <SpotlightButton
           text="Edit Profile"
+          disabled={isLoading}
           textStyle={{ fontFamily: 'Montserrat', textAlign: 'center' }}
           style={{
             width: '100%',

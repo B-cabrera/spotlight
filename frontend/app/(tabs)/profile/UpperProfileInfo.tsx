@@ -11,6 +11,7 @@ type UpperProfileInfoProps = {
   pfpLink: string | null;
   bio: string | null;
   postCount: number;
+  isLoadingProfile: boolean;
 };
 export default function UpperProfileInfo({
   username,
@@ -19,18 +20,25 @@ export default function UpperProfileInfo({
   pfpLink,
   postCount,
   bio,
+  isLoadingProfile,
 }: UpperProfileInfoProps) {
   return (
     <View style={{ display: 'flex' }}>
-      <UsernameDisplay username={username} />
+      <UsernameDisplay isLoading={isLoadingProfile} username={username} />
       <ProfileInfoDisplay
+        isLoading={isLoadingProfile}
         pfpLink={pfpLink}
         postCount={postCount}
         supporterCount={supporterCount}
         supportingCount={supportingCount}
       />
       {bio && <BioDisplay bio={bio} />}
-      <EditProfileModal pfpLink={pfpLink} prevUsername={username} prevBio={bio} />
+      <EditProfileModal
+        isLoading={isLoadingProfile}
+        pfpLink={pfpLink}
+        prevUsername={username}
+        prevBio={bio}
+      />
     </View>
   );
 }

@@ -4,8 +4,9 @@ import { TERTIARY_COLOR } from '../../globalStyles';
 
 type UsernameDisplayProps = {
   username: string;
+  isLoading: boolean;
 };
-export const UsernameDisplay = ({ username }: UsernameDisplayProps) => {
+export const UsernameDisplay = ({ username, isLoading }: UsernameDisplayProps) => {
   return (
     <View
       style={{
@@ -22,7 +23,7 @@ export const UsernameDisplay = ({ username }: UsernameDisplayProps) => {
           fontWeight: 700,
         }}
       >
-        @{username}
+        {isLoading ? '...' : `@${username}`}
       </Text>
     </View>
   );

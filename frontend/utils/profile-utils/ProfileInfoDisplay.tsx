@@ -1,14 +1,16 @@
-import { Avatar } from '@rneui/base';
+import { Avatar, Skeleton } from '@rneui/base';
 import { StyleSheet, View, Text } from 'react-native';
 import { TERTIARY_COLOR } from '../../globalStyles';
 
 type ProfileInfoDisplayProps = {
+  isLoading: boolean;
   pfpLink: string | null;
   postCount: number;
   supporterCount: number;
   supportingCount: number;
 };
 export const ProfileInfoDisplay = ({
+  isLoading,
   pfpLink,
   postCount,
   supporterCount,
@@ -17,7 +19,9 @@ export const ProfileInfoDisplay = ({
   return (
     <View style={styles.infoContainer}>
       <View style={{ flex: 0 }}>
-        {pfpLink ? (
+        {isLoading ? (
+          <Skeleton width={80} circle />
+        ) : pfpLink ? (
           <Avatar
             size={80}
             source={{ uri: pfpLink }}
@@ -35,20 +39,22 @@ export const ProfileInfoDisplay = ({
           />
         )}
       </View>
-      <View style={styles.numbersContainer}>
-        <View style={styles.individualNumberContainer}>
-          <Text style={styles.numberStyle}>{postCount}</Text>
-          <Text style={styles.numberDescriptionStyle}>snippets</Text>
+      {!isLoading && (
+        <View style={styles.numbersContainer}>
+          <View style={styles.individualNumberContainer}>
+            <Text style={styles.numberStyle}>{postCount}</Text>
+            <Text style={styles.numberDescriptionStyle}>snippets</Text>
+          </View>
+          <View style={styles.individualNumberContainer}>
+            <Text style={styles.numberStyle}>{supporterCount}</Text>
+            <Text style={styles.numberDescriptionStyle}>supporters</Text>
+          </View>
+          <View style={styles.individualNumberContainer}>
+            <Text style={styles.numberStyle}>{supportingCount}</Text>
+            <Text style={styles.numberDescriptionStyle}>supporting</Text>
+          </View>
         </View>
-        <View style={styles.individualNumberContainer}>
-          <Text style={styles.numberStyle}>{supporterCount}</Text>
-          <Text style={styles.numberDescriptionStyle}>supporters</Text>
-        </View>
-        <View style={styles.individualNumberContainer}>
-          <Text style={styles.numberStyle}>{supportingCount}</Text>
-          <Text style={styles.numberDescriptionStyle}>supporting</Text>
-        </View>
-      </View>
+      )}
     </View>
   );
 };
