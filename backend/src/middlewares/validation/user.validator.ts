@@ -4,21 +4,33 @@ import { LoggerFactory } from '../../../logger.ts';
 import { completeProfileSchema } from '../../../../validation/user.schema.ts';
 import { matchParametizedRoute } from '../../routes/routes.util.ts';
 import { match } from 'path-to-regexp';
-import { UserRoutes } from '../../routes/routes.ts';
 import { ValidationError } from '../../../../validation/common';
 import { uuidSchema } from '../../../../validation/auth.schema';
+import { UserRoutesDefinitions } from '../../routes/routes';
 
 const LOGGER = LoggerFactory.get('user.validator.ts');
 
 export const validateUserRouteData: RequestHandler = (req, res, next) => {
   try {
     switch (true) {
-      case matchParametizedRoute(req, match(UserRoutes.COMPLETE_PROFILE), 'PUT'):
+      case matchParametizedRoute(
+        req,
+        match(UserRoutesDefinitions.COMPLETE_PROFILE.route),
+        UserRoutesDefinitions.COMPLETE_PROFILE.httpMethod,
+      ):
         uuidSchema.parse(req.params.id);
         completeProfileSchema.parse(req.body);
         break;
-      case matchParametizedRoute(req, match(UserRoutes.GET_PROFILE), 'GET'):
-      case matchParametizedRoute(req, match(UserRoutes.GET_GENRE_PREFERENCES), 'GET'):
+      case matchParametizedRoute(
+        req,
+        match(UserRoutesDefinitions.GET_PROFILE.route),
+        UserRoutesDefinitions.GET_PROFILE.httpMethod,
+      ):
+      case matchParametizedRoute(
+        req,
+        match(UserRoutesDefinitions.GET_GENRE_PREFERENCES.route),
+        UserRoutesDefinitions.GET_GENRE_PREFERENCES.httpMethod,
+      ):
         uuidSchema.parse(req.params.id);
         break;
     }

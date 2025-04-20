@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { createRequest, createResponse, MockRequest, MockResponse } from 'node-mocks-http';
 import { StatusCodes } from 'http-status-codes';
 import { Request, Response } from 'express';
-import { AuthRoutes } from '../../../src/routes/routes.ts';
 import { validateAuthData } from '../../../src/middlewares/validation/auth.validator';
 import { signUpSchema } from '../../../../validation/auth.schema';
+import { AuthRoutesDefinitions } from '../../../src/routes/routes';
 
 describe('AuthValidator', () => {
   describe('signup', () => {
@@ -13,7 +13,7 @@ describe('AuthValidator', () => {
 
     beforeEach(() => {
       request = createRequest({
-        path: AuthRoutes.SIGNUP,
+        path: AuthRoutesDefinitions.SIGNUP.route,
         method: 'POST',
       });
       response = createResponse();
@@ -67,7 +67,7 @@ describe('AuthValidator', () => {
 
     beforeEach(() => {
       request = createRequest({
-        path: AuthRoutes.VERIFY,
+        path: AuthRoutesDefinitions.VERIFY.route,
         method: 'POST',
       });
       response = createResponse();
@@ -148,7 +148,7 @@ describe('AuthValidator', () => {
 
     beforeEach(() => {
       request = createRequest({
-        path: AuthRoutes.LOGIN,
+        path: AuthRoutesDefinitions.LOGIN.route,
         method: 'POST',
       });
       response = createResponse();

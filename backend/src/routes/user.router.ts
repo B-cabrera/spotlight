@@ -5,21 +5,32 @@ import {
   getUserGenrePreferences,
   getUserProfile,
 } from '../controllers/user.controller.ts';
-import { UserRoutes } from './routes.ts';
 import { guardProtectedRoutes } from '../middlewares/auth/auth.guard.ts';
+import { UserRoutesDefinitions } from './routes';
 
 const userRouter = Router();
+const {
+  COMPLETE_PROFILE: { route: CompleteProfileRoute, httpMethod: CompleteProfileMethod },
+  GET_PROFILE: { route: GetProfileRoute, httpMethod: GetProfileMethod },
+  GET_GENRE_PREFERENCES: { route: GetGenrePreferencesRoute, httpMethod: GetGenrePreferencesMethod },
+} = UserRoutesDefinitions;
 
-userRouter.put(
-  UserRoutes.COMPLETE_PROFILE,
+userRouter[CompleteProfileMethod](
+  CompleteProfileRoute,
   guardProtectedRoutes,
   validateUserRouteData,
   completeProfile,
 );
 
-userRouter.get(UserRoutes.GET_PROFILE, guardProtectedRoutes, validateUserRouteData, getUserProfile);
-userRouter.get(
-  UserRoutes.GET_GENRE_PREFERENCES,
+userRouter[GetProfileMethod](
+  GetProfileRoute,
+  guardProtectedRoutes,
+  validateUserRouteData,
+  getUserProfile,
+);
+
+userRouter[GetGenrePreferencesMethod](
+  GetGenrePreferencesRoute,
   guardProtectedRoutes,
   validateUserRouteData,
   getUserGenrePreferences,

@@ -1,23 +1,35 @@
 import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { LoggerFactory } from '../../../logger.ts';
-import { AuthRoutes } from '../../routes/routes.ts';
 import { matchExactRoute } from '../../routes/routes.util.ts';
 import { loginSchema, signUpSchema, verifyOTPSchema } from '../../../../validation/auth.schema.ts';
 import { ValidationError } from '../../../../validation/common.ts';
+import { AuthRoutesDefinitions } from '../../routes/routes';
 
 const LOGGER = LoggerFactory.get('auth.validator.ts');
 
 export const validateAuthData: RequestHandler = (req, res, next) => {
   try {
     switch (true) {
-      case matchExactRoute(req, AuthRoutes.SIGNUP, 'POST'):
+      case matchExactRoute(
+        req,
+        AuthRoutesDefinitions.SIGNUP.route,
+        AuthRoutesDefinitions.SIGNUP.httpMethod,
+      ):
         signUpSchema.parse(req.body);
         break;
-      case matchExactRoute(req, AuthRoutes.VERIFY, 'POST'):
+      case matchExactRoute(
+        req,
+        AuthRoutesDefinitions.VERIFY.route,
+        AuthRoutesDefinitions.VERIFY.httpMethod,
+      ):
         verifyOTPSchema.parse(req.body);
         break;
-      case matchExactRoute(req, AuthRoutes.LOGIN, 'POST'):
+      case matchExactRoute(
+        req,
+        AuthRoutesDefinitions.LOGIN.route,
+        AuthRoutesDefinitions.LOGIN.httpMethod,
+      ):
         loginSchema.parse(req.body);
         break;
     }

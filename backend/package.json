@@ -5,8 +5,7 @@
   "description": "music discovery app",
   "scripts": {
     "dev-server": "npx tsx --watch src/routes/index.ts",
-    "test": "jest --passWithNoTests",
-    "predev-server": "npm run test"
+    "test": "jest --passWithNoTests --verbose"
   },
   "repository": {
     "type": "git",
