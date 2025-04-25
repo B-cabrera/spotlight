@@ -3,7 +3,7 @@ import { Modal, View, TouchableOpacity, Text } from 'react-native';
 import { LabeledTextInput } from '../../components/LabeledTextInput';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { PRIMARY_BACKGROUND, BLACK, TERTIARY_COLOR } from '../../globalStyles';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useGetGenrePreferencesQuery } from '../../fetcher/queries/useGetGenrePreferencesQuery';
 import { MultiSelectChipsInput } from '../../components/MultiSelectChipsInput';
 import * as ImagePicker from 'expo-image-picker';
@@ -21,8 +21,9 @@ export const EditProfileModal = ({
   isLoading,
 }: EditProfileModalProps) => {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [newUsername, setNewUsername] = useState(prevUsername);
-  const [newBio, setNewBio] = useState(prevBio || '');
+  const [newUsername, setNewUsername] = useState<string>('');
+  const [newBio, setNewBio] = useState<string>('');
+
   const { data, error, isPending } = useGetGenrePreferencesQuery();
   const [userPreferredGenres, setUserPreferredGenres] = useState<Set<string> | null>(null);
   const [image, setImage] = useState<string | null>(null);
@@ -31,6 +32,11 @@ export const EditProfileModal = ({
 
     return new Set(data.filter((genre) => genre.isPreferred).map((genre) => genre.genre));
   }, [data]);
+
+  useEffect(() => {
+    setNewUsername(prevUsername);
+    setNewBio(prevBio || '');
+  }, [prevBio, prevUsername]);
 
   if (error) {
     return <Text style={{ color: 'red' }}>Error fetching genres</Text>;
