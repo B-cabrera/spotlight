@@ -40,14 +40,27 @@ export async function completeUserProfile(
       }
 
       // adding username, bio, and city to users profile
-      await tx
+      const updateResult = await tx
         .update(usersTable)
         .set({
           username,
           bio,
           city,
         })
-        .where(eq(usersTable.id, userId));
+        .where(eq(usersTable.id, userId))
+        .returning({
+          username: usersTable.username,
+          id: usersTable.id,
+          bio: usersTable.bio,
+          city: usersTable.city,
+        });
+
+      if (updateResult.length === 0 || updateResult[0].username == null) {
+        throw SpotlightError.fromStatusCodeAndMessage(
+          StatusCodes.INTERNAL_SERVER_ERROR,
+          'Failed to save user profile for some reason.',
+        );
+      }
 
       await validateAndInsertUserGenrePreferencesInTransaction(tx, genrePreferences, userId);
 
