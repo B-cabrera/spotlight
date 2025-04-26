@@ -74,6 +74,11 @@ export const userPreferences = pgTable(
       using: eq(authUid, userId),
       withCheck: eq(authUid, userId),
     }),
+    pgPolicy('Users can delete their preferences (before inserting to update)', {
+      to: authenticatedRole,
+      for: 'delete',
+      using: eq(authUid, userId),
+    }),
   ],
 );
 
@@ -137,6 +142,16 @@ export const userSupportTable = pgTable(
     pgPolicy('Users can unsupport other users', {
       to: authenticatedRole,
       for: 'delete',
+      using: eq(authUid, table.supporter),
+    }),
+    pgPolicy('Users can view who supports them', {
+      to: authenticatedRole,
+      for: 'select',
+      using: eq(authUid, table.supportee),
+    }),
+    pgPolicy('Users can view who they support', {
+      to: authenticatedRole,
+      for: 'select',
       using: eq(authUid, table.supporter),
     }),
   ],

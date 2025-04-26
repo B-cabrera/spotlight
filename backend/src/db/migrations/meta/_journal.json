@@ -15,6 +15,13 @@
       "when": 1738563185119,
       "tag": "0001_polite_brood",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1745706444095,
+      "tag": "0002_flashy_mauler",
+      "breakpoints": true
     }
   ]
 }
