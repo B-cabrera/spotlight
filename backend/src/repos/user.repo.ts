@@ -15,7 +15,7 @@ import { BUCKET_NAME, getProfilePicUploadPath } from '../util/bucket.constants.t
 import { PgTransaction } from 'drizzle-orm/pg-core';
 import { PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js';
 import { createDrizzleSupabaseClient } from '../db/index.ts';
-import { CompleteProfileRequest } from '../../../validation/user.schema';
+import { CompleteProfileRequest, EditProfileRequest } from '../../../validation/user.schema';
 
 const LOGGER = LoggerFactory.get('user.repo.ts');
 
@@ -170,6 +170,41 @@ export async function getGenrePreferences(userId: string, accessToken: string) {
           isPreferred: userPreferred,
         };
       });
+    });
+  } catch (error) {
+    return SpotlightError.fromMessage((error as Error).message);
+  }
+}
+
+export async function editProfile(userId: string, accessToken: string, values: EditProfileRequest) {
+  const db = await createDrizzleSupabaseClient(accessToken);
+
+  try {
+    await db.rls(async (tx) => {
+      if (values.username !== undefined || values.bio !== undefined) {
+        await tx
+          .update(usersTable)
+          .set({
+            username: values.username,
+            bio: values.bio,
+          })
+          .where(eq(usersTable.id, userId))
+          .returning({
+            username: usersTable.username,
+            bio: usersTable.bio,
+          });
+      }
+
+      if (values.genrePreferences !== undefined) {
+        // remove their prev preferences
+        await tx.delete(userPreferences).where(eq(userPreferences.userId, userId));
+
+        await validateAndInsertUserGenrePreferencesInTransaction(
+          tx,
+          values.genrePreferences,
+          userId,
+        );
+      }
     });
   } catch (error) {
     return SpotlightError.fromMessage((error as Error).message);

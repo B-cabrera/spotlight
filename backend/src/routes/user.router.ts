@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { validateUserRouteData } from '../middlewares/validation/user.validator.ts';
 import {
   completeProfile,
+  editUserProfile,
   getUserGenrePreferences,
   getUserProfile,
 } from '../controllers/user.controller.ts';
@@ -13,6 +14,7 @@ const {
   COMPLETE_PROFILE: { route: CompleteProfileRoute, httpMethod: CompleteProfileMethod },
   GET_PROFILE: { route: GetProfileRoute, httpMethod: GetProfileMethod },
   GET_GENRE_PREFERENCES: { route: GetGenrePreferencesRoute, httpMethod: GetGenrePreferencesMethod },
+  EDIT_PROFILE: { route: EditProfileRoute, httpMethod: EditProfileMethod },
 } = UserRoutesDefinitions;
 
 userRouter[CompleteProfileMethod](
@@ -34,6 +36,13 @@ userRouter[GetGenrePreferencesMethod](
   guardProtectedRoutes,
   validateUserRouteData,
   getUserGenrePreferences,
+);
+
+userRouter[EditProfileMethod](
+  EditProfileRoute,
+  guardProtectedRoutes,
+  validateUserRouteData,
+  editUserProfile,
 );
 
 export default userRouter;

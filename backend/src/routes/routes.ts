@@ -5,11 +5,12 @@ type RouteDefinition = {
 type RouteDefinitions<T extends string> = Record<T, RouteDefinition>;
 
 export const UserRoutesDefinitions: RouteDefinitions<
-  'COMPLETE_PROFILE' | 'GET_PROFILE' | 'GET_GENRE_PREFERENCES'
+  'COMPLETE_PROFILE' | 'GET_PROFILE' | 'GET_GENRE_PREFERENCES' | 'EDIT_PROFILE'
 > = {
   GET_PROFILE: { route: '/:id/profile', httpMethod: 'get' },
-  GET_GENRE_PREFERENCES: { route: '/:id/preferences', httpMethod: 'get' },
   COMPLETE_PROFILE: { route: '/:id/profile', httpMethod: 'put' },
+  EDIT_PROFILE: { route: '/:id/profile', httpMethod: 'patch' },
+  GET_GENRE_PREFERENCES: { route: '/:id/preferences', httpMethod: 'get' },
 };
 
 export const AuthRoutesDefinitions: RouteDefinitions<'SIGNUP' | 'VERIFY' | 'LOGIN'> = {

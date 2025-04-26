@@ -1,8 +1,13 @@
 import { RequestHandler, Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { completeUserProfile, getGenrePreferences, getProfile } from '../repos/user.repo.ts';
+import {
+  completeUserProfile,
+  editProfile,
+  getGenrePreferences,
+  getProfile,
+} from '../repos/user.repo.ts';
 import { SpotlightError } from '../util/SpotlightError.ts';
-import { CompleteProfileRequest } from '../../../validation/user.schema';
+import { CompleteProfileRequest, EditProfileRequest } from '../../../validation/user.schema';
 import { ACCESS_TOKEN_HEADER } from '../middlewares/auth/auth.guard';
 
 export const completeProfile: RequestHandler = async (req: Request, res: Response) => {
@@ -51,5 +56,21 @@ export const getUserGenrePreferences: RequestHandler = async (req, res) => {
   }
 
   res.status(StatusCodes.OK).json(result);
+  return;
+};
+
+export const editUserProfile: RequestHandler = async (req, res) => {
+  const userId = req.params.id;
+  const accessToken = req.get(ACCESS_TOKEN_HEADER)!;
+  const typedBody = req.body as EditProfileRequest;
+
+  const result = await editProfile(userId, accessToken, typedBody);
+
+  if (result instanceof SpotlightError) {
+    res.status(result.status).json(result.message);
+    return;
+  }
+
+  res.json('Profile updated succesfully.');
   return;
 };

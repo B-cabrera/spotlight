@@ -5,11 +5,11 @@ import { completeProfileSchema } from '../../../../validation/user.schema';
 import { validateUserRouteData } from '../../../src/middlewares/validation/user.validator';
 
 describe('UserValidator', () => {
-  describe('/:id completeProfile', () => {
+  describe('/:id/profile completeProfile', () => {
     it('should reject invalid uuid', async () => {
       const request = createRequest({
         method: 'PUT',
-        path: '/123',
+        path: '/123/profile',
         params: {
           id: '123',
         },
@@ -26,7 +26,7 @@ describe('UserValidator', () => {
     it('should flag all required fields if missing', async () => {
       const request = createRequest({
         method: 'PUT',
-        path: '/123',
+        path: '/123/profile',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
         },
@@ -50,7 +50,7 @@ describe('UserValidator', () => {
     it('should reject invalid username', async () => {
       const request = createRequest({
         method: 'PUT',
-        path: '/123',
+        path: '/123/profile',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
         },
@@ -74,7 +74,7 @@ describe('UserValidator', () => {
     it('should flag empty preferences', async () => {
       const request = createRequest({
         method: 'PUT',
-        path: '/123',
+        path: '/123/profile',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
         },
@@ -98,7 +98,7 @@ describe('UserValidator', () => {
     it('should flag long bio', async () => {
       const request = createRequest({
         method: 'PUT',
-        path: '/123',
+        path: '/123/profile',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
         },
@@ -126,7 +126,7 @@ describe('UserValidator', () => {
     it('should flag invalid city', async () => {
       const request = createRequest({
         method: 'PUT',
-        path: '/123',
+        path: '/123/profile',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
         },
@@ -150,7 +150,7 @@ describe('UserValidator', () => {
     it('should allow valid values', async () => {
       const request = createRequest({
         method: 'PUT',
-        path: '/123',
+        path: '/123/profile',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
         },
@@ -172,7 +172,7 @@ describe('UserValidator', () => {
     it('should respond with 500 for other errors', async () => {
       const request = createRequest({
         method: 'PUT',
-        path: '/123',
+        path: '/123/profile',
         params: {
           id: '00000000-0000-0000-0000-000000000012',
         },
@@ -196,7 +196,7 @@ describe('UserValidator', () => {
     });
   });
 
-  describe('/:id/profile', () => {
+  describe('/:id/profile getUserProfile', () => {
     it('should reject invalid uuid', async () => {
       const request = createRequest({
         method: 'GET',
@@ -215,7 +215,7 @@ describe('UserValidator', () => {
     });
   });
 
-  describe('/:id/preferences', () => {
+  describe('/:id/preferences getUserGenrePreferences', () => {
     it('should reject invalid uuid', async () => {
       const request = createRequest({
         method: 'GET',
@@ -223,6 +223,45 @@ describe('UserValidator', () => {
         params: {
           id: '123',
         },
+      });
+      const response = createResponse();
+      const mockNextFn = jest.fn();
+
+      await validateUserRouteData(request, response, mockNextFn);
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
+      expect(response._getJSONData()).toStrictEqual({ validationErrors: ['Invalid uuid'] });
+    });
+  });
+
+  describe('/:id/profile editUserProfile', () => {
+    it('should enforce at least one update', async () => {
+      const request = createRequest({
+        method: 'PATCH',
+        path: '/123/profile',
+        params: {
+          id: '00000000-0000-0000-0000-000000000012',
+        },
+        body: {},
+      });
+      const response = createResponse();
+      const mockNextFn = jest.fn();
+
+      await validateUserRouteData(request, response, mockNextFn);
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
+      expect(response._getJSONData()).toStrictEqual({
+        validationErrors: ['One field has to present to edit profile'],
+      });
+    });
+    it('should reject invalid uuid', async () => {
+      const request = createRequest({
+        method: 'PATCH',
+        path: '/123/profile',
+        params: {
+          id: '123',
+        },
+        body: {},
       });
       const response = createResponse();
       const mockNextFn = jest.fn();

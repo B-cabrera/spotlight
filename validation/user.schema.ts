@@ -39,4 +39,41 @@ export const completeProfileSchema = z.object({
     .regex(/^[a-zA-Z\u0080-\u024F]+(?:([ \-']|(\. ))[a-zA-Z\u0080-\u024F]+)*$/, 'Invalid city.'), // regex just validating city name
 });
 
+export const editProfileSchema = z
+  .object({
+    username: z
+      .string({
+        invalid_type_error: 'Username must be a string.',
+      })
+      .min(3, 'Username must be longer than 3 characters and shorter than 30')
+      .max(30, 'Username must be longer than 3 characters and shorter than 30')
+      .regex(/^[a-zA-Z0-9]+$/, 'Username must not contain spaces or special characters')
+      .optional(),
+    genrePreferences: z
+      .array(
+        z
+          .string({
+            invalid_type_error: 'Genre preferences must be an array of strings.',
+          })
+          .min(1)
+          .max(20),
+        {
+          invalid_type_error: 'Genre preferences must be an array of strings.',
+        }
+      )
+      .nonempty('Genre preferences should not be empty') // not validating values here, will happen using db lookup table
+      .optional(),
+    bio: bioSchema,
+  })
+  .refine(
+    (req) => {
+      for (const val of Object.values(req)) {
+        if (val !== undefined) return true;
+      }
+      return false;
+    },
+    { message: 'One field has to present to edit profile' }
+  );
+
 export type CompleteProfileRequest = z.infer<typeof completeProfileSchema>;
+export type EditProfileRequest = z.infer<typeof editProfileSchema>;

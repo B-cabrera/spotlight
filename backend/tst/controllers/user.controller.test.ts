@@ -4,6 +4,7 @@ import { SpotlightError } from '../../src/util/SpotlightError.ts';
 import { StatusCodes } from 'http-status-codes';
 import {
   completeProfile,
+  editUserProfile,
   getUserGenrePreferences,
   getUserProfile,
 } from '../../src/controllers/user.controller.ts';
@@ -185,6 +186,56 @@ describe('UserController', () => {
       expect(userRepoMock).toBeCalledWith('test-id', 'test-access-token');
       expect(response.statusCode).toBe(StatusCodes.OK);
       expect(response._getJSONData()).toStrictEqual([{ genre: 'test', isPreferred: false }]);
+    });
+  });
+
+  describe('editUserProfile', () => {
+    it('should return same status and message if custom error was returned', async () => {
+      const userRepoMock = jest
+        .spyOn(userRepo, 'editProfile')
+        .mockResolvedValueOnce(
+          SpotlightError.fromStatusCodeAndMessage(StatusCodes.CONFLICT, 'this is a fake error'),
+        );
+
+      const request = createRequest({
+        params: {
+          id: 'test-id',
+        },
+        headers: {
+          'Spotlight-Access': 'test-access-token',
+        },
+        body: {},
+      });
+      const response = createResponse();
+
+      await editUserProfile(request, response, jest.fn());
+
+      expect(userRepoMock).toBeCalledWith('test-id', 'test-access-token', {});
+      expect(response.statusCode).toBe(StatusCodes.CONFLICT);
+      expect(response._getJSONData()).toBe('this is a fake error');
+    });
+
+    it('should return 200 if everything went well', async () => {
+      const userRepoMock = jest.spyOn(userRepo, 'editProfile').mockResolvedValueOnce(undefined);
+
+      const request = createRequest({
+        body: {
+          test: 'test body',
+        },
+        params: {
+          id: 'test-id',
+        },
+        headers: {
+          'Spotlight-Access': 'test-access-token',
+        },
+      });
+      const response = createResponse();
+
+      await editUserProfile(request, response, jest.fn());
+
+      expect(userRepoMock).toBeCalledWith('test-id', 'test-access-token', { test: 'test body' });
+      expect(response.statusCode).toBe(StatusCodes.OK);
+      expect(response._getJSONData()).toStrictEqual('Profile updated succesfully.');
     });
   });
 });

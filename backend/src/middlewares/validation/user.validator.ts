@@ -1,7 +1,7 @@
 import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { LoggerFactory } from '../../../logger.ts';
-import { completeProfileSchema } from '../../../../validation/user.schema.ts';
+import { completeProfileSchema, editProfileSchema } from '../../../../validation/user.schema.ts';
 import { matchParametizedRoute } from '../../routes/routes.util.ts';
 import { match } from 'path-to-regexp';
 import { ValidationError } from '../../../../validation/common';
@@ -32,6 +32,14 @@ export const validateUserRouteData: RequestHandler = (req, res, next) => {
         UserRoutesDefinitions.GET_GENRE_PREFERENCES.httpMethod,
       ):
         uuidSchema.parse(req.params.id);
+        break;
+      case matchParametizedRoute(
+        req,
+        match(UserRoutesDefinitions.EDIT_PROFILE.route),
+        UserRoutesDefinitions.EDIT_PROFILE.httpMethod,
+      ):
+        uuidSchema.parse(req.params.id);
+        editProfileSchema.parse(req.body);
         break;
     }
 
