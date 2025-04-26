@@ -33,7 +33,7 @@ export const completeProfile = async ({
   city,
 }: CompleteProfileRequest) =>
   fetcher<CompleteProfileRequest, { signedUrl: string; token: string; path: string }>(
-    `/user/${await retrieveInfo('userId')}`,
+    `/user/${await retrieveInfo('userId')}/profile`,
     {
       method: 'PUT',
     },
