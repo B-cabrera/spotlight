@@ -2,12 +2,18 @@ import { RequestHandler } from 'express';
 import { supabaseClient } from '../../db/supabase/supabase.ts';
 import { StatusCodes } from 'http-status-codes';
 import { AuthError } from '@supabase/supabase-js';
+import { admin } from '../../db';
+import { usersTable } from '../../db/schema';
+import { eq } from 'drizzle-orm';
+import { LoggerFactory } from '../../../logger';
 
 export const ACCESS_TOKEN_HEADER = 'Spotlight-Access';
 export const REFRESH_TOKEN_HEADER = 'Spotlight-Refresh';
 
 export const SET_ACCESS_TOKEN_HEADER = 'Set-Spotlight-Access';
 export const SET_REFRESH_TOKEN_HEADER = 'Set-Spotlight-Refresh';
+
+const LOGGER = LoggerFactory.get('auth.guard.ts');
 
 export const guardProtectedRoutes: RequestHandler = async (req, res, next) => {
   const access_token = req.get(ACCESS_TOKEN_HEADER);
@@ -48,6 +54,33 @@ export const guardProtectedRoutes: RequestHandler = async (req, res, next) => {
   }
 
   res.status(StatusCodes.UNAUTHORIZED).json('Unauthorized');
+};
+
+/**
+ * Will verify that the user in `req.params.id` exists
+ */
+export const validateUserFromParamId: RequestHandler = async (req, res, next) => {
+  const userId = req.params.id;
+
+  try {
+    const existingUser = await admin
+      .select({
+        userId: usersTable.id,
+      })
+      .from(usersTable)
+      .where(eq(usersTable.id, userId));
+
+    if (existingUser.length > 0) {
+      next();
+    } else {
+      res.status(StatusCodes.BAD_REQUEST).send('Invalid user');
+      return;
+    }
+  } catch (error) {
+    LOGGER.error('Failed to validate user id', error);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json('');
+    return;
+  }
 };
 
 const verifyAccessToken = async (accessToken: string) => {

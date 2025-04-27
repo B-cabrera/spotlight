@@ -6,7 +6,7 @@ import {
   getUserGenrePreferences,
   getUserProfile,
 } from '../controllers/user.controller.ts';
-import { guardProtectedRoutes } from '../middlewares/auth/auth.guard.ts';
+import { guardProtectedRoutes, validateUserFromParamId } from '../middlewares/auth/auth.guard.ts';
 import { UserRoutesDefinitions } from './routes';
 
 const userRouter = Router();
@@ -21,6 +21,7 @@ userRouter[CompleteProfileMethod](
   CompleteProfileRoute,
   guardProtectedRoutes,
   validateUserRouteData,
+  validateUserFromParamId,
   completeProfile,
 );
 
@@ -28,6 +29,7 @@ userRouter[GetProfileMethod](
   GetProfileRoute,
   guardProtectedRoutes,
   validateUserRouteData,
+  validateUserFromParamId,
   getUserProfile,
 );
 
@@ -35,6 +37,7 @@ userRouter[GetGenrePreferencesMethod](
   GetGenrePreferencesRoute,
   guardProtectedRoutes,
   validateUserRouteData,
+  validateUserFromParamId,
   getUserGenrePreferences,
 );
 
@@ -42,6 +45,7 @@ userRouter[EditProfileMethod](
   EditProfileRoute,
   guardProtectedRoutes,
   validateUserRouteData,
+  validateUserFromParamId,
   editUserProfile,
 );
 
