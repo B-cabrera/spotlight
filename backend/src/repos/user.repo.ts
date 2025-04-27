@@ -211,13 +211,23 @@ export async function editProfile(userId: string, accessToken: string, values: E
   }
 }
 
+export async function getSignedUploadUrlPfp(userId: string) {
+  const result = await generatePresignedProfilePictureUrl(userId);
+
+  if (result == null) {
+    return SpotlightError.fromMessage('Failed to generate pfp upload url.');
+  }
+
+  return result;
+}
+
 async function generatePresignedProfilePictureUrl(userId: string) {
   const { data, error } = await supabaseClient.storage
     .from(BUCKET_NAME)
     .createSignedUploadUrl(getProfilePicUploadPath(userId));
 
   if (error) {
-    LOGGER.error(`Error generating pre-signed url for profile picture upload: ${error.message}`);
+    LOGGER.error(`Error generating pre-signed url for profile picture upload:`, error);
     return null;
   }
 

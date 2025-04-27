@@ -5,6 +5,7 @@ import {
   editProfile,
   getGenrePreferences,
   getProfile,
+  getSignedUploadUrlPfp,
 } from '../repos/user.repo.ts';
 import { SpotlightError } from '../util/SpotlightError.ts';
 import { CompleteProfileRequest, EditProfileRequest } from '../../../validation/user.schema';
@@ -73,4 +74,17 @@ export const editUserProfile: RequestHandler = async (req, res) => {
 
   res.json('Profile updated succesfully.');
   return;
+};
+
+export const getSignedPfpUploadUrl: RequestHandler = async (req, res) => {
+  const userId = req.params.id;
+
+  const result = await getSignedUploadUrlPfp(userId);
+
+  if (result instanceof SpotlightError) {
+    res.status(result.status).json(result.message);
+    return;
+  }
+
+  res.json(result);
 };

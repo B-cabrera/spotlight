@@ -3,6 +3,7 @@ import { validateUserRouteData } from '../middlewares/validation/user.validator.
 import {
   completeProfile,
   editUserProfile,
+  getSignedPfpUploadUrl,
   getUserGenrePreferences,
   getUserProfile,
 } from '../controllers/user.controller.ts';
@@ -15,6 +16,7 @@ const {
   GET_PROFILE: { route: GetProfileRoute, httpMethod: GetProfileMethod },
   GET_GENRE_PREFERENCES: { route: GetGenrePreferencesRoute, httpMethod: GetGenrePreferencesMethod },
   EDIT_PROFILE: { route: EditProfileRoute, httpMethod: EditProfileMethod },
+  GET_PFP_SIGNED_URL: { route: GetPfpSignedUrlRoute, httpMethod: GetPfpSignedUrlMethod },
 } = UserRoutesDefinitions;
 
 userRouter[CompleteProfileMethod](
@@ -47,6 +49,14 @@ userRouter[EditProfileMethod](
   validateUserRouteData,
   validateUserFromParamId,
   editUserProfile,
+);
+
+userRouter[GetPfpSignedUrlMethod](
+  GetPfpSignedUrlRoute,
+  guardProtectedRoutes,
+  validateUserRouteData,
+  validateUserFromParamId,
+  getSignedPfpUploadUrl,
 );
 
 export default userRouter;
