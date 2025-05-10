@@ -3,49 +3,61 @@ import { Modal, View, TouchableOpacity, Text } from 'react-native';
 import { LabeledTextInput } from '../../components/LabeledTextInput';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { PRIMARY_BACKGROUND, BLACK, TERTIARY_COLOR } from '../../globalStyles';
-import { useEffect, useMemo, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
 import { useGetGenrePreferencesQuery } from '../../fetcher/queries/useGetGenrePreferencesQuery';
 import { MultiSelectChipsInput } from '../../components/MultiSelectChipsInput';
 import * as ImagePicker from 'expo-image-picker';
+import { useEditProfileMutation } from '../../fetcher/mutations/useEditProfileMutation';
+import { EditProfileRequest } from '../../../validation/user.schema';
+import Toast from 'react-native-toast-message';
+import { ProfileData } from '../../app/(tabs)/profile/UpperProfileInfo';
 
 type EditProfileModalProps = {
-  pfpLink: string | null;
-  prevUsername: string;
-  prevBio: string | null;
+  pfpLink: NonNullable<string>;
+  profileData: NonNullable<ProfileData>;
+  modifyProfileData: Dispatch<SetStateAction<ProfileData | undefined>>;
   isLoading: boolean;
+  initialPreferredGenres: string[];
+  allGenres: string[];
+  optimisticUpdate: () => void;
+  rollback: () => void;
+  confirm: () => void;
 };
 export const EditProfileModal = ({
+  profileData,
+  modifyProfileData,
   pfpLink,
-  prevBio,
-  prevUsername,
   isLoading,
+  allGenres,
+  initialPreferredGenres,
+  optimisticUpdate,
+  rollback,
+  confirm,
 }: EditProfileModalProps) => {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [newUsername, setNewUsername] = useState<string>('');
-  const [newBio, setNewBio] = useState<string>('');
-
-  const { data, error, isPending } = useGetGenrePreferencesQuery();
-  const [userPreferredGenres, setUserPreferredGenres] = useState<Set<string> | null>(null);
+  const [prevGenres, setPrevGenres] = useState<string[]>([]);
+  const [userPreferredGenres, setUserPreferredGenres] = useState<string[] | null>(null);
   const [image, setImage] = useState<string | null>(null);
-  const initialPreferredGenres: Set<string> = useMemo(() => {
-    if (!data) return new Set();
-
-    return new Set(data.filter((genre) => genre.isPreferred).map((genre) => genre.genre));
-  }, [data]);
+  const { mutate: editProfile, error: editProfileError } = useEditProfileMutation(() => {
+    setPrevGenres(userPreferredGenres ?? []);
+    confirm();
+  });
 
   useEffect(() => {
-    setNewUsername(prevUsername);
-    setNewBio(prevBio || '');
-  }, [prevBio, prevUsername]);
+    if (editProfileError) {
+      Toast.show({
+        type: 'error',
+        text1: `Failed to update profile! ${editProfileError.message}`,
+      });
+      rollback();
+    }
+  }, [editProfileError]);
 
-  if (error) {
-    return <Text style={{ color: 'red' }}>Error fetching genres</Text>;
-  }
-  if (isPending) {
-    return <Text style={{ color: 'red' }}>Loading</Text>;
-  }
+  useEffect(() => {
+    if (initialPreferredGenres) setPrevGenres(initialPreferredGenres);
+  }, []);
 
-  if (userPreferredGenres === null) {
+  if (userPreferredGenres === null && initialPreferredGenres.length != 0) {
     setUserPreferredGenres(initialPreferredGenres);
   }
 
@@ -93,8 +105,9 @@ export const EditProfileModal = ({
                 text="Close"
                 textStyle={{ color: TERTIARY_COLOR }}
                 onPress={() => {
-                  setIsEditingProfile(false);
+                  rollback();
                   setImage(null);
+                  setIsEditingProfile(false);
                 }}
                 variant="justText"
               />
@@ -111,6 +124,7 @@ export const EditProfileModal = ({
               <SpotlightButton
                 disabled={image === null && getProfileUpdateDiff().length === 0}
                 text="Save"
+                onPress={updateProfile}
                 textStyle={{ color: TERTIARY_COLOR }}
                 variant="justText"
               />
@@ -157,24 +171,32 @@ export const EditProfileModal = ({
               </View>
               <LabeledTextInput
                 label="Username"
-                onTextChange={(updatedUsername) => setNewUsername(updatedUsername)}
-                text={newUsername}
+                onTextChange={(updatedUsername) =>
+                  modifyProfileData((prev) => {
+                    return { ...prev, currentUsername: updatedUsername } as ProfileData;
+                  })
+                }
+                text={profileData.currentUsername ?? undefined}
               />
               <LabeledTextInput
                 label="Bio"
-                onTextChange={(updatedBio) => setNewBio(updatedBio)}
-                text={newBio}
+                onTextChange={(updatedBio) =>
+                  modifyProfileData((prev) => {
+                    return { ...prev, currentBio: updatedBio } as ProfileData;
+                  })
+                }
+                text={profileData.currentBio ?? undefined}
                 multiline
                 maxLength={102}
                 numberofLines={3}
               />
               <MultiSelectChipsInput
                 placeholderText="What are your preferred genres?"
-                items={data.map((genre) => {
-                  return { value: genre.genre };
+                items={allGenres.map((genre) => {
+                  return { value: genre };
                 })}
                 selectedItems={Array.from(userPreferredGenres ?? [])}
-                onItemSelect={(selectedItems) => setUserPreferredGenres(new Set(selectedItems))}
+                onItemSelect={(selectedItems) => setUserPreferredGenres(selectedItems)}
               />
             </View>
           </View>
@@ -188,32 +210,61 @@ export const EditProfileModal = ({
       return false;
     }
 
-    if (userPreferredGenres.size !== initialPreferredGenres.size) {
+    if (userPreferredGenres.length !== 0 && userPreferredGenres.length !== prevGenres.length) {
       return true;
     }
 
     for (const genre of userPreferredGenres) {
-      if (!initialPreferredGenres.has(genre)) {
+      if (!prevGenres.includes(genre)) {
         return true;
       }
     }
   }
 
   function getProfileUpdateDiff() {
-    const diffs: { [key: string]: string | string[] }[] = [];
+    const diffs: { [key: string]: string | [string, ...string[]] }[] = [];
 
-    if (newUsername.length >= 3 && newUsername !== prevUsername) {
-      diffs.push({ username: newUsername });
+    if (
+      profileData.currentUsername.length >= 3 &&
+      profileData.currentUsername !== profileData.prevUsername
+    ) {
+      diffs.push({ username: profileData.currentUsername });
     }
 
-    if ((prevBio == null && newBio.trim() !== '') || (prevBio !== null && newBio !== prevBio)) {
-      diffs.push({ bio: newBio.trim() });
+    if (
+      (profileData.prevBio == null && profileData.currentBio?.trim() !== '') ||
+      (profileData.prevBio !== null && profileData.currentBio !== profileData.prevBio)
+    ) {
+      diffs.push({ bio: profileData.currentBio?.trim() ?? '' });
     }
 
     if (isGenrePreferencesUpdated()) {
-      diffs.push({ genrePreferences: Array.from(userPreferredGenres!) }); // assertion safe here bc isGenrePreferencesUpdated returns false if userPreferredGenres is null
+      diffs.push({ genrePreferences: Array.from(userPreferredGenres!) as [string, ...string[]] }); // assertion safe here bc isGenrePreferencesUpdated returns false if userPreferredGenres is null
     }
 
     return diffs;
+  }
+
+  function updateProfile() {
+    setIsEditingProfile(false);
+
+    const updatedFields = getProfileUpdateDiff();
+
+    if (updatedFields.length > 0) {
+      const typedValues: {
+        username?: string;
+        bio?: string;
+        genrePreferences?: [string, ...string[]];
+      } = {};
+      updatedFields.forEach((field) => {
+        if (field.username) typedValues.username = field.username as string;
+        if (field.bio !== undefined) typedValues.bio = field.bio as string;
+        if (field.genrePreferences)
+          typedValues.genrePreferences = field.genrePreferences as [string, ...string[]];
+      });
+
+      editProfile(typedValues);
+      optimisticUpdate();
+    }
   }
 };

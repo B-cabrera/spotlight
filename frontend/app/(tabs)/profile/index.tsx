@@ -20,15 +20,7 @@ export default function ProfileTab() {
 
   return (
     <SafeAreaView style={globalStyles.safeAreaView}>
-      <UpperProfileInfo
-        isLoadingProfile={isPending}
-        username={data?.username ?? ''}
-        supporterCount={data?.supporterCount ?? 0}
-        supportingCount={data?.supportingCount ?? 0}
-        pfpLink={data?.pfpLink ?? null}
-        postCount={data?.totalPostCount ?? 0}
-        bio={data?.userBio ?? null}
-      />
+      <UpperProfileInfo isLoadingProfile={isPending} userProfileData={data} />
       <LowerPostsDisplay />
     </SafeAreaView>
   );

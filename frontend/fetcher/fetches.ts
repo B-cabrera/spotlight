@@ -1,6 +1,6 @@
 import { fetcher } from './fetcher';
 import { LoginRequest, SignUpRequest, VerifyOTPRequest } from '../../validation/auth.schema';
-import { CompleteProfileRequest } from '../../validation/user.schema';
+import { CompleteProfileRequest, EditProfileRequest } from '../../validation/user.schema';
 import { retrieveInfo } from './storageService';
 
 export const signUpWithPhoneNumber = async (phoneNumber: string) =>
@@ -80,5 +80,18 @@ export const getGenrePreferences = async () =>
     `/user/${await retrieveInfo('userId')}/preferences`,
     {
       method: 'GET',
+    }
+  );
+
+export const editUserProfile = async ({ username, bio, genrePreferences }: EditProfileRequest) =>
+  fetcher<EditProfileRequest, {}>(
+    `/user/${await retrieveInfo('userId')}/profile`,
+    {
+      method: 'PATCH',
+    },
+    {
+      username,
+      bio,
+      genrePreferences,
     }
   );

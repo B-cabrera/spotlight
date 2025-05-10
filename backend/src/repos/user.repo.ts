@@ -182,6 +182,10 @@ export async function editProfile(userId: string, accessToken: string, values: E
   try {
     await db.rls(async (tx) => {
       if (values.username !== undefined || values.bio !== undefined) {
+        // keep due to weird to flaky update "cold start" bug....
+        // still getting non updates TODO: figure out why...
+        await tx.select().from(usersTable).where(eq(usersTable.id, userId));
+
         await tx
           .update(usersTable)
           .set({
