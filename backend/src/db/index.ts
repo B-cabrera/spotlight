@@ -17,8 +17,10 @@ type SupabaseToken = {
 };
 config({ path: '../../.env' });
 
-export const admin = drizzle({ client: postgres(process.env.DATABASE_URL || '') });
-const rlsClient = drizzle({ client: postgres(process.env.DATABASE_URL || '') });
+export const admin = drizzle({
+  client: postgres(process.env.DATABASE_URL || '', { prepare: false }),
+});
+const rlsClient = drizzle({ client: postgres(process.env.DATABASE_URL || '', { prepare: false }) });
 
 function createDrizzle(
   token: SupabaseToken,
