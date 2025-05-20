@@ -3,17 +3,16 @@ import { Modal, View, TouchableOpacity, Text } from 'react-native';
 import { LabeledTextInput } from '../../components/LabeledTextInput';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { PRIMARY_BACKGROUND, BLACK, TERTIARY_COLOR } from '../../globalStyles';
-import { Dispatch, SetStateAction, useEffect, useMemo, useState } from 'react';
-import { useGetGenrePreferencesQuery } from '../../fetcher/queries/useGetGenrePreferencesQuery';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import { MultiSelectChipsInput } from '../../components/MultiSelectChipsInput';
 import * as ImagePicker from 'expo-image-picker';
 import { useEditProfileMutation } from '../../fetcher/mutations/useEditProfileMutation';
-import { EditProfileRequest } from '../../../validation/user.schema';
 import Toast from 'react-native-toast-message';
 import { ProfileData } from '../../app/(tabs)/profile/UpperProfileInfo';
+import { useGetSignedPfpUploadUrlQuery } from '../../fetcher/queries/useGetSignedPfpUploadUrlQuery';
+import { useUploadProfilePictureMutation } from '../../fetcher/mutations/useUploadProfilePictureMutation';
 
 type EditProfileModalProps = {
-  pfpLink: NonNullable<string>;
   profileData: NonNullable<ProfileData>;
   modifyProfileData: Dispatch<SetStateAction<ProfileData | undefined>>;
   isLoading: boolean;
@@ -26,7 +25,6 @@ type EditProfileModalProps = {
 export const EditProfileModal = ({
   profileData,
   modifyProfileData,
-  pfpLink,
   isLoading,
   allGenres,
   initialPreferredGenres,
@@ -37,11 +35,17 @@ export const EditProfileModal = ({
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [prevGenres, setPrevGenres] = useState<string[]>([]);
   const [userPreferredGenres, setUserPreferredGenres] = useState<string[] | null>(null);
-  const [image, setImage] = useState<string | null>(null);
   const { mutate: editProfile, error: editProfileError } = useEditProfileMutation(() => {
     setPrevGenres(userPreferredGenres ?? []);
     confirm();
   });
+  const {
+    data: getSignedPfpUrlResponse,
+    error: getSignedPfpUrlError,
+    refetch: activate,
+  } = useGetSignedPfpUploadUrlQuery();
+  const { mutate: uploadPfpToSignedUrl, error: signedUrlUploadError } =
+    useUploadProfilePictureMutation(confirm);
 
   useEffect(() => {
     if (editProfileError) {
@@ -50,12 +54,40 @@ export const EditProfileModal = ({
         text1: `Failed to update profile! ${editProfileError.message}`,
       });
       rollback();
+      return;
     }
-  }, [editProfileError]);
+
+    if (getSignedPfpUrlError) {
+      Toast.show({
+        type: 'error',
+        text1: `Failed to update profile! ${getSignedPfpUrlError.message}`,
+      });
+      rollback();
+      return;
+    }
+
+    if (signedUrlUploadError) {
+      Toast.show({
+        type: 'error',
+        text1: `Failed to update profile! ${signedUrlUploadError.message}`,
+      });
+      rollback();
+      return;
+    }
+  }, [editProfileError, getSignedPfpUrlError, signedUrlUploadError]);
 
   useEffect(() => {
     if (initialPreferredGenres) setPrevGenres(initialPreferredGenres);
   }, []);
+
+  useEffect(() => {
+    if (getSignedPfpUrlResponse) {
+      uploadPfpToSignedUrl({
+        signedUrl: getSignedPfpUrlResponse.signedUrl,
+        fileURI: profileData.currentPfpUrl!,
+      });
+    }
+  }, [getSignedPfpUrlResponse]);
 
   if (userPreferredGenres === null && initialPreferredGenres.length != 0) {
     setUserPreferredGenres(initialPreferredGenres);
@@ -106,7 +138,6 @@ export const EditProfileModal = ({
                 textStyle={{ color: TERTIARY_COLOR }}
                 onPress={() => {
                   rollback();
-                  setImage(null);
                   setIsEditingProfile(false);
                 }}
                 variant="justText"
@@ -122,7 +153,10 @@ export const EditProfileModal = ({
                 Edit Profile
               </Text>
               <SpotlightButton
-                disabled={image === null && getProfileUpdateDiff().length === 0}
+                disabled={
+                  profileData.prevPfpUrl === profileData.currentPfpUrl &&
+                  getProfileUpdateDiff().length === 0
+                }
                 text="Save"
                 onPress={updateProfile}
                 textStyle={{ color: TERTIARY_COLOR }}
@@ -131,10 +165,10 @@ export const EditProfileModal = ({
             </View>
             <View style={{ padding: 20, gap: 10 }}>
               <View style={{ alignSelf: 'center', flexDirection: 'row', gap: 10 }}>
-                {pfpLink || image ? (
+                {profileData.prevPfpUrl || profileData.currentPfpUrl ? (
                   <Avatar
                     size={80}
-                    source={{ uri: image ?? pfpLink! }}
+                    source={{ uri: profileData.currentPfpUrl ?? profileData.prevPfpUrl! }}
                     rounded
                     containerStyle={{ backgroundColor: '#424242' }}
                     iconStyle={{ color: 'white', opacity: 0.5 }}
@@ -156,7 +190,9 @@ export const EditProfileModal = ({
                     });
 
                     if (!result.canceled) {
-                      setImage(result.assets[0].uri);
+                      modifyProfileData((prev) => {
+                        return { ...prev, currentPfpUrl: result.assets[0].uri } as ProfileData;
+                      });
                     }
                   }}
                 >
@@ -264,7 +300,12 @@ export const EditProfileModal = ({
       });
 
       editProfile(typedValues);
-      optimisticUpdate();
     }
+
+    if (profileData.currentPfpUrl != profileData.prevPfpUrl) {
+      activate();
+    }
+
+    optimisticUpdate();
   }
 };

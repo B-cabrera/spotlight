@@ -5,6 +5,7 @@ export const useUploadProfilePictureMutation = (onSuccess: (data: { Key: string 
   useMutation({
     mutationFn: uploadProfilePicture,
     onSuccess,
+    retry: false, // not retrying since we need immediate feedback on pfp upload failure
   });
 
 const uploadProfilePicture = async ({

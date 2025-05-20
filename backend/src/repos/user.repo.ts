@@ -228,7 +228,7 @@ export async function getSignedUploadUrlPfp(userId: string) {
 async function generatePresignedProfilePictureUrl(userId: string) {
   const { data, error } = await supabaseClient.storage
     .from(BUCKET_NAME)
-    .createSignedUploadUrl(getProfilePicUploadPath(userId));
+    .createSignedUploadUrl(getProfilePicUploadPath(userId), { upsert: true });
 
   if (error) {
     LOGGER.error(`Error generating pre-signed url for profile picture upload:`, error);

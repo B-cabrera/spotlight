@@ -36,6 +36,8 @@ export type ProfileData = {
   currentUsername: string;
   prevBio: string | null;
   currentBio: string | null;
+  prevPfpUrl: string | null;
+  currentPfpUrl: string | null;
 } | null;
 
 export default function UpperProfileInfo({
@@ -55,6 +57,8 @@ export default function UpperProfileInfo({
         currentUsername: userProfileData.username,
         prevBio: userProfileData.userBio,
         currentBio: userProfileData.userBio,
+        prevPfpUrl: userProfileData.pfpLink,
+        currentPfpUrl: userProfileData.pfpLink,
       });
 
     if (data && allGenres == null) {
@@ -80,7 +84,7 @@ export default function UpperProfileInfo({
       />
       <ProfileInfoDisplay
         isLoading={isLoadingProfile}
-        pfpLink={userProfileData?.pfpLink ?? ''}
+        pfpLink={(optimisticUpdate ? profileData?.currentPfpUrl : profileData?.prevPfpUrl) ?? ''}
         postCount={userProfileData?.totalPostCount ?? 0}
         supporterCount={userProfileData?.supporterCount ?? 0}
         supportingCount={userProfileData?.supportingCount ?? 0}
@@ -92,7 +96,6 @@ export default function UpperProfileInfo({
       {profileData && (
         <EditProfileModal
           isLoading={isLoadingProfile}
-          pfpLink={userProfileData?.pfpLink ?? ''}
           profileData={profileData}
           modifyProfileData={setProfileData}
           allGenres={allGenres ?? []}
@@ -101,11 +104,16 @@ export default function UpperProfileInfo({
             setOptimisticUpdate(true);
           }}
           rollback={() => {
-            setProfileData({
-              prevUsername: userProfileData!.username,
-              currentUsername: userProfileData!.username,
-              prevBio: userProfileData!.userBio,
-              currentBio: userProfileData!.userBio,
+            setProfileData((prev) => {
+              return {
+                ...prev,
+                prevUsername: userProfileData!.username,
+                currentUsername: userProfileData!.username,
+                prevBio: userProfileData!.userBio,
+                currentBio: userProfileData!.userBio,
+                prevPfpUrl: userProfileData!.pfpLink,
+                currentPfpUrl: userProfileData!.pfpLink,
+              } as ProfileData;
             });
 
             setOptimisticUpdate(false);
@@ -116,6 +124,7 @@ export default function UpperProfileInfo({
                 ...prev,
                 prevBio: profileData.currentBio,
                 prevUsername: profileData.currentUsername,
+                prevPfpUrl: profileData.currentPfpUrl,
               } as ProfileData;
             });
 
