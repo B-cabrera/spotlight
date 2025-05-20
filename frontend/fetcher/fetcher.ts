@@ -6,7 +6,7 @@ const BASE_URL = 'http://localhost:8080/api';
 export async function fetcher<Request, Response>(
   relativeUrl: string,
   options: Omit<RequestInit, 'body'>,
-  body?: Request
+  body?: Request,
 ): Promise<Response> {
   const headers = new Headers({
     'Content-Type': 'application/json',
@@ -49,10 +49,12 @@ const processFailedRequest = async (response: Response) => {
   let errorMessage;
 
   switch (response.status) {
-    case 400: // Bad Request, backend sends validation errors back
+    case 400: {
+      // Bad Request, backend sends validation errors back
       const error = (await response.json()) as SpotlightBadRequest;
       errorMessage = `Invalid input: ${error.validationErrors.join(', ')}`;
       break;
+    }
     case 401: // Unauthorized, user is not authenticated
       errorMessage = 'Unauthorized';
       break;
