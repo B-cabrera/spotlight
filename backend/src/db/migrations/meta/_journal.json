@@ -22,6 +22,13 @@
       "when": 1745706444095,
       "tag": "0002_flashy_mauler",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1747798000841,
+      "tag": "0003_remove_submit_bool",
+      "breakpoints": true
     }
   ]
 }

@@ -164,7 +164,6 @@ export const snippetsTable = pgTable(
     songId: integer().references(() => songsTable.id),
     artistId: uuid().references(() => usersTable.id),
     genre: integer().references(() => genreLookupTable.id),
-    submittedForSpotlight: boolean(),
     submittedTimestamp: timestamp().defaultNow(),
     spotlightedTimestamp: timestamp(),
   },
