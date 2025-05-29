@@ -22,7 +22,8 @@
           "photosPermission": "This app accesses your photos to allow you to upload a profile picture.",
           "cameraPermission": "This app accesses your camera to allow you to take a profile picture."
         }
-      ]
+      ],
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true
