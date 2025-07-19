@@ -1,0 +1,161 @@
+import { View, Text } from 'react-native';
+import { TERTIARY_COLOR } from '@/globalStyles';
+import { ScrollView } from 'react-native';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Dimensions } from 'react-native';
+import { AudioPlayer } from 'expo-audio';
+import { SpotlightButton } from '@/components/SpotlightButton';
+import AudioTrimmerRectangle from './AudioTrimmerRectangle';
+import { debounce } from 'radash';
+
+type SnippetTrimmerProps = {
+  player: AudioPlayer;
+  duration: number;
+};
+
+export const SNIPPET_LENGTH_IN_SECONDS = 15;
+const windowWidth = Dimensions.get('window').width;
+const PIXELS_PER_SECOND = windowWidth / 2 / 15;
+const BLIP_GAP = PIXELS_PER_SECOND * 0.3;
+const trimmerBoxWidth = PIXELS_PER_SECOND * SNIPPET_LENGTH_IN_SECONDS;
+const blipWidth = PIXELS_PER_SECOND / 2 - BLIP_GAP;
+const SCROLL_PADDING = trimmerBoxWidth / 2;
+
+export default function SnippetTrimmer({ player, duration }: SnippetTrimmerProps) {
+  const [startTime, setStartTime] = useState(0);
+  const [isMoving, setIsMoving] = useState(false);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const debouncedPlay = useCallback(
+    debounce({ delay: 1000 }, (time: number) => {
+      playAudioFrom(time);
+      setIsMoving(false);
+    }),
+    [],
+  );
+
+  useEffect(() => {
+    debouncedPlay(startTime);
+  }, [startTime]);
+
+  return (
+    <View style={{ flex: 1, justifyContent: 'space-around' }}>
+      <View style={{ paddingHorizontal: 20 }}>
+        <Text
+          style={{
+            fontSize: 32,
+            letterSpacing: 2,
+            fontFamily: 'Montserrat',
+            color: TERTIARY_COLOR,
+            fontWeight: '600',
+          }}
+        >
+          Audio too long, choose the best 15 seconds!
+        </Text>
+      </View>
+      <View>
+        <Text
+          style={{
+            fontSize: 40,
+            letterSpacing: 2,
+            fontFamily: 'Montserrat',
+            color: TERTIARY_COLOR,
+            fontWeight: '500',
+            textAlign: 'center',
+          }}
+        >
+          {formatTime(startTime)}
+        </Text>
+        <Text
+          style={{
+            fontSize: 20,
+            letterSpacing: 2,
+            fontFamily: 'Montserrat',
+            color: TERTIARY_COLOR,
+            fontWeight: '500',
+            textAlign: 'center',
+          }}
+        >
+          {formatTime(player.currentTime)}
+        </Text>
+      </View>
+      <SpotlightButton
+        text="pause"
+        onPress={() => {
+          player.pause();
+        }}
+      />
+      <View style={{ display: 'flex', alignItems: 'center', height: '10%', width: '100%' }}>
+        <ScrollView
+          showsHorizontalScrollIndicator={false}
+          horizontal={true}
+          contentContainerStyle={{ paddingLeft: SCROLL_PADDING, paddingRight: SCROLL_PADDING }}
+          onScroll={(event) => {
+            const time = Math.max(
+              0,
+              Math.floor(event.nativeEvent.contentOffset.x / PIXELS_PER_SECOND),
+            );
+            setStartTime(time);
+          }}
+          onScrollBeginDrag={() => {
+            setIsMoving(true);
+            player.pause();
+          }}
+        >
+          <View
+            style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: BLIP_GAP }}
+          >
+            {Array.from({ length: duration }, (_, i) => (
+              <Fragment key={i}>
+                <View
+                  style={{
+                    height: '30%',
+                    backgroundColor: TERTIARY_COLOR,
+                    borderRadius: 5,
+                    width: blipWidth,
+                  }}
+                />
+                <View
+                  style={{
+                    height: '50%',
+                    backgroundColor: TERTIARY_COLOR,
+                    borderRadius: 5,
+                    width: blipWidth,
+                  }}
+                />
+              </Fragment>
+            ))}
+          </View>
+        </ScrollView>
+        <AudioTrimmerRectangle
+          width={trimmerBoxWidth}
+          start={startTime}
+          end={startTime + SNIPPET_LENGTH_IN_SECONDS}
+          current={isMoving ? startTime : player.currentTime}
+        />
+      </View>
+    </View>
+  );
+
+  function formatTime(time: number): string {
+    const minutes = Math.floor(time / 60);
+    const secs = Math.floor(time % 60);
+    const paddedSecs = secs < 10 ? `0${secs}` : secs;
+    return `${minutes}:${paddedSecs}`;
+  }
+
+  async function playAudioFrom(seconds: number) {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
+    await player.seekTo(seconds);
+
+    if (!player.playing) {
+      player.play();
+    }
+
+    timeoutRef.current = setTimeout(async () => {
+      await playAudioFrom(seconds);
+    }, SNIPPET_LENGTH_IN_SECONDS * 1000);
+  }
+}

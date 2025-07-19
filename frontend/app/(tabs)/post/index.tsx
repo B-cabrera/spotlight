@@ -4,8 +4,8 @@ import SnippetUploadBox from './SnippetUploadBox';
 import { useEffect, useState } from 'react';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useDelayedLoading } from '@/hooks/useDelayedLoading';
-import { Text } from 'react-native';
 import Toast from 'react-native-toast-message';
+import SnippetTrimmer from './SnippetTrimmer';
 
 type AudioProcessingModes = 'UPLOAD' | 'TRIM' | 'SUBMIT' | 'REJECT';
 
@@ -17,7 +17,7 @@ export default function PostTab() {
   const [isLoading, setIsLoading] = useState(false);
   const [mode, setMode] = useState<AudioProcessingModes>('UPLOAD');
   const { delayedLoading } = useDelayedLoading(isLoading);
-  const player = useAudioPlayer(1);
+  const player = useAudioPlayer(null, 100);
   const status = useAudioPlayerStatus(player);
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export default function PostTab() {
       {mode === 'UPLOAD' && (
         <SnippetUploadBox chooseSnippetFile={setSnippetFile} isLoading={delayedLoading} />
       )}
-      {mode === 'TRIM' && <Text>TRIMMING AUDIo</Text>}
+      {mode === 'TRIM' && <SnippetTrimmer duration={status.duration} player={player} />}
     </SafeAreaView>
   );
 
