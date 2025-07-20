@@ -50,7 +50,16 @@ export default function PostTab() {
       {mode === 'UPLOAD' && (
         <SnippetUploadBox chooseSnippetFile={setSnippetFile} isLoading={delayedLoading} />
       )}
-      {mode === 'TRIM' && <SnippetTrimmer duration={status.duration} player={player} />}
+      {mode === 'TRIM' && (
+        <SnippetTrimmer
+          duration={status.duration}
+          player={player}
+          goBack={() => {
+            setSnippetFile(null);
+            setMode('UPLOAD');
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 

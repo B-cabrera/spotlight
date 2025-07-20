@@ -12,6 +12,7 @@ import { SpotlightButton } from '@/components/SpotlightButton';
 type SnippetTrimmerProps = {
   player: AudioPlayer;
   duration: number;
+  goBack: () => void;
 };
 
 export const SNIPPET_LENGTH_IN_SECONDS = 15;
@@ -22,10 +23,11 @@ const trimmerBoxWidth = PIXELS_PER_SECOND * SNIPPET_LENGTH_IN_SECONDS;
 const blipWidth = PIXELS_PER_SECOND / 2 - BLIP_GAP;
 const SCROLL_PADDING = trimmerBoxWidth / 2;
 
-export default function SnippetTrimmer({ player, duration }: SnippetTrimmerProps) {
+export default function SnippetTrimmer({ player, duration, goBack }: SnippetTrimmerProps) {
   const [startTime, setStartTime] = useState(0);
   const [isMoving, setIsMoving] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isFirstRenderRef = useRef(true);
   const debouncedPlay = useCallback(
     debounce({ delay: 1000 }, (time: number) => {
       playAudioFrom(time);
@@ -35,7 +37,12 @@ export default function SnippetTrimmer({ player, duration }: SnippetTrimmerProps
   );
 
   useEffect(() => {
-    debouncedPlay(startTime);
+    if (isFirstRenderRef.current) {
+      playAudioFrom(0);
+      isFirstRenderRef.current = false;
+    } else {
+      debouncedPlay(startTime);
+    }
   }, [startTime]);
 
   return (
@@ -123,7 +130,9 @@ export default function SnippetTrimmer({ player, duration }: SnippetTrimmerProps
           <SpotlightButton
             text="Back"
             onPress={() => {
-              console.log('going back and what not');
+              clearTimeout(timeoutRef.current ?? undefined);
+              player.pause();
+              goBack();
             }}
             variant="alt1"
           />
