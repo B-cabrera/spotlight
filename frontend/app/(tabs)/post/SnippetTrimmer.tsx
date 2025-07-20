@@ -1,12 +1,13 @@
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { TERTIARY_COLOR } from '@/globalStyles';
 import { ScrollView } from 'react-native';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Dimensions } from 'react-native';
 import { AudioPlayer } from 'expo-audio';
-import { SpotlightButton } from '@/components/SpotlightButton';
 import AudioTrimmerRectangle from './AudioTrimmerRectangle';
 import { debounce } from 'radash';
+import Feather from '@expo/vector-icons/Feather';
+import { SpotlightButton } from '@/components/SpotlightButton';
 
 type SnippetTrimmerProps = {
   player: AudioPlayer;
@@ -78,12 +79,56 @@ export default function SnippetTrimmer({ player, duration }: SnippetTrimmerProps
           {formatTime(player.currentTime)}
         </Text>
       </View>
-      <SpotlightButton
-        text="pause"
-        onPress={() => {
-          player.pause();
+      <View
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 60,
         }}
-      />
+      >
+        <Pressable
+          onPress={() => {
+            if (player.playing) {
+              player.pause();
+              clearTimeout(timeoutRef.current ?? undefined);
+            } else {
+              resumePlaying();
+            }
+          }}
+        >
+          {player.playing ? (
+            <Feather name="pause-circle" size={60} color="white" />
+          ) : (
+            <Feather name="play-circle" size={60} color="white" />
+          )}
+        </Pressable>
+        <View
+          style={{
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'center',
+            gap: 20,
+          }}
+        >
+          <SpotlightButton
+            text="Trim"
+            onPress={() => {
+              console.log(
+                `trimming audio from ${startTime} to ${startTime + SNIPPET_LENGTH_IN_SECONDS}`,
+              );
+            }}
+          />
+          <SpotlightButton
+            text="Back"
+            onPress={() => {
+              console.log('going back and what not');
+            }}
+            variant="alt1"
+          />
+        </View>
+      </View>
       <View style={{ display: 'flex', alignItems: 'center', height: '10%', width: '100%' }}>
         <ScrollView
           showsHorizontalScrollIndicator={false}
@@ -157,5 +202,18 @@ export default function SnippetTrimmer({ player, duration }: SnippetTrimmerProps
     timeoutRef.current = setTimeout(async () => {
       await playAudioFrom(seconds);
     }, SNIPPET_LENGTH_IN_SECONDS * 1000);
+  }
+
+  function resumePlaying() {
+    clearTimeout(timeoutRef.current ?? undefined);
+
+    player.play();
+
+    const secondsSinceStart = player.currentTime - startTime;
+    const secondsLeft = SNIPPET_LENGTH_IN_SECONDS - secondsSinceStart;
+
+    timeoutRef.current = setTimeout(async () => {
+      await playAudioFrom(startTime);
+    }, secondsLeft * 1000);
   }
 }
