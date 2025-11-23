@@ -1,6 +1,5 @@
 import { and, eq, not, sql } from 'drizzle-orm';
 import {
-  boolean,
   integer,
   pgPolicy,
   pgSchema,
@@ -164,7 +163,6 @@ export const snippetsTable = pgTable(
     songId: integer().references(() => songsTable.id),
     artistId: uuid().references(() => usersTable.id),
     caption: varchar({ length: 150 }),
-    genre: integer().references(() => genreLookupTable.id),
     submittedTimestamp: timestamp().defaultNow(),
     spotlightedTimestamp: timestamp(),
   },
