@@ -13,6 +13,7 @@ type SnippetTrimmerProps = {
   player: AudioPlayer;
   duration: number;
   goBack: () => void;
+  trimSnippet: (startTime: number, endTime: number) => void;
 };
 
 export const SNIPPET_LENGTH_IN_SECONDS = 15;
@@ -23,7 +24,12 @@ const trimmerBoxWidth = PIXELS_PER_SECOND * SNIPPET_LENGTH_IN_SECONDS;
 const blipWidth = PIXELS_PER_SECOND / 2 - BLIP_GAP;
 const SCROLL_PADDING = trimmerBoxWidth / 2;
 
-export default function SnippetTrimmer({ player, duration, goBack }: SnippetTrimmerProps) {
+export default function SnippetTrimmer({
+  player,
+  duration,
+  goBack,
+  trimSnippet,
+}: SnippetTrimmerProps) {
   const [startTime, setStartTime] = useState(0);
   const [isMoving, setIsMoving] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -122,9 +128,9 @@ export default function SnippetTrimmer({ player, duration, goBack }: SnippetTrim
           <SpotlightButton
             text="Trim"
             onPress={() => {
-              console.log(
-                `trimming audio from ${startTime} to ${startTime + SNIPPET_LENGTH_IN_SECONDS}`,
-              );
+              player.pause();
+              clearTimeout(timeoutRef.current ?? undefined);
+              trimSnippet(startTime, startTime + SNIPPET_LENGTH_IN_SECONDS);
             }}
           />
           <SpotlightButton

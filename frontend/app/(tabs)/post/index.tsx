@@ -6,6 +6,7 @@ import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { useDelayedLoading } from '@/hooks/useDelayedLoading';
 import Toast from 'react-native-toast-message';
 import SnippetTrimmer from './SnippetTrimmer';
+import SnippetSubmission from './SnippetSubmission';
 
 type AudioProcessingModes = 'UPLOAD' | 'TRIM' | 'SUBMIT' | 'REJECT';
 
@@ -33,7 +34,7 @@ export default function PostTab() {
       setMode(resultingMode);
       setIsLoading(false);
     }
-  }, [status]);
+  }, [status.isLoaded]);
 
   useEffect(() => {
     if (mode === 'REJECT') {
@@ -45,28 +46,36 @@ export default function PostTab() {
     }
   }, [mode]);
 
-  return (
-    <SafeAreaView style={globalStyles.safeAreaView}>
-      {mode === 'UPLOAD' && (
-        <SnippetUploadBox chooseSnippetFile={setSnippetFile} isLoading={delayedLoading} />
-      )}
-      {mode === 'TRIM' && (
-        <SnippetTrimmer
-          duration={status.duration}
-          player={player}
-          goBack={() => {
-            setSnippetFile(null);
-            setMode('UPLOAD');
-          }}
-        />
-      )}
-    </SafeAreaView>
-  );
+  return <SafeAreaView style={globalStyles.safeAreaView}>{renderStep(mode)}</SafeAreaView>;
 
   function processAudio(): AudioProcessingModes {
     if (status.duration < MIN_DURATION_IN_SECONDS) return 'REJECT';
     if (status.duration > MAX_DURATION_IN_SECONDS) return 'TRIM';
 
     return 'SUBMIT';
+  }
+
+  function renderStep(mode: AudioProcessingModes) {
+    switch (mode) {
+      case 'UPLOAD':
+        return <SnippetUploadBox chooseSnippetFile={setSnippetFile} isLoading={delayedLoading} />;
+      case 'TRIM':
+        return (
+          <SnippetTrimmer
+            duration={status.duration}
+            player={player}
+            goBack={() => {
+              setSnippetFile(null);
+              setMode('UPLOAD');
+            }}
+            trimSnippet={(startTime, endTime) => {
+              console.log(`trimming the damn snippet from ${startTime} to ${endTime}`);
+              setMode('SUBMIT');
+            }}
+          />
+        );
+      case 'SUBMIT':
+        return <SnippetSubmission snippetFilename={snippetFile!.name} />;
+    }
   }
 }
