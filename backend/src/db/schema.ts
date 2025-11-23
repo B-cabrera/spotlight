@@ -163,6 +163,7 @@ export const snippetsTable = pgTable(
     id: serial().primaryKey().unique(),
     songId: integer().references(() => songsTable.id),
     artistId: uuid().references(() => usersTable.id),
+    caption: varchar({ length: 150 }),
     genre: integer().references(() => genreLookupTable.id),
     submittedTimestamp: timestamp().defaultNow(),
     spotlightedTimestamp: timestamp(),
