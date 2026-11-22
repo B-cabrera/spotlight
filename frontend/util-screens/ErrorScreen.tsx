@@ -1,4 +1,4 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { TERTIARY_COLOR } from '../globalStyles';
 import { SpotlightButton } from '../components/SpotlightButton';
 

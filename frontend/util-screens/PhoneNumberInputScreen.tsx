@@ -10,7 +10,7 @@ import { useDelayedLoading } from '../hooks/useDelayedLoading';
 type PhoneNumberStepProps = {
   titleText: string;
   descriptionText: string;
-  mutation: (onSuccess?: () => void) => UseMutationResult<{}, Error, string, unknown>;
+  mutation: (onSuccess?: () => void) => UseMutationResult<object, Error, string, unknown>;
   mutationSuccessFn: (phoneNumber: string) => void;
 };
 
@@ -109,7 +109,7 @@ export default function PhoneNumberStep({
               if (error) reset();
               if (isInvalidPhoneNumber) setIsInvalidPhoneNumber(false);
 
-              let rawText = e.nativeEvent.text.replace(/\D/g, '');
+              const rawText = e.nativeEvent.text.replace(/\D/g, '');
               let displayText = rawText.replace(/(\d{3})(\d{3})(\d{1,4})/, '$1-$2-$3');
               if (rawText.length <= 3) {
                 displayText = rawText;

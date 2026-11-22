@@ -1,5 +1,4 @@
 import React from 'react';
-import { useSignUpWithPhoneNumberMutation } from '../../fetcher/mutations/useSignUpWithPhoneNumberMutation';
 import PhoneNumberInputScreen from '../../util-screens/PhoneNumberInputScreen';
 import { useLoginMutation } from '../../fetcher/mutations/useLoginMutation';
 

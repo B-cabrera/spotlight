@@ -1,6 +1,6 @@
 import { Tab } from '@rneui/base';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { TERTIARY_COLOR } from '../../../globalStyles';
 
 export default function LowerPostsDisplay() {

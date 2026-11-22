@@ -13,6 +13,7 @@ const config: Config = {
   coverageProvider: 'v8',
   coverageThreshold: undefined, // will set later...
   coverageReporters: ['html', 'json', 'text'],
+  setupFiles: ['<rootDir>/tst/setup-env.ts'],
   testMatch: ['<rootDir>/tst/**/*.test.ts'],
   preset: 'ts-jest',
   collectCoverageFrom: [

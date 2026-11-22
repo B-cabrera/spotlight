@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SafeAreaView, Text } from 'react-native';
+import { SafeAreaView } from 'react-native';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { PRIMARY_BACKGROUND } from '../../globalStyles';
 import { router } from 'expo-router';

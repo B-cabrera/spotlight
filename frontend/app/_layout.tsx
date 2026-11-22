@@ -23,7 +23,7 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import Toast, { ToastConfig } from 'react-native-toast-message';
+import Toast from 'react-native-toast-message';
 import { Banner } from '../components/Banner';
 import { View } from 'react-native';
 

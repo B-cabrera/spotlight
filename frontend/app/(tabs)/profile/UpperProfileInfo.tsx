@@ -48,7 +48,7 @@ export default function UpperProfileInfo({
   const [allGenres, setAllGenres] = useState<string[] | null>();
   const [initialPreferredGenres, setInitialPreferrredGenres] = useState<string[]>([]);
   const [optimisticUpdate, setOptimisticUpdate] = useState(false);
-  const { data, error, isPending } = useGetGenrePreferencesQuery();
+  const { data } = useGetGenrePreferencesQuery();
 
   useEffect(() => {
     if (userProfileData && profileData == null)

@@ -1,5 +1,4 @@
 import { View, Text } from 'react-native';
-import styles from '../../app/styles';
 import { TERTIARY_COLOR } from '../../globalStyles';
 
 type UsernameDisplayProps = {
