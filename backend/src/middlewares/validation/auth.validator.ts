@@ -2,7 +2,12 @@ import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { LoggerFactory } from '../../../logger.ts';
 import { matchExactRoute } from '../../routes/routes.util.ts';
-import { loginSchema, signUpSchema, verifyOTPSchema } from '../../../../validation/auth.schema.ts';
+import {
+  loginSchema,
+  refreshSessionSchema,
+  signUpSchema,
+  verifyOTPSchema,
+} from '../../../../validation/auth.schema.ts';
 import { ValidationError } from '../../../../validation/common.ts';
 import { AuthRoutesDefinitions } from '../../routes/routes';
 
@@ -16,21 +21,29 @@ export const validateAuthData: RequestHandler = (req, res, next) => {
         AuthRoutesDefinitions.SIGNUP.route,
         AuthRoutesDefinitions.SIGNUP.httpMethod,
       ):
-        signUpSchema.parse(req.body);
+        // controllers read the parsed body, so unknown fields never reach them
+        req.body = signUpSchema.parse(req.body);
         break;
       case matchExactRoute(
         req,
         AuthRoutesDefinitions.VERIFY.route,
         AuthRoutesDefinitions.VERIFY.httpMethod,
       ):
-        verifyOTPSchema.parse(req.body);
+        req.body = verifyOTPSchema.parse(req.body);
         break;
       case matchExactRoute(
         req,
         AuthRoutesDefinitions.LOGIN.route,
         AuthRoutesDefinitions.LOGIN.httpMethod,
       ):
-        loginSchema.parse(req.body);
+        req.body = loginSchema.parse(req.body);
+        break;
+      case matchExactRoute(
+        req,
+        AuthRoutesDefinitions.REFRESH.route,
+        AuthRoutesDefinitions.REFRESH.httpMethod,
+      ):
+        req.body = refreshSessionSchema.parse(req.body);
         break;
     }
 

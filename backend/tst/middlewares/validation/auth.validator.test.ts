@@ -180,4 +180,48 @@ describe('AuthValidator', () => {
       expect(mockNextFn).not.toBeCalled();
     });
   });
+
+  describe('refresh', () => {
+    let request: MockRequest<Request>;
+    let response: MockResponse<Response>;
+
+    beforeEach(() => {
+      request = createRequest({
+        path: AuthRoutesDefinitions.REFRESH.route,
+        method: 'POST',
+      });
+      response = createResponse();
+    });
+
+    it('should accept a refresh token and strip anything else', async () => {
+      request.body = { refreshToken: 'token', userId: 'someone-else' };
+      const mockNextFn = jest.fn();
+
+      await validateAuthData(request, response, mockNextFn);
+
+      expect(mockNextFn).toBeCalled();
+      expect(request.body).toStrictEqual({ refreshToken: 'token' });
+    });
+
+    it('should reject a missing refresh token', async () => {
+      request.body = {};
+      const mockNextFn = jest.fn();
+
+      await validateAuthData(request, response, mockNextFn);
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
+      expect(response._getJSONData().validationErrors).toStrictEqual(['Refresh token is required.']);
+      expect(mockNextFn).not.toBeCalled();
+    });
+
+    it('should reject an empty refresh token', async () => {
+      request.body = { refreshToken: '' };
+      const mockNextFn = jest.fn();
+
+      await validateAuthData(request, response, mockNextFn);
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
+      expect(mockNextFn).not.toBeCalled();
+    });
+  });
 });

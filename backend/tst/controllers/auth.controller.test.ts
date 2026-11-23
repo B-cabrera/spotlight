@@ -1,15 +1,38 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { createRequest, createResponse, MockRequest, MockResponse } from 'node-mocks-http';
 import { Request, Response } from 'express';
-import * as authRepo from '../../src/repos/auth.repo.ts';
 import { StatusCodes } from 'http-status-codes';
-import * as supabaseClient from '../../src/db/supabase/supabase.ts';
-import { logUserIn, signUserUp, verifyOTP } from '../../src/controllers/auth.controller.ts';
-import { AuthError, Session, User } from '@supabase/supabase-js';
 import {
-  SET_ACCESS_TOKEN_HEADER,
-  SET_REFRESH_TOKEN_HEADER,
-} from '../../src/middlewares/auth/auth.guard';
+  AuthApiError,
+  AuthError,
+  AuthRetryableFetchError,
+  Session,
+  User,
+} from '@supabase/supabase-js';
+import * as authRepo from '../../src/repos/auth.repo.ts';
+import * as supabase from '../../src/db/supabase/supabase.ts';
+import {
+  logUserIn,
+  refreshSession,
+  signUserUp,
+  verifyOTP,
+} from '../../src/controllers/auth.controller.ts';
+
+type AuthClient = ReturnType<typeof supabase.createAuthClient>;
+
+/** Every controller call creates its own client; this makes that client a fake. */
+const mockAuthClient = (auth: Record<string, unknown>) =>
+  jest.spyOn(supabase, 'createAuthClient').mockReturnValue({ auth } as unknown as AuthClient);
+
+const noSession = (error: AuthError | null = null) => ({
+  data: { user: null, session: null },
+  error,
+});
+const fakeUser = { id: '123' } as User;
+const fakeSession = {
+  access_token: 'test access token',
+  refresh_token: 'test refresh token',
+} as Session;
 
 describe('AuthController', () => {
   describe('signUserUp', () => {
@@ -28,9 +51,7 @@ describe('AuthController', () => {
       jest
         .spyOn(authRepo, 'checkIfUserExists')
         .mockImplementationOnce(async () => new Error('test error'));
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: null });
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession()) });
 
       await signUserUp(request, response, () => {});
 
@@ -40,9 +61,7 @@ describe('AuthController', () => {
 
     it('should respond with 409 conflict if user exists', async () => {
       jest.spyOn(authRepo, 'checkIfUserExists').mockResolvedValueOnce(true);
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: null });
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession()) });
 
       await signUserUp(request, response, () => {});
 
@@ -56,9 +75,7 @@ describe('AuthController', () => {
         status: StatusCodes.BAD_REQUEST,
         message: 'fake supabase error',
       } as AuthError;
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
 
       await signUserUp(request, response, () => {});
 
@@ -71,9 +88,7 @@ describe('AuthController', () => {
       const fakeSupabaseError = {
         message: 'fake supabase error',
       } as AuthError;
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
 
       await signUserUp(request, response, () => {});
 
@@ -83,9 +98,7 @@ describe('AuthController', () => {
 
     it('should respond with 200 if new user and verification code sends', async () => {
       jest.spyOn(authRepo, 'checkIfUserExists').mockResolvedValueOnce(false);
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: null });
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession()) });
 
       await signUserUp(request, response, () => {});
 
@@ -108,19 +121,14 @@ describe('AuthController', () => {
         phoneNumber: '123',
         code: '123456',
       };
-
-      const fakeSupabaseError = {
-        status: StatusCodes.BAD_REQUEST,
-        message: 'fake supabase error',
-      } as AuthError;
-
-      const supabaseSpy = jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+      const verifyOtp = jest.fn(async () =>
+        noSession({ status: StatusCodes.BAD_REQUEST, message: 'fake' } as AuthError),
+      );
+      mockAuthClient({ verifyOtp });
 
       await verifyOTP(request, response, jest.fn());
 
-      expect(supabaseSpy).toBeCalledWith({ phone: '+123', token: '123456', type: 'sms' });
+      expect(verifyOtp).toBeCalledWith({ phone: '+123', token: '123456', type: 'sms' });
     });
 
     it('should respond with supabase status if supabase error', async () => {
@@ -128,10 +136,7 @@ describe('AuthController', () => {
         status: StatusCodes.BAD_REQUEST,
         message: 'fake supabase error',
       } as AuthError;
-
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+      mockAuthClient({ verifyOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
 
       await verifyOTP(request, response, jest.fn());
 
@@ -143,10 +148,7 @@ describe('AuthController', () => {
       const fakeSupabaseError = {
         message: 'fake supabase error',
       } as AuthError;
-
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+      mockAuthClient({ verifyOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
 
       await verifyOTP(request, response, jest.fn());
 
@@ -155,9 +157,7 @@ describe('AuthController', () => {
     });
 
     it('should respond with 500 if no data or session from supabase', async () => {
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: null });
+      mockAuthClient({ verifyOtp: jest.fn(async () => noSession()) });
 
       await verifyOTP(request, response, jest.fn());
 
@@ -165,25 +165,22 @@ describe('AuthController', () => {
       expect(response._getJSONData()).toBe('Error verifying OTP.');
     });
 
-    it('should respond with set-tokens headers if verification succeeds', async () => {
-      const fakeUser = {
-        id: '123',
-      } as User;
-      const fakeSession = {
-        access_token: 'test access token',
-        refresh_token: 'test refresh token',
-      } as Session;
-
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'verifyOtp')
-        .mockResolvedValueOnce({ data: { user: fakeUser, session: fakeSession }, error: null });
+    it('should return the new session in the body if verification succeeds', async () => {
+      mockAuthClient({
+        verifyOtp: jest.fn(async () => ({
+          data: { user: fakeUser, session: fakeSession },
+          error: null,
+        })),
+      });
 
       await verifyOTP(request, response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.OK);
-      expect(response._getJSONData()).toStrictEqual({ id: '123' });
-      expect(response.getHeader(SET_ACCESS_TOKEN_HEADER)).toBe(fakeSession.access_token);
-      expect(response.getHeader(SET_REFRESH_TOKEN_HEADER)).toBe(fakeSession.refresh_token);
+      expect(response._getJSONData()).toStrictEqual({
+        userId: '123',
+        accessToken: 'test access token',
+        refreshToken: 'test refresh token',
+      });
     });
   });
 
@@ -206,9 +203,7 @@ describe('AuthController', () => {
         status: StatusCodes.UNPROCESSABLE_ENTITY,
         message: 'fake supabase error',
       } as AuthError;
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
 
       await logUserIn(request, response, () => {});
 
@@ -221,9 +216,7 @@ describe('AuthController', () => {
         status: StatusCodes.BAD_REQUEST,
         message: 'fake supabase error',
       } as AuthError;
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
 
       await logUserIn(request, response, () => {});
 
@@ -235,9 +228,7 @@ describe('AuthController', () => {
       const fakeSupabaseError = {
         message: 'fake supabase error',
       } as AuthError;
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: fakeSupabaseError });
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
 
       await logUserIn(request, response, () => {});
 
@@ -246,14 +237,85 @@ describe('AuthController', () => {
     });
 
     it('should respond with 200 if valid user and verification code sends', async () => {
-      jest
-        .spyOn(supabaseClient.supabaseClient.auth, 'signInWithOtp')
-        .mockResolvedValueOnce({ data: { user: null, session: null }, error: null });
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession()) });
 
       await logUserIn(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.OK);
       expect(response._getJSONData()).toBe('Login verification code sent.');
+    });
+  });
+
+  describe('refreshSession', () => {
+    let request: MockRequest<Request>;
+    let response: MockResponse<Response>;
+
+    beforeEach(() => {
+      request = createRequest({ body: { refreshToken: 'old refresh token' } });
+      response = createResponse();
+    });
+
+    it('should return the rotated session', async () => {
+      const refresh = jest.fn(async () => ({
+        data: { user: fakeUser, session: fakeSession },
+        error: null,
+      }));
+      mockAuthClient({ refreshSession: refresh });
+
+      await refreshSession(request, response, jest.fn());
+
+      expect(refresh).toBeCalledWith({ refresh_token: 'old refresh token' });
+      expect(response.statusCode).toBe(StatusCodes.OK);
+      expect(response._getJSONData()).toStrictEqual({
+        userId: '123',
+        accessToken: 'test access token',
+        refreshToken: 'test refresh token',
+      });
+    });
+
+    it('should respond 401 when Supabase rejects the refresh token', async () => {
+      mockAuthClient({
+        refreshSession: jest.fn(async () =>
+          noSession(new AuthApiError('Invalid Refresh Token: Already Used', 400, 'refresh_token_already_used')),
+        ),
+      });
+
+      await refreshSession(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+      expect(response._getJSONData()).toBe('Session expired. Please log in again.');
+    });
+
+    it('should respond 401 when Supabase returns no session', async () => {
+      mockAuthClient({ refreshSession: jest.fn(async () => noSession()) });
+
+      await refreshSession(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    });
+
+    it('should respond 502 (not 401) when Supabase is unreachable, so the app keeps its tokens', async () => {
+      mockAuthClient({
+        refreshSession: jest.fn(async () =>
+          noSession(new AuthRetryableFetchError('fetch failed', 0)),
+        ),
+      });
+
+      await refreshSession(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_GATEWAY);
+    });
+
+    it('should respond 502 if refreshing throws', async () => {
+      mockAuthClient({
+        refreshSession: jest.fn(async () => {
+          throw new Error('boom');
+        }),
+      });
+
+      await refreshSession(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_GATEWAY);
     });
   });
 });

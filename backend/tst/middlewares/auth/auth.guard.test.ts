@@ -1,212 +1,121 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { createRequest, createResponse, MockRequest, MockResponse } from 'node-mocks-http';
-import { Request, Response } from 'express';
-import {
-  guardProtectedRoutes,
-  SET_ACCESS_TOKEN_HEADER,
-  SET_REFRESH_TOKEN_HEADER,
-} from '../../../src/middlewares/auth/auth.guard.ts';
-import * as supabaseClient from '../../../src/db/supabase/supabase.ts';
+import { createRequest, createResponse } from 'node-mocks-http';
 import { StatusCodes } from 'http-status-codes';
-import { AuthError, Session, User } from '@supabase/supabase-js';
+import { AuthError, User } from '@supabase/supabase-js';
+import {
+  AuthLocals,
+  getAuth,
+  guardProtectedRoutes,
+} from '../../../src/middlewares/auth/auth.guard.ts';
+import * as supabase from '../../../src/db/supabase/supabase.ts';
+
+type AuthClient = ReturnType<typeof supabase.createAuthClient>;
+
+const mockAuthClient = (auth: Record<string, unknown>) =>
+  jest.spyOn(supabase, 'createAuthClient').mockReturnValue({ auth } as unknown as AuthClient);
+
+const user = { id: 'user-123' } as User;
 
 describe('Auth Guard', () => {
-  let request: MockRequest<Request>;
-  let response: MockResponse<Response>;
+  it('should return 401 if there is no Authorization header', async () => {
+    const getUser = jest.fn();
+    mockAuthClient({ getUser });
+    const request = createRequest();
+    const response = createResponse();
+    const next = jest.fn();
 
-  it('should return 401 if no access token', async () => {
-    request = createRequest({
-      path: '/my/protected/path',
-    });
-    response = createResponse();
-
-    const mockNextFn = jest.fn();
-
-    await guardProtectedRoutes(request, response, mockNextFn);
-
-    expect(response._getStatusCode()).toBe(StatusCodes.UNAUTHORIZED);
-    expect(response._getJSONData()).toEqual('Unauthorized');
-  });
-
-  it('should return 401 if no refresh token', async () => {
-    request = createRequest({
-      path: '/my/protected/path',
-      headers: {
-        'Spotlight-Access': 'access',
-      },
-    });
-    response = createResponse();
-
-    const mockNextFn = jest.fn();
-
-    await guardProtectedRoutes(request, response, mockNextFn);
+    await guardProtectedRoutes(request, response, next);
 
     expect(response._getStatusCode()).toBe(StatusCodes.UNAUTHORIZED);
     expect(response._getJSONData()).toBe('Unauthorized');
+    expect(next).not.toBeCalled();
+    expect(getUser).not.toBeCalled();
   });
 
-  it('should try to refresh token if access token is invalid', async () => {
-    request = createRequest({
-      path: '/my/protected/path',
-      headers: {
-        'Spotlight-Access': 'access',
-        'Spotlight-Refresh': 'refresh',
-      },
-    });
-    response = createResponse();
+  it('should return 401 if the Authorization header is not a Bearer token', async () => {
+    const request = createRequest({ headers: { Authorization: 'Token abc' } });
+    const response = createResponse();
+    const next = jest.fn();
 
-    jest.spyOn(supabaseClient.supabaseClient.auth, 'getUser').mockResolvedValueOnce({
-      data: {
-        user: null,
-      },
-      error: {} as AuthError,
-    });
-    const refreshSpy = jest
-      .spyOn(supabaseClient.supabaseClient.auth, 'refreshSession')
-      .mockResolvedValueOnce({
-        data: {
-          user: null,
-          session: null,
-        },
-        error: null,
-      });
-
-    await guardProtectedRoutes(request, response, jest.fn());
+    await guardProtectedRoutes(request, response, next);
 
     expect(response._getStatusCode()).toBe(StatusCodes.UNAUTHORIZED);
-    expect(response._getJSONData()).toBe('Unauthorized');
-    expect(refreshSpy).toBeCalled();
+    expect(next).not.toBeCalled();
   });
 
-  it('should inject auth user id field in response for valid tokens', async () => {
-    request = createRequest({
-      path: '/my/protected/path',
-      headers: {
-        'Spotlight-Access': 'access',
-        'Spotlight-Refresh': 'refresh',
-      },
-    });
-    response = createResponse();
+  it('should ignore the old Spotlight-Access header', async () => {
+    const request = createRequest({ headers: { 'Spotlight-Access': 'token' } });
+    const response = createResponse();
+    const next = jest.fn();
 
-    jest.spyOn(supabaseClient.supabaseClient.auth, 'getUser').mockResolvedValueOnce({
-      data: {
-        user: {
-          id: 'user-123',
-        } as User,
-      },
-      error: null,
-    });
-    const mockNextFn = jest.fn();
+    await guardProtectedRoutes(request, response, next);
 
-    await guardProtectedRoutes(request, response, mockNextFn);
-
-    expect(mockNextFn).toBeCalled();
-    expect(request.body.callerId).toBe('user-123');
+    expect(response._getStatusCode()).toBe(StatusCodes.UNAUTHORIZED);
+    expect(next).not.toBeCalled();
   });
 
-  it('should return auth error status if refresh fails', async () => {
-    request = createRequest({
-      path: '/my/protected/path',
-      headers: {
-        'Spotlight-Access': 'access',
-        'Spotlight-Refresh': 'refresh',
-      },
+  it('should return 401 for a token Supabase rejects, even with a valid refresh token', async () => {
+    // regression: the old guard fell back to the refresh token, then let controllers use the
+    // unverified access token
+    const refreshSession = jest.fn();
+    mockAuthClient({
+      getUser: jest.fn(async () => ({ data: { user: null }, error: new AuthError('bad jwt', 401) })),
+      refreshSession,
     });
-    response = createResponse();
-
-    jest.spyOn(supabaseClient.supabaseClient.auth, 'getUser').mockResolvedValueOnce({
-      data: {
-        user: null,
-      },
-      error: {} as AuthError,
+    const request = createRequest({
+      headers: { Authorization: 'Bearer forged-token', 'Spotlight-Refresh': 'valid-refresh' },
     });
+    const response = createResponse();
+    const next = jest.fn();
 
-    const refreshSpy = jest
-      .spyOn(supabaseClient.supabaseClient.auth, 'refreshSession')
-      .mockResolvedValueOnce({
-        data: {
-          user: null,
-          session: null,
-        },
-        error: new AuthError('test message', StatusCodes.IM_A_TEAPOT),
-      });
+    await guardProtectedRoutes(request, response, next);
 
-    await guardProtectedRoutes(request, response, jest.fn());
-
-    expect(response._getStatusCode()).toBe(StatusCodes.IM_A_TEAPOT);
-    expect(response._getJSONData()).toBe('test message');
-    expect(refreshSpy).toBeCalled();
+    expect(response._getStatusCode()).toBe(StatusCodes.UNAUTHORIZED);
+    expect(next).not.toBeCalled();
+    expect(refreshSession).not.toBeCalled();
+    expect(response.locals.auth).toBeUndefined();
   });
 
-  it('should return 500 if no status in auth error on refresh failure', async () => {
-    request = createRequest({
-      path: '/my/protected/path',
-      headers: {
-        'Spotlight-Access': 'access',
-        'Spotlight-Refresh': 'refresh',
-      },
+  it('should store the verified user and token on res.locals.auth', async () => {
+    const getUser = jest.fn(async () => ({ data: { user }, error: null }));
+    mockAuthClient({ getUser });
+    const request = createRequest({ headers: { Authorization: 'Bearer good-token' } });
+    const response = createResponse();
+    const next = jest.fn();
+
+    await guardProtectedRoutes(request, response, next);
+
+    expect(getUser).toBeCalledWith('good-token');
+    expect(next).toBeCalled();
+    expect(response.locals.auth).toStrictEqual({ user, accessToken: 'good-token' });
+  });
+
+  it('should return 500 if verifying the token throws', async () => {
+    mockAuthClient({
+      getUser: jest.fn(async () => {
+        throw new Error('network down');
+      }),
     });
-    response = createResponse();
+    const request = createRequest({ headers: { Authorization: 'Bearer good-token' } });
+    const response = createResponse();
+    const next = jest.fn();
 
-    jest.spyOn(supabaseClient.supabaseClient.auth, 'getUser').mockResolvedValueOnce({
-      data: {
-        user: null,
-      },
-      error: {} as AuthError,
-    });
-
-    const refreshSpy = jest
-      .spyOn(supabaseClient.supabaseClient.auth, 'refreshSession')
-      .mockResolvedValueOnce({
-        data: {
-          user: null,
-          session: null,
-        },
-        error: new AuthError('test message'),
-      });
-
-    await guardProtectedRoutes(request, response, jest.fn());
+    await guardProtectedRoutes(request, response, next);
 
     expect(response._getStatusCode()).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-    expect(response._getJSONData()).toBe('test message');
-    expect(refreshSpy).toBeCalled();
+    expect(next).not.toBeCalled();
   });
 
-  it('should add the set token headers if the token are present', async () => {
-    request = createRequest({
-      path: '/my/protected/path',
-      headers: {
-        'Spotlight-Access': 'access',
-        'Spotlight-Refresh': 'refresh',
-      },
-    });
-    response = createResponse();
+  describe('getAuth', () => {
+    it('should return the verified caller', () => {
+      const auth: AuthLocals = { user, accessToken: 'good-token' };
+      const response = createResponse({ locals: { auth } });
 
-    jest.spyOn(supabaseClient.supabaseClient.auth, 'getUser').mockResolvedValueOnce({
-      data: {
-        user: null,
-      },
-      error: {} as AuthError,
+      expect(getAuth(response)).toBe(auth);
     });
 
-    const refreshSpy = jest
-      .spyOn(supabaseClient.supabaseClient.auth, 'refreshSession')
-      .mockResolvedValueOnce({
-        data: {
-          user: {
-            id: 'user-1234',
-          } as User,
-          session: { access_token: 'new_access', refresh_token: 'new_refresh' } as Session,
-        },
-        error: null,
-      });
-    const mockNextFn = jest.fn();
-
-    await guardProtectedRoutes(request, response, mockNextFn);
-
-    expect(refreshSpy).toBeCalled();
-    expect(response.getHeader(SET_ACCESS_TOKEN_HEADER)).toStrictEqual('new_access');
-    expect(response.getHeader(SET_REFRESH_TOKEN_HEADER)).toStrictEqual('new_refresh');
-    expect(mockNextFn).toBeCalled();
+    it('should throw on a route without the guard', () => {
+      expect(() => getAuth(createResponse())).toThrow('guardProtectedRoutes');
+    });
   });
 });

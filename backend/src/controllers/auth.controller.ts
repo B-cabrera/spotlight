@@ -1,10 +1,16 @@
 import { Request, RequestHandler, Response } from 'express';
-import { supabaseClient } from '../db/supabase/supabase.ts';
+import { isAuthApiError } from '@supabase/supabase-js';
+import { createAuthClient } from '../db/supabase/supabase.ts';
 import { StatusCodes } from 'http-status-codes';
 import { checkIfUserExists } from '../repos/auth.repo.ts';
 import { LoggerFactory } from '../../logger.ts';
-import { LoginRequest, SignUpRequest, VerifyOTPRequest } from '../../../validation/auth.schema';
-import { SET_ACCESS_TOKEN_HEADER, SET_REFRESH_TOKEN_HEADER } from '../middlewares/auth/auth.guard';
+import {
+  LoginRequest,
+  RefreshSessionRequest,
+  SessionResponse,
+  SignUpRequest,
+  VerifyOTPRequest,
+} from '../../../validation/auth.schema';
 
 const LOGGER = LoggerFactory.get('auth.controller.ts');
 
@@ -23,7 +29,7 @@ export const signUserUp: RequestHandler = async (req: Request, res: Response) =>
     return;
   }
 
-  const { error } = await supabaseClient.auth.signInWithOtp({ phone: `+${phoneNumber}` });
+  const { error } = await createAuthClient().auth.signInWithOtp({ phone: `+${phoneNumber}` });
 
   if (error) {
     LOGGER.error(`Error sending signup OTP: ${error.message}`);
@@ -44,7 +50,7 @@ export const signUserUp: RequestHandler = async (req: Request, res: Response) =>
 export const verifyOTP: RequestHandler = async (req: Request, res: Response) => {
   const { phoneNumber, code } = req.body as VerifyOTPRequest;
 
-  const { data, error } = await supabaseClient.auth.verifyOtp({
+  const { data, error } = await createAuthClient().auth.verifyOtp({
     phone: `+${phoneNumber}`,
     token: code,
     type: 'sms',
@@ -67,19 +73,18 @@ export const verifyOTP: RequestHandler = async (req: Request, res: Response) => 
     return;
   }
 
-  res
-    .status(StatusCodes.OK)
-    .set(SET_ACCESS_TOKEN_HEADER, data.session.access_token)
-    .set(SET_REFRESH_TOKEN_HEADER, data.session.refresh_token)
-    .json({
-      id: data.user.id,
-    });
+  const session: SessionResponse = {
+    userId: data.user.id,
+    accessToken: data.session.access_token,
+    refreshToken: data.session.refresh_token,
+  };
+  res.status(StatusCodes.OK).json(session);
 };
 
 export const logUserIn: RequestHandler = async (req: Request, res: Response) => {
   const { phoneNumber } = req.body as LoginRequest;
 
-  const { error } = await supabaseClient.auth.signInWithOtp({
+  const { error } = await createAuthClient().auth.signInWithOtp({
     phone: `+${phoneNumber}`,
     options: {
       shouldCreateUser: false,
@@ -99,4 +104,47 @@ export const logUserIn: RequestHandler = async (req: Request, res: Response) => 
 
   res.status(StatusCodes.OK).json('Login verification code sent.');
   return;
+};
+
+/**
+ * Trades a refresh token for a new session. Supabase rotates refresh tokens, so the app must store
+ * both returned tokens and stop using the old refresh token.
+ *
+ * 401 means the session is gone for good (revoked, expired or already used), so the app signs out.
+ * Anything else (Supabase unreachable, etc.) is a 502, so the app keeps its tokens and can retry.
+ */
+export const refreshSession: RequestHandler = async (req: Request, res: Response) => {
+  const { refreshToken } = req.body as RefreshSessionRequest;
+
+  try {
+    const { data, error } = await createAuthClient().auth.refreshSession({
+      refresh_token: refreshToken,
+    });
+
+    if (error) {
+      if (isAuthApiError(error) && error.status < 500) {
+        res.status(StatusCodes.UNAUTHORIZED).json('Session expired. Please log in again.');
+        return;
+      }
+
+      LOGGER.error(`Error refreshing session: ${error.message}`);
+      res.status(StatusCodes.BAD_GATEWAY).json('Could not refresh session.');
+      return;
+    }
+
+    if (!data.session || !data.user) {
+      res.status(StatusCodes.UNAUTHORIZED).json('Session expired. Please log in again.');
+      return;
+    }
+
+    const session: SessionResponse = {
+      userId: data.user.id,
+      accessToken: data.session.access_token,
+      refreshToken: data.session.refresh_token,
+    };
+    res.status(StatusCodes.OK).json(session);
+  } catch (error) {
+    LOGGER.error('Error refreshing session', error);
+    res.status(StatusCodes.BAD_GATEWAY).json('Could not refresh session.');
+  }
 };

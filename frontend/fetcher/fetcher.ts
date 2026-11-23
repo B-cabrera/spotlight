@@ -1,48 +1,94 @@
 import { SpotlightBadRequest } from './common';
-import { retrieveToken, saveToken } from './tokenService';
+import { clearTokens, retrieveToken, saveTokens, SessionTokens } from './tokenService';
 
 const BASE_URL = 'http://localhost:8080/api';
 
+type FetcherOptions = Omit<RequestInit, 'body'> & {
+  /** Send the access token, and refresh the session once if it has expired. Default true. */
+  authenticated?: boolean;
+};
+
+/**
+ * Calls the Spotlight API. Authenticated requests send only the short-lived access token. When it
+ * has expired (401), the session is refreshed once and the request is retried once.
+ */
 export async function fetcher<Request, Response>(
   relativeUrl: string,
-  options: Omit<RequestInit, 'body'>,
+  options: FetcherOptions = {},
   body?: Request,
 ): Promise<Response> {
-  const headers = new Headers({
-    'Content-Type': 'application/json',
-    ...options.headers,
-  });
-  const accessToken = await retrieveToken('access');
-  const refreshToken = await retrieveToken('refresh');
+  const { authenticated = true, ...init } = options;
 
-  if (accessToken) {
-    headers.append('Spotlight-Access', accessToken);
+  const send = async () =>
+    fetch(`${BASE_URL}${relativeUrl}`, {
+      ...init,
+      headers: await buildHeaders(init.headers, authenticated),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+
+  let response = await send();
+
+  if (authenticated && response.status === 401) {
+    await refreshSessionOnce();
+    response = await send();
   }
-
-  if (refreshToken) {
-    headers.append('Spotlight-Refresh', refreshToken);
-  }
-
-  const response = await fetch(`${BASE_URL}${relativeUrl}`, {
-    ...options,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
 
   if (!response.ok) {
     await processFailedRequest(response);
   }
 
-  // save auth tokens if set headers are found
-  if (response.headers.has('Set-Spotlight-Access')) {
-    saveToken('access', response.headers.get('Set-Spotlight-Access')!);
-  }
-
-  if (response.headers.has('Set-Spotlight-Refresh')) {
-    saveToken('refresh', response.headers.get('Set-Spotlight-Refresh')!);
-  }
-
   return (await response.json()) as Response;
+}
+
+async function buildHeaders(extra: HeadersInit | undefined, authenticated: boolean) {
+  const headers = new Headers(extra);
+  headers.set('Content-Type', 'application/json');
+
+  if (authenticated) {
+    const accessToken = await retrieveToken('access');
+    if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+  }
+
+  return headers;
+}
+
+let refreshInFlight: Promise<void> | null = null;
+
+/**
+ * Many requests can fail with 401 at once when the access token expires. They all wait for the same
+ * refresh instead of each spending the refresh token, which Supabase rotates on every use.
+ */
+function refreshSessionOnce() {
+  refreshInFlight ??= refreshSession().finally(() => {
+    refreshInFlight = null;
+  });
+  return refreshInFlight;
+}
+
+async function refreshSession() {
+  const refreshToken = await retrieveToken('refresh');
+
+  if (!refreshToken) {
+    throw new Error('Unauthorized');
+  }
+
+  const response = await fetch(`${BASE_URL}/auth/refresh`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken }),
+  });
+
+  if (response.status === 401) {
+    // the session is gone for good; anything else (e.g. 502) keeps the tokens so a retry can work
+    await clearTokens();
+    throw new Error('Your session expired. Please log in again.');
+  }
+
+  if (!response.ok) {
+    await processFailedRequest(response);
+  }
+
+  await saveTokens((await response.json()) as SessionTokens);
 }
 
 const processFailedRequest = async (response: Response) => {

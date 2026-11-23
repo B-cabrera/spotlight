@@ -24,3 +24,20 @@ export type VerifyOTPRequest = z.infer<typeof verifyOTPSchema>;
 
 export const loginSchema = signUpSchema;
 export type LoginRequest = z.infer<typeof loginSchema>;
+
+export const refreshSessionSchema = z.object({
+  refreshToken: z
+    .string({
+      required_error: 'Refresh token is required.',
+      invalid_type_error: 'Refresh token must be a string.',
+    })
+    .min(1, 'Refresh token is required.'),
+});
+export type RefreshSessionRequest = z.infer<typeof refreshSessionSchema>;
+
+/** Returned by `/auth/verify` and `/auth/refresh`. */
+export type SessionResponse = {
+  userId: string;
+  accessToken: string;
+  refreshToken: string;
+};

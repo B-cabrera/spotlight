@@ -1,8 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-export async function saveToken(tokenType: 'access' | 'refresh', value: string) {
-  await SecureStore.setItemAsync(tokenType, value);
-}
+export type SessionTokens = { accessToken: string; refreshToken: string };
 
 export async function retrieveToken(tokenType: 'access' | 'refresh') {
   try {
@@ -13,6 +11,17 @@ export async function retrieveToken(tokenType: 'access' | 'refresh') {
   }
 }
 
-export async function removeToken(tokenType: 'access' | 'refresh') {
-  await SecureStore.deleteItemAsync(tokenType);
+/** Stores a new session. Both tokens are written before this resolves, so requests never mix them. */
+export async function saveTokens({ accessToken, refreshToken }: SessionTokens) {
+  await Promise.all([
+    SecureStore.setItemAsync('access', accessToken),
+    SecureStore.setItemAsync('refresh', refreshToken),
+  ]);
+}
+
+export async function clearTokens() {
+  await Promise.all([
+    SecureStore.deleteItemAsync('access'),
+    SecureStore.deleteItemAsync('refresh'),
+  ]);
 }

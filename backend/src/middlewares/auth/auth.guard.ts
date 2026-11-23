@@ -1,104 +1,63 @@
-import { RequestHandler } from 'express';
-import { supabaseClient } from '../../db/supabase/supabase.ts';
+import { RequestHandler, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
-import { AuthError } from '@supabase/supabase-js';
-import { admin } from '../../db';
-import { usersTable } from '../../db/schema';
-import { eq } from 'drizzle-orm';
+import { User } from '@supabase/supabase-js';
+import { createAuthClient } from '../../db/supabase/supabase.ts';
 import { LoggerFactory } from '../../../logger';
 
-export const ACCESS_TOKEN_HEADER = 'Spotlight-Access';
-export const REFRESH_TOKEN_HEADER = 'Spotlight-Refresh';
-
-export const SET_ACCESS_TOKEN_HEADER = 'Set-Spotlight-Access';
-export const SET_REFRESH_TOKEN_HEADER = 'Set-Spotlight-Refresh';
-
 const LOGGER = LoggerFactory.get('auth.guard.ts');
+const BEARER_PREFIX = 'Bearer ';
 
+/** What `guardProtectedRoutes` verified. The only source of the caller's identity. */
+export type AuthLocals = {
+  user: User;
+  /** The exact token Supabase verified for `user`. */
+  accessToken: string;
+};
+
+/**
+ * Verifies the `Authorization: Bearer <access token>` header with Supabase and stores the verified
+ * user on `res.locals.auth`. Responds 401 when the token is missing, invalid or expired; the app then
+ * refreshes its session through `POST /auth/refresh` and retries.
+ *
+ * Code after this middleware must read the caller from `getAuth(res)`, never from the request.
+ */
 export const guardProtectedRoutes: RequestHandler = async (req, res, next) => {
-  const access_token = req.get(ACCESS_TOKEN_HEADER);
-  const refresh_token = req.get(REFRESH_TOKEN_HEADER);
+  const header = req.get('Authorization');
+  const accessToken = header?.startsWith(BEARER_PREFIX)
+    ? header.slice(BEARER_PREFIX.length).trim()
+    : undefined;
 
-  // 401 off the bat if they don't even have the tokens
-  if (!access_token || !refresh_token) {
+  if (!accessToken) {
     res.status(StatusCodes.UNAUTHORIZED).json('Unauthorized');
     return;
   }
 
-  let user = await verifyAccessToken(access_token as string);
-
-  if (!user) {
-    const refreshResult = await refreshAccessToken(refresh_token as string);
-
-    if (refreshResult instanceof AuthError) {
-      // something went wrong refreshing the token
-      res.status(refreshResult.status ?? 500).json(refreshResult.message);
-      return;
-    }
-
-    user = refreshResult.user;
-
-    if (refreshResult.accessToken) {
-      res.set(SET_ACCESS_TOKEN_HEADER, refreshResult.accessToken);
-    }
-
-    if (refreshResult.refreshToken) {
-      res.set(SET_REFRESH_TOKEN_HEADER, refreshResult.refreshToken);
-    }
-  }
-
-  if (user) {
-    req.body.callerId = user.id;
-    next();
-    return;
-  }
-
-  res.status(StatusCodes.UNAUTHORIZED).json('Unauthorized');
-};
-
-/**
- * Will verify that the user in `req.params.id` exists
- */
-export const validateUserFromParamId: RequestHandler = async (req, res, next) => {
-  const userId = req.params.id;
-
   try {
-    const existingUser = await admin
-      .select({
-        userId: usersTable.id,
-      })
-      .from(usersTable)
-      .where(eq(usersTable.id, userId));
+    const { data, error } = await createAuthClient().auth.getUser(accessToken);
 
-    if (existingUser.length > 0) {
-      next();
-    } else {
-      res.status(StatusCodes.BAD_REQUEST).send('Invalid user');
+    if (error || !data.user) {
+      res.status(StatusCodes.UNAUTHORIZED).json('Unauthorized');
       return;
     }
+
+    const auth: AuthLocals = { user: data.user, accessToken };
+    res.locals.auth = auth;
   } catch (error) {
-    LOGGER.error('Failed to validate user id', error);
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json('');
+    LOGGER.error('Failed to verify access token', error);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json('Could not verify session.');
     return;
   }
+
+  next();
 };
 
-const verifyAccessToken = async (accessToken: string) => {
-  const {
-    data: { user },
-  } = await supabaseClient.auth.getUser(accessToken);
+/** The verified caller. Throws if the route forgot `guardProtectedRoutes`, so that fails loudly. */
+export function getAuth(res: Response): AuthLocals {
+  const auth = res.locals.auth as AuthLocals | undefined;
 
-  return user;
-};
+  if (!auth) {
+    throw new Error('getAuth() used on a route without guardProtectedRoutes');
+  }
 
-const refreshAccessToken = async (refresh_token: string) => {
-  const { data, error } = await supabaseClient.auth.refreshSession({ refresh_token });
-
-  if (error) return error;
-
-  return {
-    user: data.user,
-    accessToken: data.session?.access_token,
-    refreshToken: data.session?.refresh_token,
-  };
-};
+  return auth;
+}

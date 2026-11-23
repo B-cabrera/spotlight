@@ -1,7 +1,12 @@
 import { fetcher } from './fetcher';
-import { LoginRequest, SignUpRequest, VerifyOTPRequest } from '../../validation/auth.schema';
+import {
+  LoginRequest,
+  SessionResponse,
+  SignUpRequest,
+  VerifyOTPRequest,
+} from '../../validation/auth.schema';
 import { CompleteProfileRequest, EditProfileRequest } from '../../validation/user.schema';
-import { retrieveInfo } from './storageService';
+import { saveTokens } from './tokenService';
 
 type EMPTY = Record<string, never>;
 
@@ -10,18 +15,26 @@ export const signUpWithPhoneNumber = async (phoneNumber: string) =>
     '/auth/signup',
     {
       method: 'POST',
+      authenticated: false,
     },
     { phoneNumber },
   );
 
-export const verifyOtp = async ({ phoneNumber, code }: VerifyOTPRequest) =>
-  fetcher<VerifyOTPRequest, { id: string }>(
+/** Verifies the code and stores the new session; requests after this are signed in. */
+export const verifyOtp = async ({ phoneNumber, code }: VerifyOTPRequest) => {
+  const session = await fetcher<VerifyOTPRequest, SessionResponse>(
     '/auth/verify',
     {
       method: 'POST',
+      authenticated: false,
     },
     { phoneNumber, code },
   );
+
+  await saveTokens(session);
+
+  return { id: session.userId };
+};
 
 export const getGenres = async () =>
   fetcher<EMPTY, { genres: string[] }>('/genres', {
@@ -35,7 +48,7 @@ export const completeProfile = async ({
   city,
 }: CompleteProfileRequest) =>
   fetcher<CompleteProfileRequest, { signedUrl: string; token: string; path: string }>(
-    `/user/${await retrieveInfo('userId')}/profile`,
+    '/me/profile',
     {
       method: 'PUT',
     },
@@ -47,6 +60,7 @@ export const login = async (phoneNumber: string) =>
     '/auth/login',
     {
       method: 'POST',
+      authenticated: false,
     },
     { phoneNumber },
   );
@@ -73,21 +87,18 @@ export const getUserProfile = async () =>
       pfpLink: string | null;
       totalPostCount: number;
     }
-  >(`/user/${await retrieveInfo('userId')}/profile`, {
+  >('/me/profile', {
     method: 'GET',
   });
 
 export const getGenrePreferences = async () =>
-  fetcher<EMPTY, { genre: string; isPreferred: boolean }[]>(
-    `/user/${await retrieveInfo('userId')}/preferences`,
-    {
-      method: 'GET',
-    },
-  );
+  fetcher<EMPTY, { genre: string; isPreferred: boolean }[]>('/me/preferences', {
+    method: 'GET',
+  });
 
 export const editUserProfile = async ({ username, bio, genrePreferences }: EditProfileRequest) =>
   fetcher<EditProfileRequest, EMPTY>(
-    `/user/${await retrieveInfo('userId')}/profile`,
+    '/me/profile',
     {
       method: 'PATCH',
     },
@@ -106,4 +117,6 @@ export const getSignedPfpUploadUrl = async () =>
       token: string;
       path: string;
     }
-  >(`/user/${await retrieveInfo('userId')}/pfp/upload`, {});
+  >('/me/pfp/upload', {
+    method: 'GET',
+  });

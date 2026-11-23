@@ -6,7 +6,6 @@ import styles from './styles';
 import { useVerifyOtpMutation } from '../../fetcher/mutations/useVerifyOtpMutation';
 import { Banner } from '../../components/Banner';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
-import { storeInfo } from '../../fetcher/storageService';
 
 const { commonStyles, verifyStepStyles, otpInputStyle } = styles;
 
@@ -21,10 +20,7 @@ export default function VerifyOtpStep({ finalizedPhoneNumber, next }: VerifyOtpS
     mutate: verifyCode,
     error,
     isPending,
-  } = useVerifyOtpMutation(async (data) => {
-    await storeInfo('userId', data!.id);
-    next();
-  });
+  } = useVerifyOtpMutation(() => next());
   const { delayedLoading } = useDelayedLoading(isPending);
 
   return (

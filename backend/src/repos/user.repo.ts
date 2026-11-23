@@ -10,22 +10,23 @@ import { SpotlightError } from '../util/SpotlightError.ts';
 import { StatusCodes } from 'http-status-codes';
 import postgres from 'postgres';
 import { LoggerFactory } from '../../logger.ts';
-import { supabaseClient } from '../db/supabase/supabase.ts';
+import { createUserClient } from '../db/supabase/supabase.ts';
 import { BUCKET_NAME, getProfilePicUploadPath } from '../util/bucket.constants.ts';
 import { PgTransaction } from 'drizzle-orm/pg-core';
 import { PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js';
 import { createDrizzleSupabaseClient } from '../db/index.ts';
 import { CompleteProfileRequest, EditProfileRequest } from '../../../validation/user.schema';
+import type { AuthLocals } from '../middlewares/auth/auth.guard.ts';
 
 const LOGGER = LoggerFactory.get('user.repo.ts');
 
-export async function completeUserProfile(
-  userId: string,
-  values: CompleteProfileRequest,
-  accessToken: string,
-) {
+// These functions act on the verified caller (`auth`, from guardProtectedRoutes). Database queries
+// run under row-level security as that user, and storage calls are made as that user.
+
+export async function completeUserProfile(auth: AuthLocals, values: CompleteProfileRequest) {
+  const userId = auth.user.id;
   const { genrePreferences, username, bio, city } = values;
-  const db = await createDrizzleSupabaseClient(accessToken);
+  const db = await createDrizzleSupabaseClient(auth);
 
   try {
     return await db.rls(async (tx) => {
@@ -65,7 +66,7 @@ export async function completeUserProfile(
       await validateAndInsertUserGenrePreferencesInTransaction(tx, genrePreferences, userId);
 
       // lastly, create pre-signed url so user can upload their profile picture
-      const pfpSignedUrlInfo = await generatePresignedProfilePictureUrl(userId);
+      const pfpSignedUrlInfo = await generatePresignedProfilePictureUrl(auth);
 
       if (!pfpSignedUrlInfo)
         throw SpotlightError.fromMessage('Profile completion failed due to storage error.');
@@ -92,8 +93,10 @@ export async function completeUserProfile(
   }
 }
 
-export async function getProfile(userId: string, accessToken: string) {
-  const db = await createDrizzleSupabaseClient(accessToken);
+export async function getProfile(auth: AuthLocals) {
+  const userId = auth.user.id;
+  const db = await createDrizzleSupabaseClient(auth);
+  const storage = createUserClient(auth.accessToken).storage;
 
   try {
     return await db.rls(async (tx) => {
@@ -119,14 +122,14 @@ export async function getProfile(userId: string, accessToken: string) {
         .where(eq(snippetsTable.artistId, userId))
         .limit(10);
 
-      const { data: pfpExists } = await supabaseClient.storage
+      const { data: pfpExists } = await storage
         .from(BUCKET_NAME)
         .exists(getProfilePicUploadPath(userID));
 
       let pfpLink: string | null = null;
 
       if (pfpExists) {
-        pfpLink = supabaseClient.storage
+        pfpLink = storage
           .from(BUCKET_NAME)
           .getPublicUrl(getProfilePicUploadPath(userID)).data.publicUrl;
       }
@@ -148,8 +151,9 @@ export async function getProfile(userId: string, accessToken: string) {
   }
 }
 
-export async function getGenrePreferences(userId: string, accessToken: string) {
-  const db = await createDrizzleSupabaseClient(accessToken);
+export async function getGenrePreferences(auth: AuthLocals) {
+  const userId = auth.user.id;
+  const db = await createDrizzleSupabaseClient(auth);
   try {
     return await db.rls(async (tx) => {
       const genrePreferences = await tx
@@ -176,8 +180,9 @@ export async function getGenrePreferences(userId: string, accessToken: string) {
   }
 }
 
-export async function editProfile(userId: string, accessToken: string, values: EditProfileRequest) {
-  const db = await createDrizzleSupabaseClient(accessToken);
+export async function editProfile(auth: AuthLocals, values: EditProfileRequest) {
+  const userId = auth.user.id;
+  const db = await createDrizzleSupabaseClient(auth);
 
   try {
     await db.rls(async (tx) => {
@@ -215,8 +220,8 @@ export async function editProfile(userId: string, accessToken: string, values: E
   }
 }
 
-export async function getSignedUploadUrlPfp(userId: string) {
-  const result = await generatePresignedProfilePictureUrl(userId);
+export async function getSignedUploadUrlPfp(auth: AuthLocals) {
+  const result = await generatePresignedProfilePictureUrl(auth);
 
   if (result == null) {
     return SpotlightError.fromMessage('Failed to generate pfp upload url.');
@@ -225,10 +230,11 @@ export async function getSignedUploadUrlPfp(userId: string) {
   return result;
 }
 
-async function generatePresignedProfilePictureUrl(userId: string) {
-  const { data, error } = await supabaseClient.storage
-    .from(BUCKET_NAME)
-    .createSignedUploadUrl(getProfilePicUploadPath(userId), { upsert: true });
+/** Upload URL for the caller's own picture; the path always comes from the verified user id. */
+async function generatePresignedProfilePictureUrl(auth: AuthLocals) {
+  const { data, error } = await createUserClient(auth.accessToken)
+    .storage.from(BUCKET_NAME)
+    .createSignedUploadUrl(getProfilePicUploadPath(auth.user.id), { upsert: true });
 
   if (error) {
     LOGGER.error(`Error generating pre-signed url for profile picture upload:`, error);
