@@ -19,18 +19,25 @@ export async function fetcher<Request, Response>(
 ): Promise<Response> {
   const { authenticated = true, ...init } = options;
 
-  const send = async () =>
-    fetch(`${BASE_URL}${relativeUrl}`, {
+  const send = async () => {
+    const accessToken = authenticated ? await retrieveToken('access') : null;
+    const response = await fetch(`${BASE_URL}${relativeUrl}`, {
       ...init,
-      headers: await buildHeaders(init.headers, authenticated),
+      headers: buildHeaders(init.headers, accessToken),
       body: body ? JSON.stringify(body) : undefined,
     });
+    return { response, sentToken: accessToken };
+  };
 
-  let response = await send();
+  const first = await send();
+  let response = first.response;
 
   if (authenticated && response.status === 401) {
-    await refreshSessionOnce();
-    response = await send();
+    // if another request already refreshed after this one was sent, just retry with the new token
+    if ((await retrieveToken('access')) === first.sentToken) {
+      await refreshSessionOnce();
+    }
+    ({ response } = await send());
   }
 
   if (!response.ok) {
@@ -40,14 +47,11 @@ export async function fetcher<Request, Response>(
   return (await response.json()) as Response;
 }
 
-async function buildHeaders(extra: HeadersInit | undefined, authenticated: boolean) {
+function buildHeaders(extra: HeadersInit | undefined, accessToken: string | null) {
   const headers = new Headers(extra);
   headers.set('Content-Type', 'application/json');
 
-  if (authenticated) {
-    const accessToken = await retrieveToken('access');
-    if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  }
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
 
   return headers;
 }

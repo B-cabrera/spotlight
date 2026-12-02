@@ -90,6 +90,19 @@ describe('Auth Guard', () => {
     expect(response.locals.auth).toStrictEqual({ user, accessToken: 'good-token' });
   });
 
+  it('should accept the Bearer scheme in any case', async () => {
+    const getUser = jest.fn(async () => ({ data: { user }, error: null }));
+    mockAuthClient({ getUser });
+    const request = createRequest({ headers: { Authorization: 'bearer good-token' } });
+    const response = createResponse();
+    const next = jest.fn();
+
+    await guardProtectedRoutes(request, response, next);
+
+    expect(getUser).toBeCalledWith('good-token');
+    expect(next).toBeCalled();
+  });
+
   it('should return 500 if verifying the token throws', async () => {
     mockAuthClient({
       getUser: jest.fn(async () => {

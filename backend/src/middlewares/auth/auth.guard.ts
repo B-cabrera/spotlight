@@ -5,7 +5,8 @@ import { createAuthClient } from '../../db/supabase/supabase.ts';
 import { LoggerFactory } from '../../../logger';
 
 const LOGGER = LoggerFactory.get('auth.guard.ts');
-const BEARER_PREFIX = 'Bearer ';
+// the auth scheme is case-insensitive (RFC 7235), so "bearer" and "BEARER" are valid too
+const BEARER_TOKEN = /^bearer\s+(\S+)\s*$/i;
 
 /** What `guardProtectedRoutes` verified. The only source of the caller's identity. */
 export type AuthLocals = {
@@ -22,10 +23,7 @@ export type AuthLocals = {
  * Code after this middleware must read the caller from `getAuth(res)`, never from the request.
  */
 export const guardProtectedRoutes: RequestHandler = async (req, res, next) => {
-  const header = req.get('Authorization');
-  const accessToken = header?.startsWith(BEARER_PREFIX)
-    ? header.slice(BEARER_PREFIX.length).trim()
-    : undefined;
+  const accessToken = req.get('Authorization')?.match(BEARER_TOKEN)?.[1];
 
   if (!accessToken) {
     res.status(StatusCodes.UNAUTHORIZED).json('Unauthorized');

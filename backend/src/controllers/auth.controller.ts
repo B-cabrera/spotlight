@@ -14,6 +14,13 @@ import {
 
 const LOGGER = LoggerFactory.get('auth.controller.ts');
 
+/** Supabase answers these when the refresh token itself is invalid, expired, revoked or reused. */
+const SESSION_OVER_STATUSES = new Set<number>([
+  StatusCodes.BAD_REQUEST,
+  StatusCodes.UNAUTHORIZED,
+  StatusCodes.FORBIDDEN,
+]);
+
 export const signUserUp: RequestHandler = async (req: Request, res: Response) => {
   const { phoneNumber } = req.body as SignUpRequest;
   const userExists = await checkIfUserExists(phoneNumber);
@@ -111,7 +118,8 @@ export const logUserIn: RequestHandler = async (req: Request, res: Response) => 
  * both returned tokens and stop using the old refresh token.
  *
  * 401 means the session is gone for good (revoked, expired or already used), so the app signs out.
- * Anything else (Supabase unreachable, etc.) is a 502, so the app keeps its tokens and can retry.
+ * Anything else keeps the app's tokens so it can retry: 429 when Supabase is rate limiting, and 502
+ * for everything else (Supabase unreachable, etc.).
  */
 export const refreshSession: RequestHandler = async (req: Request, res: Response) => {
   const { refreshToken } = req.body as RefreshSessionRequest;
@@ -122,8 +130,13 @@ export const refreshSession: RequestHandler = async (req: Request, res: Response
     });
 
     if (error) {
-      if (isAuthApiError(error) && error.status < 500) {
+      if (isAuthApiError(error) && SESSION_OVER_STATUSES.has(error.status)) {
         res.status(StatusCodes.UNAUTHORIZED).json('Session expired. Please log in again.');
+        return;
+      }
+
+      if (isAuthApiError(error) && error.status === StatusCodes.TOO_MANY_REQUESTS) {
+        res.status(StatusCodes.TOO_MANY_REQUESTS).json('Too many requests. Please try again soon.');
         return;
       }
 

@@ -286,6 +286,30 @@ describe('AuthController', () => {
       expect(response._getJSONData()).toBe('Session expired. Please log in again.');
     });
 
+    it('should respond 401 when the session was revoked (403)', async () => {
+      mockAuthClient({
+        refreshSession: jest.fn(async () =>
+          noSession(new AuthApiError('Session not found', 403, 'session_not_found')),
+        ),
+      });
+
+      await refreshSession(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.UNAUTHORIZED);
+    });
+
+    it('should respond 429 (not 401) when Supabase rate limits, so the app keeps its tokens', async () => {
+      mockAuthClient({
+        refreshSession: jest.fn(async () =>
+          noSession(new AuthApiError('Request rate limit reached', 429, 'over_request_rate_limit')),
+        ),
+      });
+
+      await refreshSession(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.TOO_MANY_REQUESTS);
+    });
+
     it('should respond 401 when Supabase returns no session', async () => {
       mockAuthClient({ refreshSession: jest.fn(async () => noSession()) });
 

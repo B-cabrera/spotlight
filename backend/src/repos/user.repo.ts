@@ -26,9 +26,11 @@ const LOGGER = LoggerFactory.get('user.repo.ts');
 export async function completeUserProfile(auth: AuthLocals, values: CompleteProfileRequest) {
   const userId = auth.user.id;
   const { genrePreferences, username, bio, city } = values;
-  const db = await createDrizzleSupabaseClient(auth);
 
   try {
+    // inside the try: Express 4 doesn't catch errors thrown by async handlers
+    const db = await createDrizzleSupabaseClient(auth);
+
     return await db.rls(async (tx) => {
       const existingUsername = await getUsernameFromIdInDbTransaction(userId, tx);
 
@@ -95,15 +97,13 @@ export async function completeUserProfile(auth: AuthLocals, values: CompleteProf
 
 export async function getProfile(auth: AuthLocals) {
   const userId = auth.user.id;
-  const db = await createDrizzleSupabaseClient(auth);
-  const storage = createUserClient(auth.accessToken).storage;
 
   try {
+    const db = await createDrizzleSupabaseClient(auth);
+    const storage = createUserClient(auth.accessToken).storage;
+
     return await db.rls(async (tx) => {
-      // const [{ userID, username, userBio, userCity }] = await tx;
-      const [
-        { userID, username, userBio, userCity, supporterCount, supportingCount, totalPostCount },
-      ] = await tx
+      const [profile] = await tx
         .select({
           userID: usersTable.id,
           username: usersTable.username,
@@ -115,6 +115,13 @@ export async function getProfile(auth: AuthLocals) {
         })
         .from(usersTable)
         .where(eq(usersTable.id, userId));
+
+      if (!profile) {
+        throw SpotlightError.fromStatusCodeAndMessage(StatusCodes.NOT_FOUND, 'User does not exist.');
+      }
+
+      const { userID, username, userBio, userCity, supporterCount, supportingCount, totalPostCount } =
+        profile;
 
       const initPosts = await tx
         .select()
@@ -147,14 +154,19 @@ export async function getProfile(auth: AuthLocals) {
       };
     });
   } catch (error) {
-    return SpotlightError.fromMessage((error as Error).message);
+    if (error instanceof SpotlightError) return error;
+
+    LOGGER.error(`Error getting profile: ${error}`);
+    return SpotlightError.fromMessage('Failed to load profile.');
   }
 }
 
 export async function getGenrePreferences(auth: AuthLocals) {
   const userId = auth.user.id;
-  const db = await createDrizzleSupabaseClient(auth);
+
   try {
+    const db = await createDrizzleSupabaseClient(auth);
+
     return await db.rls(async (tx) => {
       const genrePreferences = await tx
         .select()
@@ -182,15 +194,17 @@ export async function getGenrePreferences(auth: AuthLocals) {
 
 export async function editProfile(auth: AuthLocals, values: EditProfileRequest) {
   const userId = auth.user.id;
-  const db = await createDrizzleSupabaseClient(auth);
 
   try {
-    await db.rls(async (tx) => {
-      if (values.username !== undefined || values.bio !== undefined) {
-        // keep due to weird to flaky update "cold start" bug....
-        // still getting non updates TODO: figure out why...
-        await tx.select().from(usersTable).where(eq(usersTable.id, userId));
+    const db = await createDrizzleSupabaseClient(auth);
 
+    await db.rls(async (tx) => {
+      // throws 404 if the caller has no users row, so an edit can't "succeed" without changing anything.
+      // Also stands in for the select that worked around the flaky update "cold start" bug
+      // (still getting non updates TODO: figure out why...)
+      await getUsernameFromIdInDbTransaction(userId, tx);
+
+      if (values.username !== undefined || values.bio !== undefined) {
         await tx
           .update(usersTable)
           .set({
@@ -216,6 +230,8 @@ export async function editProfile(auth: AuthLocals, values: EditProfileRequest) 
       }
     });
   } catch (error) {
+    if (error instanceof SpotlightError) return error;
+
     return SpotlightError.fromMessage((error as Error).message);
   }
 }
