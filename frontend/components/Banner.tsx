@@ -16,7 +16,7 @@ export const Banner = ({ text, type, withIcon = true }: BannerProps) => {
     <View style={[styles.container, { borderColor: color }]}>
       {withIcon && (
         <AntDesign
-          name={type === 'info' ? 'infocirlceo' : type === 'warning' ? 'warning' : 'closecircleo'}
+          name={type === 'info' ? 'info-circle' : type === 'warning' ? 'warning' : 'close-circle'}
           size={20}
           color={color}
         />

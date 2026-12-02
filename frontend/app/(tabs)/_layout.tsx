@@ -1,7 +1,6 @@
 import { Tabs } from 'expo-router';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import AntDesign from '@expo/vector-icons/AntDesign';
 import { BLACK, TERTIARY_COLOR } from '../../globalStyles';
 import { Text } from 'react-native';
 
@@ -72,8 +71,8 @@ export default function TabLayout() {
         options={{
           title: 'Post',
           tabBarIcon: ({ focused }) => (
-            <AntDesign
-              name={focused ? 'pluscircle' : 'pluscircleo'}
+            <Ionicons
+              name={focused ? 'add-circle' : 'add-circle-outline'}
               size={24}
               color={TERTIARY_COLOR}
             />

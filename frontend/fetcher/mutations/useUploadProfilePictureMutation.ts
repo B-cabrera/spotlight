@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 
 export const useUploadProfilePictureMutation = (onSuccess: (data: { Key: string }) => void) =>
   useMutation({

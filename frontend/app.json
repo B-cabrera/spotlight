@@ -23,7 +23,8 @@
           "cameraPermission": "This app accesses your camera to allow you to take a profile picture."
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true

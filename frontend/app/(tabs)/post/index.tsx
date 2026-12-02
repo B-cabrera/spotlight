@@ -18,7 +18,7 @@ export default function PostTab() {
   const [isLoading, setIsLoading] = useState(false);
   const [mode, setMode] = useState<AudioProcessingModes>('UPLOAD');
   const { delayedLoading } = useDelayedLoading(isLoading);
-  const player = useAudioPlayer(null, 100);
+  const player = useAudioPlayer(null, { updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
 
   useEffect(() => {

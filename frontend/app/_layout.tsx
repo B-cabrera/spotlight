@@ -27,6 +27,8 @@ import Toast from 'react-native-toast-message';
 import { Banner } from '../components/Banner';
 import { View } from 'react-native';
 
+const queryClient = new QueryClient();
+
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     Montserrat_100Thin,
@@ -58,8 +60,6 @@ export default function RootLayout() {
   if (!loaded && !error) {
     return null;
   }
-
-  const queryClient = new QueryClient();
 
   return (
     <QueryClientProvider client={queryClient}>

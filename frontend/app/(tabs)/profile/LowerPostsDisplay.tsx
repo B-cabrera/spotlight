@@ -1,24 +1,19 @@
-import { Tab } from '@rneui/base';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { TERTIARY_COLOR } from '../../../globalStyles';
+import { IconTabs } from '../../../components/IconTabs';
 
 export default function LowerPostsDisplay() {
   const [tabIndex, setTabIndex] = useState(0);
 
   return (
     <View style={{ flex: 1 }}>
-      <Tab
+      <IconTabs
+        icons={['graphic-eq', 'library-music']}
         value={tabIndex}
         onChange={setTabIndex}
-        indicatorStyle={{
-          display: 'flex',
-          backgroundColor: 'white',
-        }}
-      >
-        <Tab.Item icon={{ name: 'graphic-eq', color: TERTIARY_COLOR }} />
-        <Tab.Item icon={{ name: 'library-music', color: TERTIARY_COLOR }} />
-      </Tab>
+        color={TERTIARY_COLOR}
+      />
     </View>
   );
 }

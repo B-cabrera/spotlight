@@ -3,7 +3,7 @@ import styles from './styles';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
-import { Avatar } from '@rneui/themed';
+import { Avatar } from '../../components/Avatar';
 import { useUploadProfilePictureMutation } from '../../fetcher/mutations/useUploadProfilePictureMutation';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import Toast from 'react-native-toast-message';
@@ -52,17 +52,7 @@ export default function ProfilePictureUploadStep({
           gap: '10%',
         }}
       >
-        {image ? (
-          <Avatar size={300} source={{ uri: image }} rounded />
-        ) : (
-          <Avatar
-            size={300}
-            icon={{ name: 'camera', type: 'feather' }}
-            rounded
-            containerStyle={{ backgroundColor: '#424242' }}
-            iconStyle={{ color: 'white', opacity: 0.5 }}
-          />
-        )}
+        <Avatar size={300} uri={image} icon="camera" />
         {delayedLoading ? (
           <Text
             style={{

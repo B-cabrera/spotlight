@@ -1,5 +1,5 @@
-import { Avatar } from '@rneui/base';
 import { Modal, View, TouchableOpacity, Text } from 'react-native';
+import { Avatar } from '../../components/Avatar';
 import { LabeledTextInput } from '../../components/LabeledTextInput';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { PRIMARY_BACKGROUND, BLACK, TERTIARY_COLOR } from '../../globalStyles';
@@ -165,23 +165,7 @@ export const EditProfileModal = ({
             </View>
             <View style={{ padding: 20, gap: 10 }}>
               <View style={{ alignSelf: 'center', flexDirection: 'row', gap: 10 }}>
-                {profileData.prevPfpUrl || profileData.currentPfpUrl ? (
-                  <Avatar
-                    size={80}
-                    source={{ uri: profileData.currentPfpUrl ?? profileData.prevPfpUrl! }}
-                    rounded
-                    containerStyle={{ backgroundColor: '#424242' }}
-                    iconStyle={{ color: 'white', opacity: 0.5 }}
-                  />
-                ) : (
-                  <Avatar
-                    size={80}
-                    icon={{ name: 'person-sharp', type: 'ionicon' }}
-                    rounded
-                    containerStyle={{ backgroundColor: '#424242' }}
-                    iconStyle={{ color: 'white', opacity: 0.5 }}
-                  />
-                )}
+                <Avatar size={80} uri={profileData.currentPfpUrl ?? profileData.prevPfpUrl} />
                 <TouchableOpacity
                   onPress={async () => {
                     const result = await ImagePicker.launchImageLibraryAsync({
@@ -196,13 +180,7 @@ export const EditProfileModal = ({
                     }
                   }}
                 >
-                  <Avatar
-                    size={80}
-                    icon={{ name: 'camera', type: 'feather' }}
-                    rounded
-                    containerStyle={{ backgroundColor: '#424242' }}
-                    iconStyle={{ color: 'white', opacity: 0.5 }}
-                  />
+                  <Avatar size={80} icon="camera" />
                 </TouchableOpacity>
               </View>
               <LabeledTextInput

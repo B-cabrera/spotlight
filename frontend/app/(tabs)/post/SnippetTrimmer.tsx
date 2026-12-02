@@ -32,7 +32,7 @@ export default function SnippetTrimmer({
 }: SnippetTrimmerProps) {
   const [startTime, setStartTime] = useState(0);
   const [isMoving, setIsMoving] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isFirstRenderRef = useRef(true);
   const debouncedPlay = useCallback(
     debounce({ delay: 1000 }, (time: number) => {

@@ -4,7 +4,7 @@ export const useDelayedLoading = (isLoading: boolean, delay: number = 300) => {
   const [delayedLoading, setDelayedLoading] = useState(false);
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout;
+    let timeout: ReturnType<typeof setTimeout>;
 
     if (isLoading) {
       timeout = setTimeout(() => setDelayedLoading(true), delay);
