@@ -22,11 +22,14 @@ export const MeRoutesDefinitions: RouteDefinitions<
   GET_PFP_SIGNED_URL: { route: '/pfp/upload', httpMethod: 'get' },
 };
 
-export const AuthRoutesDefinitions: RouteDefinitions<'SIGNUP' | 'VERIFY' | 'LOGIN' | 'REFRESH'> = {
+export const AuthRoutesDefinitions: RouteDefinitions<
+  'SIGNUP' | 'VERIFY' | 'LOGIN' | 'REFRESH' | 'LOGOUT'
+> = {
   SIGNUP: { route: '/signup', httpMethod: 'post' },
   VERIFY: { route: '/verify', httpMethod: 'post' },
   LOGIN: { route: '/login', httpMethod: 'post' },
   REFRESH: { route: '/refresh', httpMethod: 'post' },
+  LOGOUT: { route: '/logout', httpMethod: 'post' },
 };
 
 export const BaseRoutesDefinitions: RouteDefinitions<'GENRES'> = {

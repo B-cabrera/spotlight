@@ -5,6 +5,7 @@ import { PRIMARY_BACKGROUND } from '../../globalStyles';
 import { router } from 'expo-router';
 import LoginPhoneNumberStep from './LoginPhoneNumberStep';
 import VerifyOtpStep from '../signup/VerifyOtpStep';
+import { useAuth } from '../../auth/AuthProvider';
 
 enum LoginSteps {
   PHONE_NUMBER = 'phone number',
@@ -14,6 +15,7 @@ enum LoginSteps {
 export default function LoginScreen() {
   const [finalizedPhoneNumber, setFinalizedPhoneNumber] = useState('');
   const [currentStep, setCurrentStep] = useState<`${LoginSteps}`>(LoginSteps.PHONE_NUMBER);
+  const { signIn } = useAuth();
 
   const renderStepContent = () => {
     switch (currentStep) {
@@ -28,10 +30,7 @@ export default function LoginScreen() {
         );
       case LoginSteps.VERIFY:
         return (
-          <VerifyOtpStep
-            finalizedPhoneNumber={finalizedPhoneNumber}
-            next={() => router.push('/(tabs)/home')}
-          />
+          <VerifyOtpStep finalizedPhoneNumber={finalizedPhoneNumber} next={signIn} />
         );
     }
   };

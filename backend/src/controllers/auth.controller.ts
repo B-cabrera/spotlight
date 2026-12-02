@@ -4,6 +4,7 @@ import { createAuthClient } from '../db/supabase/supabase.ts';
 import { StatusCodes } from 'http-status-codes';
 import { checkIfUserExists } from '../repos/auth.repo.ts';
 import { LoggerFactory } from '../../logger.ts';
+import { getAuth } from '../middlewares/auth/auth.guard.ts';
 import {
   LoginRequest,
   RefreshSessionRequest,
@@ -159,5 +160,28 @@ export const refreshSession: RequestHandler = async (req: Request, res: Response
   } catch (error) {
     LOGGER.error('Error refreshing session', error);
     res.status(StatusCodes.BAD_GATEWAY).json('Could not refresh session.');
+  }
+};
+
+/**
+ * Revokes the caller's current session on Supabase (this device only), so its refresh token
+ * stops working. The app deletes its tokens whatever this returns.
+ */
+export const logUserOut: RequestHandler = async (req: Request, res: Response) => {
+  const { accessToken } = getAuth(res);
+
+  try {
+    const { error } = await createAuthClient().auth.admin.signOut(accessToken, 'local');
+
+    if (error) {
+      LOGGER.error(`Error logging out: ${error.message}`);
+      res.status(StatusCodes.BAD_GATEWAY).json('Could not log out.');
+      return;
+    }
+
+    res.status(StatusCodes.NO_CONTENT).end();
+  } catch (error) {
+    LOGGER.error('Error logging out', error);
+    res.status(StatusCodes.BAD_GATEWAY).json('Could not log out.');
   }
 };

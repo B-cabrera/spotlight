@@ -36,6 +36,8 @@ export const verifyOtp = async ({ phoneNumber, code }: VerifyOTPRequest) => {
   return { id: session.userId };
 };
 
+export const logout = async () => fetcher<EMPTY, void>('/auth/logout', { method: 'POST' });
+
 export const getGenres = async () =>
   fetcher<EMPTY, { genres: string[] }>('/genres', {
     method: 'GET',

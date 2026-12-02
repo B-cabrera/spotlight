@@ -44,7 +44,17 @@ export async function fetcher<Request, Response>(
     await processFailedRequest(response);
   }
 
+  // e.g. logout replies 204 with no body
+  if (response.status === 204) return undefined as Response;
+
   return (await response.json()) as Response;
+}
+
+let sessionExpiredHandler: (() => void) | null = null;
+
+/** Lets the auth provider sign out when the session can no longer be refreshed. */
+export function setSessionExpiredHandler(handler: (() => void) | null) {
+  sessionExpiredHandler = handler;
 }
 
 function buildHeaders(extra: HeadersInit | undefined, accessToken: string | null) {
@@ -85,6 +95,7 @@ async function refreshSession() {
   if (response.status === 401) {
     // the session is gone for good; anything else (e.g. 502) keeps the tokens so a retry can work
     await clearTokens();
+    sessionExpiredHandler?.();
     throw new Error('Your session expired. Please log in again.');
   }
 

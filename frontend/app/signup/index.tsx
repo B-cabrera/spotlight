@@ -12,6 +12,7 @@ import { ErrorScreen } from '../../util-screens/ErrorScreen';
 import CompleteProfileStep from './CompleteProfileStep';
 import AddBioStep from './AddBioStep';
 import ProfilePictureUploadStep from './ProfilePictureUploadStep';
+import { useAuth } from '../../auth/AuthProvider';
 
 enum SignUpSteps {
   PHONE_NUMBER = 'phone number',
@@ -31,6 +32,7 @@ export default function SignUpScreen() {
     city: string;
   } | null>(null);
   const [signedUrl, setSignedUrl] = useState<string>('');
+  const { signIn } = useAuth();
 
   const {
     query: { data, error, isLoading, refetch },
@@ -104,12 +106,7 @@ export default function SignUpScreen() {
         );
       case SignUpSteps.PFP:
         return (
-          <ProfilePictureUploadStep
-            next={() => {
-              router.push('/(tabs)/home');
-            }}
-            signedUrl={signedUrl}
-          />
+          <ProfilePictureUploadStep next={signIn} signedUrl={signedUrl} />
         );
       default:
         return null;

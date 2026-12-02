@@ -26,6 +26,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { Banner } from '../components/Banner';
 import { View } from 'react-native';
+import { AuthProvider, useAuth } from '../auth/AuthProvider';
 
 const queryClient = new QueryClient();
 
@@ -63,15 +64,9 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-        }}
-      >
-        <Stack.Screen name="signup" />
-        <Stack.Screen name="login" />
-        <Stack.Screen name="(tabs)" />
-      </Stack>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
 
       <Toast
         position="bottom"
@@ -86,5 +81,28 @@ export default function RootLayout() {
         }}
       />
     </QueryClientProvider>
+  );
+}
+
+/** Signed-in users only reach the tabs; signed-out users only reach welcome, signup and login. */
+function RootNavigator() {
+  const { status } = useAuth();
+
+  // reading the stored session takes a moment; render nothing rather than flash the wrong screen
+  if (status === 'loading') return null;
+
+  const signedIn = status === 'signedIn';
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="signup" />
+        <Stack.Screen name="login" />
+      </Stack.Protected>
+    </Stack>
   );
 }

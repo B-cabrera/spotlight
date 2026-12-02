@@ -13,10 +13,12 @@ import * as authRepo from '../../src/repos/auth.repo.ts';
 import * as supabase from '../../src/db/supabase/supabase.ts';
 import {
   logUserIn,
+  logUserOut,
   refreshSession,
   signUserUp,
   verifyOTP,
 } from '../../src/controllers/auth.controller.ts';
+import { AuthLocals } from '../../src/middlewares/auth/auth.guard.ts';
 
 type AuthClient = ReturnType<typeof supabase.createAuthClient>;
 
@@ -338,6 +340,44 @@ describe('AuthController', () => {
       });
 
       await refreshSession(request, response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_GATEWAY);
+    });
+  });
+
+  describe('logUserOut', () => {
+    const auth: AuthLocals = { user: fakeUser, accessToken: 'caller access token' };
+    const mockSignOut = (signOut: jest.Mock) => mockAuthClient({ admin: { signOut } });
+
+    it("should revoke only the caller's current session", async () => {
+      const signOut = jest.fn(async () => ({ data: null, error: null }));
+      mockSignOut(signOut);
+      const response = createResponse({ locals: { auth } });
+
+      await logUserOut(createRequest(), response, jest.fn());
+
+      expect(signOut).toBeCalledWith('caller access token', 'local');
+      expect(response.statusCode).toBe(StatusCodes.NO_CONTENT);
+    });
+
+    it('should respond 502 if Supabase returns an error', async () => {
+      mockSignOut(jest.fn(async () => ({ data: null, error: new AuthError('nope', 500) })));
+      const response = createResponse({ locals: { auth } });
+
+      await logUserOut(createRequest(), response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.BAD_GATEWAY);
+    });
+
+    it('should respond 502 if signing out throws', async () => {
+      mockSignOut(
+        jest.fn(async () => {
+          throw new Error('boom');
+        }),
+      );
+      const response = createResponse({ locals: { auth } });
+
+      await logUserOut(createRequest(), response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.BAD_GATEWAY);
     });
