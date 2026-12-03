@@ -1,7 +1,6 @@
 import { SpotlightBadRequest } from './common';
 import { clearTokens, retrieveToken, saveTokens, SessionTokens } from './tokenService';
-
-const BASE_URL = 'http://localhost:8080/api';
+import { API_URL } from './config';
 
 type FetcherOptions = Omit<RequestInit, 'body'> & {
   /** Send the access token, and refresh the session once if it has expired. Default true. */
@@ -21,7 +20,7 @@ export async function fetcher<Request, Response>(
 
   const send = async () => {
     const accessToken = authenticated ? await retrieveToken('access') : null;
-    const response = await fetch(`${BASE_URL}${relativeUrl}`, {
+    const response = await fetch(`${API_URL}${relativeUrl}`, {
       ...init,
       headers: buildHeaders(init.headers, accessToken),
       body: body ? JSON.stringify(body) : undefined,
@@ -86,7 +85,7 @@ async function refreshSession() {
     throw new Error('Unauthorized');
   }
 
-  const response = await fetch(`${BASE_URL}/auth/refresh`, {
+  const response = await fetch(`${API_URL}/auth/refresh`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refreshToken }),
