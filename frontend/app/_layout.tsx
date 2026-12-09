@@ -22,13 +22,12 @@ import {
 } from '@expo-google-fonts/montserrat';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import Toast from 'react-native-toast-message';
 import { Banner } from '../components/Banner';
 import { View } from 'react-native';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
-
-const queryClient = new QueryClient();
+import { queryClient } from '../fetcher/queryClient';
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
