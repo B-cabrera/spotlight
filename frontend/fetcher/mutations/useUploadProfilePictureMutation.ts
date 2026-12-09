@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import * as FileSystem from 'expo-file-system/legacy';
+import { ApiError } from '../ApiError';
 
 export const useUploadProfilePictureMutation = (onSuccess: (data: { Key: string }) => void) =>
   useMutation({
@@ -23,6 +24,11 @@ const uploadProfilePicture = async ({
     },
     httpMethod: 'PUT',
   });
+
+  if (result.status < 200 || result.status >= 300) {
+    throw new ApiError(result.status, "Couldn't upload your picture. Please try again.");
+  }
+
   const typedResult = JSON.parse(result.body) as { Key: string };
 
   return typedResult;

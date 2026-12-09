@@ -1,4 +1,4 @@
-import { SpotlightBadRequest } from './common';
+import { ApiError, request, SESSION_EXPIRED_MESSAGE, toApiError } from './ApiError';
 import { clearTokens, retrieveToken, saveTokens, SessionTokens } from './tokenService';
 import { API_URL } from './config';
 
@@ -20,7 +20,7 @@ export async function fetcher<Request, Response>(
 
   const send = async () => {
     const accessToken = authenticated ? await retrieveToken('access') : null;
-    const response = await fetch(`${API_URL}${relativeUrl}`, {
+    const response = await request(`${API_URL}${relativeUrl}`, {
       ...init,
       headers: buildHeaders(init.headers, accessToken),
       body: body ? JSON.stringify(body) : undefined,
@@ -40,7 +40,7 @@ export async function fetcher<Request, Response>(
   }
 
   if (!response.ok) {
-    await processFailedRequest(response);
+    throw await toApiError(response);
   }
 
   // e.g. logout replies 204 with no body
@@ -82,10 +82,10 @@ async function refreshSession() {
   const refreshToken = await retrieveToken('refresh');
 
   if (!refreshToken) {
-    throw new Error('Unauthorized');
+    throw new ApiError(401, SESSION_EXPIRED_MESSAGE);
   }
 
-  const response = await fetch(`${API_URL}/auth/refresh`, {
+  const response = await request(`${API_URL}/auth/refresh`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refreshToken }),
@@ -95,32 +95,12 @@ async function refreshSession() {
     // the session is gone for good; anything else (e.g. 502) keeps the tokens so a retry can work
     await clearTokens();
     sessionExpiredHandler?.();
-    throw new Error('Your session expired. Please log in again.');
+    throw new ApiError(401, SESSION_EXPIRED_MESSAGE);
   }
 
   if (!response.ok) {
-    await processFailedRequest(response);
+    throw await toApiError(response);
   }
 
   await saveTokens((await response.json()) as SessionTokens);
 }
-
-const processFailedRequest = async (response: Response) => {
-  let errorMessage;
-
-  switch (response.status) {
-    case 400: {
-      // Bad Request, backend sends validation errors back
-      const error = (await response.json()) as SpotlightBadRequest;
-      errorMessage = `Invalid input: ${error.validationErrors.join(', ')}`;
-      break;
-    }
-    case 401: // Unauthorized, user is not authenticated
-      errorMessage = 'Unauthorized';
-      break;
-    default: // server message should indicate what went wrong
-      errorMessage = await response.json();
-      break;
-  }
-  throw new Error(errorMessage);
-};
