@@ -31,7 +31,7 @@ export default function ProfileTab() {
           onPress={signOut}
         />
       </View>
-      <UpperProfileInfo isLoadingProfile={isPending} userProfileData={data} />
+      <UpperProfileInfo isLoadingProfile={isPending} profile={data} />
       <LowerPostsDisplay />
     </SafeAreaView>
   );

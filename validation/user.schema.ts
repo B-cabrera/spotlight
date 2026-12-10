@@ -27,7 +27,7 @@ export const completeProfileSchema = z.object({
       {
         invalid_type_error: 'Genre preferences must be an array of strings.',
         required_error: 'Genre preferences are required.',
-      }
+      },
     )
     .nonempty('Genre preferences should not be empty'), // not validating values here, will happen using db lookup table
   bio: bioSchema,
@@ -59,7 +59,7 @@ export const editProfileSchema = z
           .max(20),
         {
           invalid_type_error: 'Genre preferences must be an array of strings.',
-        }
+        },
       )
       .nonempty('Genre preferences should not be empty') // not validating values here, will happen using db lookup table
       .optional(),
@@ -72,8 +72,28 @@ export const editProfileSchema = z
       }
       return false;
     },
-    { message: 'One field has to present to edit profile' }
+    { message: 'One field has to present to edit profile' },
   );
 
 export type CompleteProfileRequest = z.infer<typeof completeProfileSchema>;
 export type EditProfileRequest = z.infer<typeof editProfileSchema>;
+
+export type UserProfileResponse = {
+  userID: string;
+  username: string;
+  userBio: string | null;
+  userCity: string;
+  supporterCount: number;
+  supportingCount: number;
+  initPosts: {
+    id: number;
+    artistId: string | null;
+    genre: number | null;
+    songId: number | null;
+    submittedForSpotlight: boolean | null;
+    submittedTimestamp: string | null;
+    spotlightedTimestamp: string | null;
+  }[];
+  pfpLink: string | null;
+  totalPostCount: number;
+};

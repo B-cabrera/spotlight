@@ -5,7 +5,11 @@ import {
   SignUpRequest,
   VerifyOTPRequest,
 } from '../../validation/auth.schema';
-import { CompleteProfileRequest, EditProfileRequest } from '../../validation/user.schema';
+import {
+  CompleteProfileRequest,
+  EditProfileRequest,
+  UserProfileResponse,
+} from '../../validation/user.schema';
 import { saveTokens } from './tokenService';
 
 type EMPTY = Record<string, never>;
@@ -68,28 +72,7 @@ export const login = async (phoneNumber: string) =>
   );
 
 export const getUserProfile = async () =>
-  fetcher<
-    EMPTY,
-    {
-      userId: string;
-      username: string;
-      userBio: string | null;
-      userCity: string;
-      supporterCount: number;
-      supportingCount: number;
-      initPosts: {
-        id: number;
-        artistId: string | null;
-        genre: number | null;
-        songId: number | null;
-        submittedForSpotlight: boolean | null;
-        submittedTimestamp: Date | null;
-        spotlightedTimestamp: Date | null;
-      }[];
-      pfpLink: string | null;
-      totalPostCount: number;
-    }
-  >('/me/profile', {
+  fetcher<EMPTY, UserProfileResponse>('/me/profile', {
     method: 'GET',
   });
 

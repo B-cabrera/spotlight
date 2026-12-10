@@ -3,95 +3,53 @@ import { Avatar } from '../../components/Avatar';
 import { LabeledTextInput } from '../../components/LabeledTextInput';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { PRIMARY_BACKGROUND, BLACK, TERTIARY_COLOR } from '../../globalStyles';
-import { Dispatch, SetStateAction, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { MultiSelectChipsInput } from '../../components/MultiSelectChipsInput';
 import * as ImagePicker from 'expo-image-picker';
 import { useEditProfileMutation } from '../../fetcher/mutations/useEditProfileMutation';
+import { useUpdateProfilePictureMutation } from '../../fetcher/mutations/useUpdateProfilePictureMutation';
 import Toast from 'react-native-toast-message';
-import { ProfileData } from '../../app/(tabs)/profile/UpperProfileInfo';
-import { useGetSignedPfpUploadUrlQuery } from '../../fetcher/queries/useGetSignedPfpUploadUrlQuery';
-import { useUploadProfilePictureMutation } from '../../fetcher/mutations/useUploadProfilePictureMutation';
+import { EditProfileRequest, UserProfileResponse } from '../../../validation/user.schema';
 
 type EditProfileModalProps = {
-  profileData: NonNullable<ProfileData>;
-  modifyProfileData: Dispatch<SetStateAction<ProfileData | undefined>>;
+  profile: UserProfileResponse;
+  genrePreferences: { genre: string; isPreferred: boolean }[];
   isLoading: boolean;
-  initialPreferredGenres: string[];
-  allGenres: string[];
-  optimisticUpdate: () => void;
-  rollback: () => void;
-  confirm: () => void;
 };
+
+/** Only the fields the user has touched; anything missing shows the saved profile. */
+type Draft = {
+  username?: string;
+  bio?: string;
+  pfpUri?: string;
+  genres?: string[];
+};
+
+const showSaveError = (error: Error) =>
+  Toast.show({ type: 'error', text1: `Failed to update profile! ${error.message}` });
+
 export const EditProfileModal = ({
-  profileData,
-  modifyProfileData,
+  profile,
+  genrePreferences,
   isLoading,
-  allGenres,
-  initialPreferredGenres,
-  optimisticUpdate,
-  rollback,
-  confirm,
 }: EditProfileModalProps) => {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [prevGenres, setPrevGenres] = useState<string[]>([]);
-  const [userPreferredGenres, setUserPreferredGenres] = useState<string[] | null>(null);
-  const { mutate: editProfile, error: editProfileError } = useEditProfileMutation(() => {
-    setPrevGenres(userPreferredGenres ?? []);
-    confirm();
-  });
-  const {
-    data: getSignedPfpUrlResponse,
-    error: getSignedPfpUrlError,
-    refetch: activate,
-  } = useGetSignedPfpUploadUrlQuery();
-  const { mutate: uploadPfpToSignedUrl, error: signedUrlUploadError } =
-    useUploadProfilePictureMutation(confirm);
+  const [draft, setDraft] = useState<Draft>({});
+  const { mutate: editProfile } = useEditProfileMutation();
+  const { mutate: updateProfilePicture } = useUpdateProfilePictureMutation();
 
-  useEffect(() => {
-    if (editProfileError) {
-      Toast.show({
-        type: 'error',
-        text1: `Failed to update profile! ${editProfileError.message}`,
-      });
-      rollback();
-      return;
-    }
+  const savedGenres = genrePreferences.filter((g) => g.isPreferred).map((g) => g.genre);
+  const changes = getProfileChanges(profile, savedGenres, draft);
+  const hasChanges = Object.keys(changes).length > 0 || draft.pfpUri !== undefined;
 
-    if (getSignedPfpUrlError) {
-      Toast.show({
-        type: 'error',
-        text1: `Failed to update profile! ${getSignedPfpUrlError.message}`,
-      });
-      rollback();
-      return;
-    }
+  const updateDraft = (fields: Draft) => setDraft((prev) => ({ ...prev, ...fields }));
 
-    if (signedUrlUploadError) {
-      Toast.show({
-        type: 'error',
-        text1: `Failed to update profile! ${signedUrlUploadError.message}`,
-      });
-      rollback();
-      return;
-    }
-  }, [editProfileError, getSignedPfpUrlError, signedUrlUploadError]);
+  const save = () => {
+    setIsEditingProfile(false);
 
-  useEffect(() => {
-    if (initialPreferredGenres) setPrevGenres(initialPreferredGenres);
-  }, []);
-
-  useEffect(() => {
-    if (getSignedPfpUrlResponse) {
-      uploadPfpToSignedUrl({
-        signedUrl: getSignedPfpUrlResponse.signedUrl,
-        fileURI: profileData.currentPfpUrl!,
-      });
-    }
-  }, [getSignedPfpUrlResponse]);
-
-  if (userPreferredGenres === null && initialPreferredGenres.length != 0) {
-    setUserPreferredGenres(initialPreferredGenres);
-  }
+    if (Object.keys(changes).length > 0) editProfile(changes, { onError: showSaveError });
+    if (draft.pfpUri) updateProfilePicture(draft.pfpUri, { onError: showSaveError });
+  };
 
   return (
     <>
@@ -107,7 +65,10 @@ export const EditProfileModal = ({
             paddingVertical: 5,
             borderColor: TERTIARY_COLOR,
           }}
-          onPress={() => setIsEditingProfile(true)}
+          onPress={() => {
+            setDraft({});
+            setIsEditingProfile(true);
+          }}
         />
       </View>
       <Modal visible={isEditingProfile} animationType="slide" transparent>
@@ -136,10 +97,7 @@ export const EditProfileModal = ({
               <SpotlightButton
                 text="Close"
                 textStyle={{ color: TERTIARY_COLOR }}
-                onPress={() => {
-                  rollback();
-                  setIsEditingProfile(false);
-                }}
+                onPress={() => setIsEditingProfile(false)}
                 variant="justText"
               />
               <Text
@@ -153,19 +111,16 @@ export const EditProfileModal = ({
                 Edit Profile
               </Text>
               <SpotlightButton
-                disabled={
-                  profileData.prevPfpUrl === profileData.currentPfpUrl &&
-                  getProfileUpdateDiff().length === 0
-                }
+                disabled={!hasChanges}
                 text="Save"
-                onPress={updateProfile}
+                onPress={save}
                 textStyle={{ color: TERTIARY_COLOR }}
                 variant="justText"
               />
             </View>
             <View style={{ padding: 20, gap: 10 }}>
               <View style={{ alignSelf: 'center', flexDirection: 'row', gap: 10 }}>
-                <Avatar size={80} uri={profileData.currentPfpUrl ?? profileData.prevPfpUrl} />
+                <Avatar size={80} uri={draft.pfpUri ?? profile.pfpLink} />
                 <TouchableOpacity
                   onPress={async () => {
                     const result = await ImagePicker.launchImageLibraryAsync({
@@ -173,11 +128,7 @@ export const EditProfileModal = ({
                       allowsEditing: true,
                     });
 
-                    if (!result.canceled) {
-                      modifyProfileData((prev) => {
-                        return { ...prev, currentPfpUrl: result.assets[0].uri } as ProfileData;
-                      });
-                    }
+                    if (!result.canceled) updateDraft({ pfpUri: result.assets[0].uri });
                   }}
                 >
                   <Avatar size={80} icon="camera" />
@@ -185,32 +136,22 @@ export const EditProfileModal = ({
               </View>
               <LabeledTextInput
                 label="Username"
-                onTextChange={(updatedUsername) =>
-                  modifyProfileData((prev) => {
-                    return { ...prev, currentUsername: updatedUsername } as ProfileData;
-                  })
-                }
-                text={profileData.currentUsername ?? undefined}
+                onTextChange={(username) => updateDraft({ username })}
+                text={draft.username ?? profile.username}
               />
               <LabeledTextInput
                 label="Bio"
-                onTextChange={(updatedBio) =>
-                  modifyProfileData((prev) => {
-                    return { ...prev, currentBio: updatedBio } as ProfileData;
-                  })
-                }
-                text={profileData.currentBio ?? undefined}
+                onTextChange={(bio) => updateDraft({ bio })}
+                text={draft.bio ?? profile.userBio ?? undefined}
                 multiline
                 maxLength={102}
                 numberofLines={3}
               />
               <MultiSelectChipsInput
                 placeholderText="What are your preferred genres?"
-                items={allGenres.map((genre) => {
-                  return { value: genre };
-                })}
-                selectedItems={Array.from(userPreferredGenres ?? [])}
-                onItemSelect={(selectedItems) => setUserPreferredGenres(selectedItems)}
+                items={genrePreferences.map(({ genre }) => ({ value: genre }))}
+                selectedItems={draft.genres ?? savedGenres}
+                onItemSelect={(genres) => updateDraft({ genres })}
               />
             </View>
           </View>
@@ -218,72 +159,37 @@ export const EditProfileModal = ({
       </Modal>
     </>
   );
-
-  function isGenrePreferencesUpdated() {
-    if (userPreferredGenres === null) {
-      return false;
-    }
-
-    if (userPreferredGenres.length !== 0 && userPreferredGenres.length !== prevGenres.length) {
-      return true;
-    }
-
-    for (const genre of userPreferredGenres) {
-      if (!prevGenres.includes(genre)) {
-        return true;
-      }
-    }
-  }
-
-  function getProfileUpdateDiff() {
-    const diffs: { [key: string]: string | [string, ...string[]] }[] = [];
-
-    if (
-      profileData.currentUsername.length >= 3 &&
-      profileData.currentUsername !== profileData.prevUsername
-    ) {
-      diffs.push({ username: profileData.currentUsername });
-    }
-
-    if (
-      (profileData.prevBio == null && profileData.currentBio?.trim() !== '') ||
-      (profileData.prevBio !== null && profileData.currentBio !== profileData.prevBio)
-    ) {
-      diffs.push({ bio: profileData.currentBio?.trim() ?? '' });
-    }
-
-    if (isGenrePreferencesUpdated()) {
-      diffs.push({ genrePreferences: Array.from(userPreferredGenres!) as [string, ...string[]] }); // assertion safe here bc isGenrePreferencesUpdated returns false if userPreferredGenres is null
-    }
-
-    return diffs;
-  }
-
-  function updateProfile() {
-    setIsEditingProfile(false);
-
-    const updatedFields = getProfileUpdateDiff();
-
-    if (updatedFields.length > 0) {
-      const typedValues: {
-        username?: string;
-        bio?: string;
-        genrePreferences?: [string, ...string[]];
-      } = {};
-      updatedFields.forEach((field) => {
-        if (field.username) typedValues.username = field.username as string;
-        if (field.bio !== undefined) typedValues.bio = field.bio as string;
-        if (field.genrePreferences)
-          typedValues.genrePreferences = field.genrePreferences as [string, ...string[]];
-      });
-
-      editProfile(typedValues);
-    }
-
-    if (profileData.currentPfpUrl != profileData.prevPfpUrl) {
-      activate();
-    }
-
-    optimisticUpdate();
-  }
 };
+
+/** The request body for the fields that differ from the saved profile; usernames under 3 characters and empty genre lists are skipped. */
+function getProfileChanges(
+  profile: UserProfileResponse,
+  savedGenres: string[],
+  draft: Draft,
+): EditProfileRequest {
+  const changes: EditProfileRequest = {};
+
+  if (
+    draft.username !== undefined &&
+    draft.username.length >= 3 &&
+    draft.username !== profile.username
+  ) {
+    changes.username = draft.username;
+  }
+
+  const bio = draft.bio?.trim();
+  if (bio !== undefined && bio !== (profile.userBio ?? '')) {
+    changes.bio = bio;
+  }
+
+  const [firstGenre, ...otherGenres] = draft.genres ?? [];
+  const genresChanged =
+    draft.genres !== undefined &&
+    (draft.genres.length !== savedGenres.length ||
+      draft.genres.some((genre) => !savedGenres.includes(genre)));
+  if (firstGenre !== undefined && genresChanged) {
+    changes.genrePreferences = [firstGenre, ...otherGenres];
+  }
+
+  return changes;
+}

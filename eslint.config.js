@@ -50,11 +50,8 @@ export default [
     },
   },
   {
-    // TODO: back to errors once rewritten (profile + signup in Phase 2 step 5-6, post in Phase 5)
+    // TODO: back to errors once rewritten (signup in Phase 2 step 6, post in Phase 5)
     files: [
-      'frontend/app/(tabs)/profile/UpperProfileInfo.tsx',
-      'frontend/utils/profile-utils/EditProfileModal.tsx',
-      'frontend/fetcher/queries/useGetSignedPfpUploadUrlQuery.ts',
       'frontend/app/signup/index.tsx',
       'frontend/app/(tabs)/post/**',
     ],

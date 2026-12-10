@@ -8,7 +8,7 @@ export const useUploadProfilePictureMutation = (onSuccess: (data: { Key: string 
     onSuccess,
   });
 
-const uploadProfilePicture = async ({
+export const uploadProfilePicture = async ({
   signedUrl,
   fileURI,
 }: {

@@ -129,16 +129,15 @@ export async function getProfile(auth: AuthLocals) {
         .where(eq(snippetsTable.artistId, userId))
         .limit(10);
 
-      const { data: pfpExists } = await storage
-        .from(BUCKET_NAME)
-        .exists(getProfilePicUploadPath(userID));
+      const pfpPath = getProfilePicUploadPath(userID);
+      const { data: pfpInfo } = await storage.from(BUCKET_NAME).info(pfpPath);
 
       let pfpLink: string | null = null;
 
-      if (pfpExists) {
-        pfpLink = storage
-          .from(BUCKET_NAME)
-          .getPublicUrl(getProfilePicUploadPath(userID)).data.publicUrl;
+      if (pfpInfo) {
+        // the path never changes, so the version tells image caches a new picture was uploaded
+        const { publicUrl } = storage.from(BUCKET_NAME).getPublicUrl(pfpPath).data;
+        pfpLink = `${publicUrl}?v=${pfpInfo.version}`;
       }
 
       return {
