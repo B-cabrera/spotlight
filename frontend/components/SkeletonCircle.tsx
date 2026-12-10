@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated } from 'react-native';
 
 /**
@@ -6,7 +6,7 @@ import { Animated } from 'react-native';
  * Stopgap for the @rneui Skeleton until the Phase 4 component library.
  */
 export const SkeletonCircle = ({ size }: { size: number }) => {
-  const opacity = useRef(new Animated.Value(0.4)).current;
+  const [opacity] = useState(() => new Animated.Value(0.4));
 
   useEffect(() => {
     const pulse = Animated.loop(

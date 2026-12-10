@@ -20,6 +20,8 @@
     "typescript-eslint": "^8.32.1"
   },
   "devDependencies": {
+    "@tanstack/eslint-plugin-query": "^5.108.7",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.5.3"
   },
   "overrides": {
