@@ -1,0 +1,17 @@
+packages:
+  - backend
+  - frontend
+  - validation
+
+# React Native tooling still expects a flat node_modules
+nodeLinker: hoisted
+
+overrides:
+  expo-asset: ~12.0.14
+  '@types/react-native': 0.73.0
+  react: 19.1.0
+  react-dom: 19.1.0
+  '@types/react': ~19.1.10
+
+allowBuilds:
+  esbuild: true
