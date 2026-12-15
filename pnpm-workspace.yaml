@@ -3,6 +3,10 @@ packages:
   - frontend
   - validation
 
+catalog:
+  typescript: ~5.9.2
+  zod: ^3.25.76
+
 # React Native tooling still expects a flat node_modules
 nodeLinker: hoisted
 
