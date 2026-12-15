@@ -6,6 +6,7 @@ import * as userRepo from '../../src/repos/user.repo.ts';
 import { SpotlightError } from '../../src/util/SpotlightError.ts';
 import {
   completeProfile,
+  deleteMyAccount,
   editMyProfile,
   getMyGenrePreferences,
   getMyPfpUploadUrl,
@@ -179,6 +180,31 @@ describe('MeController', () => {
       await getMyPfpUploadUrl(createRequest(), response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.CONFLICT);
+    });
+  });
+
+  describe('deleteMyAccount', () => {
+    it('should delete the caller only and return 204', async () => {
+      const repoMock = jest.spyOn(userRepo, 'deleteAccount').mockResolvedValueOnce(undefined);
+      const response = verifiedResponse();
+
+      await deleteMyAccount(requestTargetingSomeoneElse(), response, jest.fn());
+
+      expect(repoMock).toBeCalledWith(auth);
+      expect(response.statusCode).toBe(StatusCodes.NO_CONTENT);
+      expect(response._getData()).toBe('');
+    });
+
+    it('should return 500 if the deletion failed', async () => {
+      jest
+        .spyOn(userRepo, 'deleteAccount')
+        .mockResolvedValueOnce(SpotlightError.fromMessage('Failed to delete account.'));
+      const response = verifiedResponse();
+
+      await deleteMyAccount(createRequest(), response, jest.fn());
+
+      expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+      expect(response._getJSONData()).toBe('Failed to delete account.');
     });
   });
 });

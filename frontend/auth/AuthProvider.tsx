@@ -12,6 +12,8 @@ type AuthContextValue = {
   signIn: () => void;
   /** Revokes the session on the server (best effort), then signs out on this device. */
   signOut: () => Promise<void>;
+  /** Signs out on this device only, for when the server session is already gone. */
+  endSession: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -50,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         await endSession();
       },
+      endSession,
     }),
     [status, endSession],
   );

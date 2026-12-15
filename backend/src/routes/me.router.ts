@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { validateMeRouteData } from '../middlewares/validation/me.validator.ts';
 import {
   completeProfile,
+  deleteMyAccount,
   editMyProfile,
   getMyGenrePreferences,
   getMyPfpUploadUrl,
@@ -18,6 +19,7 @@ const {
   GET_GENRE_PREFERENCES: { route: GetGenrePreferencesRoute, httpMethod: GetGenrePreferencesMethod },
   EDIT_PROFILE: { route: EditProfileRoute, httpMethod: EditProfileMethod },
   GET_PFP_SIGNED_URL: { route: GetPfpSignedUrlRoute, httpMethod: GetPfpSignedUrlMethod },
+  DELETE_ACCOUNT: { route: DeleteAccountRoute, httpMethod: DeleteAccountMethod },
 } = MeRoutesDefinitions;
 
 meRouter.use(guardProtectedRoutes, validateMeRouteData);
@@ -27,5 +29,6 @@ meRouter[GetProfileMethod](GetProfileRoute, getMyProfile);
 meRouter[GetGenrePreferencesMethod](GetGenrePreferencesRoute, getMyGenrePreferences);
 meRouter[EditProfileMethod](EditProfileRoute, editMyProfile);
 meRouter[GetPfpSignedUrlMethod](GetPfpSignedUrlRoute, getMyPfpUploadUrl);
+meRouter[DeleteAccountMethod](DeleteAccountRoute, deleteMyAccount);
 
 export default meRouter;

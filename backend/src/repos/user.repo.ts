@@ -1,8 +1,11 @@
-import { eq, ExtractTablesWithRelations, inArray } from 'drizzle-orm';
+import { eq, ExtractTablesWithRelations, inArray, or, sql } from 'drizzle-orm';
 import {
   genreLookupTable,
   snippetsTable,
+  songsTable,
+  userLikesTable,
   userPreferences,
+  userSavesTable,
   usersTable,
   userSupportTable,
 } from '../db/schema.ts';
@@ -14,7 +17,7 @@ import { createUserClient } from '../db/supabase/supabase.ts';
 import { BUCKET_NAME, getProfilePicUploadPath } from '../util/bucket.constants.ts';
 import { PgTransaction } from 'drizzle-orm/pg-core';
 import { PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js';
-import { createDrizzleSupabaseClient } from '../db/index.ts';
+import { admin, createDrizzleSupabaseClient } from '../db/index.ts';
 import { CompleteProfileRequest, EditProfileRequest } from '../../../validation/user.schema';
 import type { AuthLocals } from '../middlewares/auth/auth.guard.ts';
 
@@ -243,6 +246,62 @@ export async function getSignedUploadUrlPfp(auth: AuthLocals) {
   }
 
   return result;
+}
+
+export async function deleteAccount(auth: AuthLocals) {
+  const userId = auth.user.id;
+
+  try {
+    const { error: storageError } = await createUserClient(auth.accessToken)
+      .storage.from(BUCKET_NAME)
+      .remove([getProfilePicUploadPath(userId)]);
+
+    if (storageError) LOGGER.error(`Error removing profile picture of ${userId}:`, storageError);
+
+    // admin bypasses RLS, needed to delete other users' rows and auth.users
+    await admin.transaction(async (tx) => {
+      const ownSongIds = tx
+        .select({ id: songsTable.id })
+        .from(songsTable)
+        .where(eq(songsTable.artistId, userId));
+
+      const snippetIdsToDelete = (
+        await tx
+          .select({ id: snippetsTable.id })
+          .from(snippetsTable)
+          .where(or(eq(snippetsTable.artistId, userId), inArray(snippetsTable.songId, ownSongIds)))
+      ).map(({ id }) => id);
+
+      await tx
+        .delete(userLikesTable)
+        .where(
+          or(
+            eq(userLikesTable.liker, userId),
+            eq(userLikesTable.likee, userId),
+            inArray(userLikesTable.snippetId, snippetIdsToDelete),
+          ),
+        );
+      await tx
+        .delete(userSavesTable)
+        .where(
+          or(
+            eq(userSavesTable.saverId, userId),
+            inArray(userSavesTable.snippetId, snippetIdsToDelete),
+          ),
+        );
+      await tx.delete(snippetsTable).where(inArray(snippetsTable.id, snippetIdsToDelete));
+      await tx.delete(songsTable).where(eq(songsTable.artistId, userId));
+      await tx
+        .delete(userSupportTable)
+        .where(or(eq(userSupportTable.supporter, userId), eq(userSupportTable.supportee, userId)));
+      await tx.delete(userPreferences).where(eq(userPreferences.userId, userId));
+      await tx.delete(usersTable).where(eq(usersTable.id, userId));
+      await tx.execute(sql`delete from auth.users where id = ${userId}`);
+    });
+  } catch (error) {
+    LOGGER.error(`Error deleting account of ${userId}:`, error);
+    return SpotlightError.fromMessage('Failed to delete account.');
+  }
 }
 
 /** Upload URL for the caller's own picture; the path always comes from the verified user id. */

@@ -2,6 +2,7 @@ import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import {
   completeUserProfile,
+  deleteAccount,
   editProfile,
   getGenrePreferences,
   getProfile,
@@ -67,4 +68,15 @@ export const getMyPfpUploadUrl: RequestHandler = async (req, res) => {
   }
 
   res.json(result);
+};
+
+export const deleteMyAccount: RequestHandler = async (req, res) => {
+  const result = await deleteAccount(getAuth(res));
+
+  if (result instanceof SpotlightError) {
+    res.status(result.status).json(result.message);
+    return;
+  }
+
+  res.status(StatusCodes.NO_CONTENT).send();
 };

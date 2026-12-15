@@ -14,12 +14,14 @@ export const MeRoutesDefinitions: RouteDefinitions<
   | 'GET_GENRE_PREFERENCES'
   | 'EDIT_PROFILE'
   | 'GET_PFP_SIGNED_URL'
+  | 'DELETE_ACCOUNT'
 > = {
   GET_PROFILE: { route: '/profile', httpMethod: 'get' },
   COMPLETE_PROFILE: { route: '/profile', httpMethod: 'put' },
   EDIT_PROFILE: { route: '/profile', httpMethod: 'patch' },
   GET_GENRE_PREFERENCES: { route: '/preferences', httpMethod: 'get' },
   GET_PFP_SIGNED_URL: { route: '/pfp/upload', httpMethod: 'get' },
+  DELETE_ACCOUNT: { route: '/', httpMethod: 'delete' },
 };
 
 export const AuthRoutesDefinitions: RouteDefinitions<

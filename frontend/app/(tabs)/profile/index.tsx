@@ -1,4 +1,4 @@
-import { SafeAreaView, View } from 'react-native';
+import { Alert, SafeAreaView, View } from 'react-native';
 import { globalStyles, TERTIARY_COLOR } from '../../../globalStyles';
 import UpperProfileInfo from './UpperProfileInfo';
 import { useGetUserProfileQuery } from '../../../fetcher/queries/useGetUserProfileQuery';
@@ -7,10 +7,12 @@ import { useEffect } from 'react';
 import Toast from 'react-native-toast-message';
 import { SpotlightButton } from '../../../components/SpotlightButton';
 import { useAuth } from '../../../auth/AuthProvider';
+import { useDeleteAccountMutation } from '../../../fetcher/mutations/useDeleteAccountMutation';
 
 export default function ProfileTab() {
   const { data, error, isPending } = useGetUserProfileQuery();
-  const { signOut } = useAuth();
+  const { signOut, endSession } = useAuth();
+  const { mutate: deleteAccount, isPending: isDeletingAccount } = useDeleteAccountMutation();
 
   useEffect(() => {
     if (error) {
@@ -21,6 +23,25 @@ export default function ProfileTab() {
     }
   }, [error]);
 
+  const confirmDeleteAccount = () =>
+    Alert.alert('Delete account?', 'This permanently deletes your profile and cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () =>
+          deleteAccount(undefined, {
+            // the server already ended the session, so logging out there would fail
+            onSuccess: () => void endSession(),
+            onError: (deleteError) =>
+              Toast.show({
+                type: 'error',
+                text1: `Failed to delete account! ${deleteError.message}`,
+              }),
+          }),
+      },
+    ]);
+
   return (
     <SafeAreaView style={globalStyles.safeAreaView}>
       <View style={{ alignItems: 'flex-end' }}>
@@ -29,6 +50,13 @@ export default function ProfileTab() {
           variant="justText"
           textStyle={{ color: TERTIARY_COLOR }}
           onPress={signOut}
+        />
+        <SpotlightButton
+          text="Delete account"
+          variant="justText"
+          textStyle={{ color: TERTIARY_COLOR }}
+          onPress={confirmDeleteAccount}
+          disabled={isDeletingAccount}
         />
       </View>
       <UpperProfileInfo isLoadingProfile={isPending} profile={data} />

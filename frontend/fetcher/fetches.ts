@@ -42,6 +42,8 @@ export const verifyOtp = async ({ phoneNumber, code }: VerifyOTPRequest) => {
 
 export const logout = async () => fetcher<EMPTY, void>('/auth/logout', { method: 'POST' });
 
+export const deleteAccount = async () => fetcher<EMPTY, void>('/me', { method: 'DELETE' });
+
 export const getGenres = async () =>
   fetcher<EMPTY, { genres: string[] }>('/genres', {
     method: 'GET',
