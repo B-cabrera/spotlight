@@ -50,11 +50,8 @@ export default [
     },
   },
   {
-    // TODO: back to errors once rewritten (signup in Phase 2 step 6, post in Phase 5)
-    files: [
-      'frontend/app/signup/index.tsx',
-      'frontend/app/(tabs)/post/**',
-    ],
+    // TODO: back to errors once Phase 5 rebuilds the post screens
+    files: ['frontend/app/(tabs)/post/**'],
     rules: {
       'no-restricted-syntax': 'warn',
       'react-hooks/set-state-in-effect': 'warn',

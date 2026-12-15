@@ -4,31 +4,29 @@ import { signUpSchema } from '../../validation/auth.schema';
 import { Banner } from '../components/Banner';
 import { SpotlightButton } from '../components/SpotlightButton';
 import { BLACK, TERTIARY_COLOR } from '../globalStyles';
-import { UseMutationResult } from '@tanstack/react-query';
 import { useDelayedLoading } from '../hooks/useDelayedLoading';
 
 type PhoneNumberStepProps = {
   titleText: string;
   descriptionText: string;
-  mutation: (onSuccess?: () => void) => UseMutationResult<object, Error, string, unknown>;
-  mutationSuccessFn: (phoneNumber: string) => void;
+  onSubmit: (phoneNumber: string) => void;
+  isPending: boolean;
+  error: Error | null;
+  /** Called when the number is edited, e.g. to clear a previous submit error. */
+  onEdit: () => void;
 };
 
 export default function PhoneNumberStep({
   titleText,
   descriptionText,
-  mutation,
-  mutationSuccessFn,
+  onSubmit,
+  isPending,
+  error,
+  onEdit,
 }: PhoneNumberStepProps) {
   const [rawPhoneNumber, setRawPhoneNumber] = useState('');
   const [displayPhoneNumber, setDisplayPhoneNumber] = useState('');
   const [isInvalidPhoneNumber, setIsInvalidPhoneNumber] = useState(false);
-  const {
-    mutate: submitPhoneNumber,
-    error,
-    reset,
-    isPending,
-  } = mutation(() => mutationSuccessFn(`1${rawPhoneNumber}`));
   const { delayedLoading } = useDelayedLoading(isPending, 500);
 
   return (
@@ -106,7 +104,7 @@ export default function PhoneNumberStep({
             keyboardType="number-pad"
             value={displayPhoneNumber}
             onChange={(e) => {
-              if (error) reset();
+              if (error) onEdit();
               if (isInvalidPhoneNumber) setIsInvalidPhoneNumber(false);
 
               const rawText = e.nativeEvent.text.replace(/\D/g, '');
@@ -133,7 +131,7 @@ export default function PhoneNumberStep({
               return;
             }
 
-            submitPhoneNumber(`1${rawPhoneNumber}`);
+            onSubmit(`1${rawPhoneNumber}`);
           }}
           style={{
             width: '100%',
@@ -141,7 +139,7 @@ export default function PhoneNumberStep({
           textStyle={{
             textAlign: 'center',
           }}
-          disabled={rawPhoneNumber.length < 10}
+          disabled={rawPhoneNumber.length < 10 || isPending}
         />
       </View>
     </KeyboardAvoidingView>

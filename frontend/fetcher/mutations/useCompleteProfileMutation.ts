@@ -1,11 +1,12 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { completeProfile } from '../fetches';
+import { queryKeys } from '../queryKeys';
 
-export const useCompleteProfileMutation = (
-  onSuccess?: (data: { signedUrl: string; token: string; path: string }) => void
-) => {
+export const useCompleteProfileMutation = () => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: completeProfile,
-    onSuccess: onSuccess,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.me.all }),
   });
 };

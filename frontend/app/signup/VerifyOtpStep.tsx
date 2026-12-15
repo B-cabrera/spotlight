@@ -16,11 +16,7 @@ type VerifyOtpStepProps = {
 
 export default function VerifyOtpStep({ finalizedPhoneNumber, next }: VerifyOtpStepProps) {
   const [otp, setOtp] = useState('');
-  const {
-    mutate: verifyCode,
-    error,
-    isPending,
-  } = useVerifyOtpMutation(() => next());
+  const { mutate: verifyCode, error, isPending, reset } = useVerifyOtpMutation();
   const { delayedLoading } = useDelayedLoading(isPending);
 
   return (
@@ -35,15 +31,23 @@ export default function VerifyOtpStep({ finalizedPhoneNumber, next }: VerifyOtpS
         <OtpInput
           numberOfDigits={6}
           type="numeric"
-          onTextChange={(code) => setOtp(code)}
+          onTextChange={(code) => {
+            setOtp(code);
+            if (error) reset();
+          }}
           theme={otpInputStyle}
         />
         <SpotlightButton
           text="Next"
-          onPress={() => verifyCode({ phoneNumber: finalizedPhoneNumber, code: otp })}
+          onPress={() =>
+            verifyCode(
+              { phoneNumber: finalizedPhoneNumber, code: otp },
+              { onSuccess: () => next() },
+            )
+          }
           style={verifyStepStyles.nextButtonStyle}
           textStyle={commonStyles.buttonTextStyle}
-          disabled={otp.length < 6}
+          disabled={otp.length < 6 || isPending}
         />
       </View>
       <View style={verifyStepStyles.errorBannerStyle}>

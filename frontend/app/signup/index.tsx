@@ -1,7 +1,7 @@
 import { SafeAreaView } from 'react-native';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { globalStyles } from '../../globalStyles';
 import SignUpPhoneNumberStep from './SignUpPhoneNumberStep';
 import VerifyOtpStep from './VerifyOtpStep';
@@ -25,7 +25,6 @@ enum SignUpSteps {
 export default function SignUpScreen() {
   const [currentStep, setCurrentStep] = useState<`${SignUpSteps}`>(SignUpSteps.PHONE_NUMBER);
   const [finalPhoneNumber, setFinalPhoneNumber] = useState<string>('');
-  const [currentError, setCurrentError] = useState<Error | null>(null);
   const [accountDetails, setAccountDetails] = useState<{
     username: string;
     genrePreferences: string[];
@@ -34,44 +33,12 @@ export default function SignUpScreen() {
   const [signedUrl, setSignedUrl] = useState<string>('');
   const { signIn } = useAuth();
 
-  const {
-    query: { data, error, isLoading, refetch },
-    activate,
-  } = useGenresQuery();
+  // /genres needs a signed-in user, so it can only load once the code is verified
+  const isVerified = currentStep !== SignUpSteps.PHONE_NUMBER && currentStep !== SignUpSteps.VERIFY;
+  const { data, error, isLoading, refetch } = useGenresQuery({ enabled: isVerified });
   const { delayedLoading } = useDelayedLoading(isLoading);
 
-  useEffect(() => {
-    if (data) {
-      setCurrentError(null);
-      setCurrentStep(SignUpSteps.COMPLETE_PROFILE);
-    }
-  }, [isLoading]);
-
   const renderStepContent = () => {
-    if (delayedLoading) {
-      return (
-        <LoadingScreen
-          mainText="Fetching content..."
-          descriptionText="We are loading the data needed to continue."
-        />
-      );
-    }
-
-    if (error || currentError) {
-      return (
-        <ErrorScreen
-          titleText="Oh no!"
-          error={(error ?? currentError) as Error}
-          retryable
-          retryFn={async () => {
-            setCurrentError(error);
-            await refetch();
-          }}
-          retryButtonText="Try again"
-        />
-      );
-    }
-
     switch (currentStep) {
       case SignUpSteps.PHONE_NUMBER:
         return (
@@ -83,8 +50,36 @@ export default function SignUpScreen() {
           />
         );
       case SignUpSteps.VERIFY:
-        return <VerifyOtpStep next={activate} finalizedPhoneNumber={finalPhoneNumber} />;
+        return (
+          <VerifyOtpStep
+            next={() => setCurrentStep(SignUpSteps.COMPLETE_PROFILE)}
+            finalizedPhoneNumber={finalPhoneNumber}
+          />
+        );
       case SignUpSteps.COMPLETE_PROFILE:
+        if (delayedLoading) {
+          return (
+            <LoadingScreen
+              mainText="Fetching content..."
+              descriptionText="We are loading the data needed to continue."
+            />
+          );
+        }
+
+        if (error) {
+          return (
+            <ErrorScreen
+              titleText="Oh no!"
+              error={error}
+              retryable
+              retryFn={async () => {
+                await refetch();
+              }}
+              retryButtonText="Try again"
+            />
+          );
+        }
+
         return (
           <CompleteProfileStep
             submitAccountDetails={(data) => {
@@ -105,9 +100,7 @@ export default function SignUpScreen() {
           />
         );
       case SignUpSteps.PFP:
-        return (
-          <ProfilePictureUploadStep next={signIn} signedUrl={signedUrl} />
-        );
+        return <ProfilePictureUploadStep next={signIn} signedUrl={signedUrl} />;
       default:
         return null;
     }

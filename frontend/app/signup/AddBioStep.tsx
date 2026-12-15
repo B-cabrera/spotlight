@@ -18,14 +18,19 @@ type AddBioStepProps = {
 export default function AddBioStep({ nextStep, finalizedAccountInfo }: AddBioStepProps) {
   const [bio, setBio] = useState('');
   const [validationError, setValidationError] = useState<string>('');
-  const {
-    mutate: completeProfile,
-    error,
-    isPending,
-  } = useCompleteProfileMutation(({ signedUrl }) => {
-    nextStep(signedUrl);
-  });
+  const { mutate: completeProfile, error, isPending, reset } = useCompleteProfileMutation();
   const { delayedLoading } = useDelayedLoading(isPending, 300);
+
+  const submit = (submittedBio?: string) =>
+    completeProfile(
+      {
+        username: finalizedAccountInfo.username,
+        genrePreferences: finalizedAccountInfo.genrePreferences as [string, ...string[]],
+        bio: submittedBio,
+        city: finalizedAccountInfo.city,
+      },
+      { onSuccess: ({ signedUrl }) => nextStep(signedUrl) },
+    );
 
   if (delayedLoading) {
     return (
@@ -46,7 +51,11 @@ export default function AddBioStep({ nextStep, finalizedAccountInfo }: AddBioSte
       </View>
       <LabeledTextInput
         label="Introduce yourself with a short bio."
-        onTextChange={setBio}
+        onTextChange={(text) => {
+          setBio(text);
+          setValidationError('');
+          if (error) reset();
+        }}
         multiline
         maxLength={102}
         numberofLines={4}
@@ -59,16 +68,11 @@ export default function AddBioStep({ nextStep, finalizedAccountInfo }: AddBioSte
           style={{ ...commonStyles.buttonTextStyle, flex: 0.5 }}
           textStyle={commonStyles.buttonTextStyle}
           variant="alt1"
-          onPress={() => {
-            completeProfile({
-              username: finalizedAccountInfo.username,
-              genrePreferences: finalizedAccountInfo.genrePreferences as [string, ...string[]],
-              city: finalizedAccountInfo.city,
-            });
-          }}
+          disabled={isPending}
+          onPress={() => submit()}
         />
         <SpotlightButton
-          disabled={bio.length === 0}
+          disabled={bio.length === 0 || isPending}
           text="Continue"
           style={{ ...commonStyles.buttonTextStyle, flex: 0.5 }}
           textStyle={commonStyles.buttonTextStyle}
@@ -77,14 +81,10 @@ export default function AddBioStep({ nextStep, finalizedAccountInfo }: AddBioSte
             const validationResult = bioSchema.safeParse(bio);
             if (!validationResult.success) {
               setValidationError(validationResult.error.errors[0].message);
+              return;
             }
 
-            completeProfile({
-              username: finalizedAccountInfo.username,
-              genrePreferences: finalizedAccountInfo.genrePreferences as [string, ...string[]],
-              bio,
-              city: finalizedAccountInfo.city,
-            });
+            submit(bio);
           }}
         />
       </View>

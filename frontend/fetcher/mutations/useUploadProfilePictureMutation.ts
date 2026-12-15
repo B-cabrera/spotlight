@@ -1,12 +1,16 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as FileSystem from 'expo-file-system/legacy';
 import { ApiError } from '../ApiError';
+import { queryKeys } from '../queryKeys';
 
-export const useUploadProfilePictureMutation = (onSuccess: (data: { Key: string }) => void) =>
-  useMutation({
+export const useUploadProfilePictureMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
     mutationFn: uploadProfilePicture,
-    onSuccess,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.me.profile }),
   });
+};
 
 export const uploadProfilePicture = async ({
   signedUrl,

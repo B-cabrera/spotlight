@@ -2,7 +2,7 @@ import { KeyboardAvoidingView, Text, View, TouchableOpacity } from 'react-native
 import styles from './styles';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { useUploadProfilePictureMutation } from '../../fetcher/mutations/useUploadProfilePictureMutation';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
@@ -19,22 +19,8 @@ export default function ProfilePictureUploadStep({
   signedUrl,
 }: ProfilePictureUploadStepProps) {
   const [image, setImage] = useState<string | null>(null);
-  const {
-    mutate: uploadPfp,
-    error,
-    isPending: isUploadPending,
-  } = useUploadProfilePictureMutation(next);
+  const { mutate: uploadPfp, isPending: isUploadPending } = useUploadProfilePictureMutation();
   const { delayedLoading } = useDelayedLoading(isUploadPending);
-
-  useEffect(() => {
-    if (error) {
-      Toast.show({
-        type: 'error',
-        text1: `Oops! ${error.message}`,
-        visibilityTime: 1200,
-      });
-    }
-  }, [error]);
 
   return (
     <KeyboardAvoidingView behavior="padding" style={[commonStyles.rootView, { gap: '5%' }]}>
@@ -94,15 +80,27 @@ export default function ProfilePictureUploadStep({
           style={{ ...commonStyles.buttonTextStyle, flex: 0.5 }}
           textStyle={commonStyles.buttonTextStyle}
           variant="alt1"
+          disabled={isUploadPending}
           onPress={next}
         />
         <SpotlightButton
-          disabled={!image}
+          disabled={!image || isUploadPending}
           text="Continue"
           style={{ ...commonStyles.buttonTextStyle, flex: 0.5 }}
           textStyle={commonStyles.buttonTextStyle}
           onPress={() => {
-            uploadPfp({ signedUrl, fileURI: image! });
+            uploadPfp(
+              { signedUrl, fileURI: image! },
+              {
+                onSuccess: () => next(),
+                onError: (error) =>
+                  Toast.show({
+                    type: 'error',
+                    text1: `Oops! ${error.message}`,
+                    visibilityTime: 1200,
+                  }),
+              },
+            );
           }}
         />
       </View>
