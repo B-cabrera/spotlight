@@ -221,7 +221,7 @@ importers:
         specifier: ^3.5.3
         version: 3.10.1
 
-  backend:
+  apps/backend:
     dependencies:
       '@supabase/supabase-js':
         specifier: ^2.48.0
@@ -294,7 +294,7 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
-  frontend:
+  apps/mobile:
     dependencies:
       '@expo-google-fonts/montserrat':
         specifier: ^0.2.3

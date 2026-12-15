@@ -1,0 +1,46 @@
+{
+  "name": "@spotlight/backend",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "music discovery app",
+  "scripts": {
+    "dev": "tsx --watch src/routes/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --passWithNoTests --verbose"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/B-cabrera/spotlight.git"
+  },
+  "author": "B-cabrera",
+  "bugs": {
+    "url": "https://github.com/B-cabrera/spotlight/issues"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@jest/globals": "^29.7.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24",
+    "drizzle-kit": "^0.30.2",
+    "jest": "^29.7.0",
+    "node-mocks-http": "^1.16.2",
+    "ts-jest": "^29.2.5",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.19.2",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.48.0",
+    "@types/cookie-parser": "^1.4.8",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "drizzle-orm": "^0.38.4",
+    "express": "^4.21.2",
+    "http-status-codes": "^2.3.0",
+    "jwt-decode": "^4.0.0",
+    "libphonenumber-js": "^1.11.18",
+    "path-to-regexp": "^8.2.0",
+    "postgres": "^3.4.5",
+    "winston": "^3.17.0"
+  }
+}
