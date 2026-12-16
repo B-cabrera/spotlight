@@ -58,9 +58,8 @@ export default function SnippetTrimmer({
           style={{
             fontSize: 32,
             letterSpacing: 2,
-            fontFamily: 'Montserrat',
+            fontFamily: 'Montserrat-SemiBold',
             color: TERTIARY_COLOR,
-            fontWeight: '600',
           }}
         >
           Audio too long, choose the best 15 seconds!
@@ -71,9 +70,8 @@ export default function SnippetTrimmer({
           style={{
             fontSize: 40,
             letterSpacing: 2,
-            fontFamily: 'Montserrat',
+            fontFamily: 'Montserrat-SemiBold',
             color: TERTIARY_COLOR,
-            fontWeight: '500',
             textAlign: 'center',
           }}
         >
@@ -83,9 +81,8 @@ export default function SnippetTrimmer({
           style={{
             fontSize: 20,
             letterSpacing: 2,
-            fontFamily: 'Montserrat',
+            fontFamily: 'Montserrat-SemiBold',
             color: TERTIARY_COLOR,
-            fontWeight: '500',
             textAlign: 'center',
           }}
         >

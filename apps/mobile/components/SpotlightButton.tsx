@@ -56,7 +56,7 @@ export const SpotlightButton = forwardRef<View, SpotlightButtonProps>(
           style,
         ]}
       >
-        <Text style={[{ color: text, letterSpacing: 1, fontFamily: 'Monsterrat' }, textStyle]}>
+        <Text style={[{ color: text, letterSpacing: 1, fontFamily: 'Montserrat' }, textStyle]}>
           {label}
         </Text>
       </TouchableOpacity>

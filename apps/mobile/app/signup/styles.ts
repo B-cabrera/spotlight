@@ -14,16 +14,14 @@ const commonStyles = StyleSheet.create({
   titleText: {
     fontSize: 32,
     letterSpacing: 2,
-    fontFamily: 'Montserrat',
+    fontFamily: 'Montserrat-SemiBold',
     color: TERTIARY_COLOR,
-    fontWeight: '600',
   },
   descriptionText: {
     fontSize: 13,
     letterSpacing: 2,
     fontFamily: 'Montserrat',
     color: TERTIARY_COLOR,
-    fontWeight: '400',
   },
   buttonStyle: {
     width: '100%',
@@ -43,8 +41,7 @@ const phoneNumberStepStyles = StyleSheet.create({
     fontSize: 26,
     marginRight: 8,
     color: TERTIARY_COLOR,
-    fontFamily: 'Montserrat',
-    fontWeight: '300',
+    fontFamily: 'Montserrat-Light',
   },
   phoneNumberInput: {
     borderBottomColor: BLACK,
@@ -52,8 +49,7 @@ const phoneNumberStepStyles = StyleSheet.create({
     flex: 0.9,
     fontSize: 26,
     color: TERTIARY_COLOR,
-    fontFamily: 'Montserrat',
-    fontWeight: '300',
+    fontFamily: 'Montserrat-Light',
     letterSpacing: 2,
     paddingLeft: 8,
   },
@@ -89,8 +85,7 @@ const otpInputStyle: Theme = {
   pinCodeTextStyle: {
     fontSize: 15,
     color: 'white',
-    fontFamily: 'Montserrat',
-    fontWeight: 600,
+    fontFamily: 'Montserrat-SemiBold',
   },
   filledPinCodeContainerStyle: {
     backgroundColor: '#424242',

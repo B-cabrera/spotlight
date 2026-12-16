@@ -47,9 +47,8 @@ export default function PhoneNumberStep({
           style={{
             fontSize: 32,
             letterSpacing: 2,
-            fontFamily: 'Montserrat',
+            fontFamily: 'Montserrat-SemiBold',
             color: TERTIARY_COLOR,
-            fontWeight: '600',
           }}
         >
           {titleText}
@@ -60,7 +59,6 @@ export default function PhoneNumberStep({
             letterSpacing: 2,
             fontFamily: 'Montserrat',
             color: TERTIARY_COLOR,
-            fontWeight: '400',
           }}
         >
           {descriptionText}
@@ -83,8 +81,7 @@ export default function PhoneNumberStep({
               fontSize: 26,
               marginRight: 8,
               color: TERTIARY_COLOR,
-              fontFamily: 'Montserrat',
-              fontWeight: '300',
+              fontFamily: 'Montserrat-Light',
             }}
           >
             +1
@@ -96,8 +93,7 @@ export default function PhoneNumberStep({
               flex: 0.9,
               fontSize: 26,
               color: TERTIARY_COLOR,
-              fontFamily: 'Montserrat',
-              fontWeight: '300',
+              fontFamily: 'Montserrat-Light',
               letterSpacing: 2,
               paddingLeft: 8,
             }}

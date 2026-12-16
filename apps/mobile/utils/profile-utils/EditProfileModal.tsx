@@ -103,9 +103,8 @@ export const EditProfileModal = ({
               <Text
                 style={{
                   color: TERTIARY_COLOR,
-                  fontFamily: 'Montserrat',
+                  fontFamily: 'Montserrat-Bold',
                   fontSize: 15,
-                  fontWeight: 700,
                 }}
               >
                 Edit Profile
