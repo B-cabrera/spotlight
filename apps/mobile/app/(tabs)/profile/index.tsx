@@ -1,5 +1,6 @@
-import { Alert, SafeAreaView, View } from 'react-native';
-import { globalStyles, TERTIARY_COLOR } from '../../../globalStyles';
+import { Alert, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { TERTIARY_COLOR } from '../../../globalStyles';
 import UpperProfileInfo from './UpperProfileInfo';
 import { useGetUserProfileQuery } from '../../../fetcher/queries/useGetUserProfileQuery';
 import LowerPostsDisplay from './LowerPostsDisplay';
@@ -43,7 +44,7 @@ export default function ProfileTab() {
     ]);
 
   return (
-    <SafeAreaView style={globalStyles.safeAreaView}>
+    <SafeAreaView className="flex-1 bg-background">
       <View style={{ alignItems: 'flex-end' }}>
         <SpotlightButton
           text="Log out"

@@ -1,4 +1,3 @@
-import { globalStyles } from '@/globalStyles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SnippetUploadBox from './SnippetUploadBox';
 import { useEffect, useState } from 'react';
@@ -46,7 +45,7 @@ export default function PostTab() {
     }
   }, [mode]);
 
-  return <SafeAreaView style={globalStyles.safeAreaView}>{renderStep(mode)}</SafeAreaView>;
+  return <SafeAreaView className="flex-1 bg-background">{renderStep(mode)}</SafeAreaView>;
 
   function processAudio(): AudioProcessingModes {
     if (status.duration < MIN_DURATION_IN_SECONDS) return 'REJECT';
