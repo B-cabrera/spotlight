@@ -9,7 +9,7 @@ import {
   getSignedUploadUrlPfp,
 } from '../repos/user.repo.ts';
 import { SpotlightError } from '../util/SpotlightError.ts';
-import { CompleteProfileRequest, EditProfileRequest } from '../../../../validation/user.schema';
+import { CompleteProfileRequest, EditProfileRequest } from '@spotlight/contracts';
 import { getAuth } from '../middlewares/auth/auth.guard';
 
 // Every handler acts on the verified caller from getAuth(res). None of them read a user id from the

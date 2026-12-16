@@ -3,7 +3,7 @@ import { LabeledTextInput } from '../../components/LabeledTextInput';
 import styles from './styles';
 import { useState } from 'react';
 import { SpotlightButton } from '../../components/SpotlightButton';
-import { bioSchema } from '../../../../validation/user.schema';
+import { bioSchema } from '@spotlight/contracts';
 import { useCompleteProfileMutation } from '../../fetcher/mutations/useCompleteProfileMutation';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { LoadingScreen } from '../../util-screens/LoadingScreen';

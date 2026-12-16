@@ -18,7 +18,7 @@ import { BUCKET_NAME, getProfilePicUploadPath } from '../util/bucket.constants.t
 import { PgTransaction } from 'drizzle-orm/pg-core';
 import { PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js';
 import { admin, createDrizzleSupabaseClient } from '../db/index.ts';
-import { CompleteProfileRequest, EditProfileRequest } from '../../../../validation/user.schema';
+import { CompleteProfileRequest, EditProfileRequest } from '@spotlight/contracts';
 import type { AuthLocals } from '../middlewares/auth/auth.guard.ts';
 
 const LOGGER = LoggerFactory.get('user.repo.ts');

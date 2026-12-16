@@ -4,7 +4,7 @@ import { ProfileInfoDisplay } from '../../../utils/profile-utils/ProfileInfoDisp
 import { BioDisplay } from '../../../utils/profile-utils/BioDisplay';
 import { EditProfileModal } from '../../../utils/profile-utils/EditProfileModal';
 import { useGetGenrePreferencesQuery } from '../../../fetcher/queries/useGetGenrePreferencesQuery';
-import { UserProfileResponse } from '../../../../../validation/user.schema';
+import { UserProfileResponse } from '@spotlight/contracts';
 
 type UpperProfileInfoProps = {
   profile: UserProfileResponse | undefined;

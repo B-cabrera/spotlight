@@ -4,8 +4,7 @@ import { LabeledTextInput } from '../../components/LabeledTextInput';
 import { useEffect, useState } from 'react';
 import { MultiSelectChipsInput } from '../../components/MultiSelectChipsInput';
 import { SpotlightButton } from '../../components/SpotlightButton';
-import { completeProfileSchema } from '../../../../validation/user.schema';
-import { ValidationError } from '../../../../validation/common';
+import { completeProfileSchema, ValidationError } from '@spotlight/contracts';
 
 const { commonStyles } = styles;
 type CompleteProfileStepProps = {

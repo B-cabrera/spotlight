@@ -4,12 +4,10 @@ import {
   SessionResponse,
   SignUpRequest,
   VerifyOTPRequest,
-} from '../../../validation/auth.schema';
-import {
   CompleteProfileRequest,
   EditProfileRequest,
   UserProfileResponse,
-} from '../../../validation/user.schema';
+} from '@spotlight/contracts';
 import { saveTokens } from './tokenService';
 
 type EMPTY = Record<string, never>;

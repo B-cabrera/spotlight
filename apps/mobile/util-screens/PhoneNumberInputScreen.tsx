@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, View, TextInput, ActivityIndicator, Text } from 'react-native';
-import { signUpSchema } from '../../../validation/auth.schema';
+import { signUpSchema } from '@spotlight/contracts';
 import { Banner } from '../components/Banner';
 import { SpotlightButton } from '../components/SpotlightButton';
 import { BLACK, TERTIARY_COLOR } from '../globalStyles';

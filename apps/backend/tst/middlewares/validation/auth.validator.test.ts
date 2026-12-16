@@ -3,7 +3,7 @@ import { createRequest, createResponse, MockRequest, MockResponse } from 'node-m
 import { StatusCodes } from 'http-status-codes';
 import { Request, Response } from 'express';
 import { validateAuthData } from '../../../src/middlewares/validation/auth.validator';
-import { signUpSchema } from '../../../../../validation/auth.schema';
+import { signUpSchema } from '@spotlight/contracts';
 import { AuthRoutesDefinitions } from '../../../src/routes/routes';
 
 describe('AuthValidator', () => {

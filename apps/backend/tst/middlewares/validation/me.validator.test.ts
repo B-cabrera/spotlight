@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { createRequest, createResponse } from 'node-mocks-http';
 import { StatusCodes } from 'http-status-codes';
-import { completeProfileSchema } from '../../../../../validation/user.schema';
+import { completeProfileSchema } from '@spotlight/contracts';
 import { validateMeRouteData } from '../../../src/middlewares/validation/me.validator';
 
 const validProfile = {

@@ -11,7 +11,7 @@ import {
   SessionResponse,
   SignUpRequest,
   VerifyOTPRequest,
-} from '../../../../validation/auth.schema';
+} from '@spotlight/contracts';
 
 const LOGGER = LoggerFactory.get('auth.controller.ts');
 

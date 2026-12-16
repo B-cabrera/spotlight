@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { editUserProfile } from '../fetches';
 import { queryKeys } from '../queryKeys';
-import { UserProfileResponse } from '../../../../validation/user.schema';
+import { UserProfileResponse } from '@spotlight/contracts';
 
 export const useEditProfileMutation = () => {
   const queryClient = useQueryClient();

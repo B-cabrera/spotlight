@@ -9,7 +9,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useEditProfileMutation } from '../../fetcher/mutations/useEditProfileMutation';
 import { useUpdateProfilePictureMutation } from '../../fetcher/mutations/useUpdateProfilePictureMutation';
 import Toast from 'react-native-toast-message';
-import { EditProfileRequest, UserProfileResponse } from '../../../../validation/user.schema';
+import { EditProfileRequest, UserProfileResponse } from '@spotlight/contracts';
 
 type EditProfileModalProps = {
   profile: UserProfileResponse;

@@ -1,9 +1,8 @@
 import { RequestHandler } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { LoggerFactory } from '../../../logger.ts';
-import { completeProfileSchema, editProfileSchema } from '../../../../../validation/user.schema.ts';
+import { completeProfileSchema, editProfileSchema, ValidationError } from '@spotlight/contracts';
 import { matchExactRoute } from '../../routes/routes.util.ts';
-import { ValidationError } from '../../../../../validation/common';
 import { MeRoutesDefinitions } from '../../routes/routes';
 
 const LOGGER = LoggerFactory.get('me.validator.ts');

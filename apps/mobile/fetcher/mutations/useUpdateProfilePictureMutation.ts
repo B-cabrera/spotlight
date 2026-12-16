@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSignedPfpUploadUrl } from '../fetches';
 import { queryKeys } from '../queryKeys';
-import { UserProfileResponse } from '../../../../validation/user.schema';
+import { UserProfileResponse } from '@spotlight/contracts';
 import { uploadProfilePicture } from './useUploadProfilePictureMutation';
 
 /** Uploads a new picture for the signed-in user, showing the local file until the upload finishes. */

@@ -8,7 +8,7 @@ A music discovery app. (better info soon..)
 
 - `apps/backend`: Express API (`@spotlight/backend`)
 - `apps/mobile`: Expo app (`@spotlight/mobile`)
-- `validation`: zod schemas shared by both apps
+- `packages/contracts`: zod schemas shared by both apps (`@spotlight/contracts`)
 
 ## Development Setup
 

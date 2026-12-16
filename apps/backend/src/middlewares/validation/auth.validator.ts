@@ -7,8 +7,8 @@ import {
   refreshSessionSchema,
   signUpSchema,
   verifyOTPSchema,
-} from '../../../../../validation/auth.schema.ts';
-import { ValidationError } from '../../../../../validation/common.ts';
+  ValidationError,
+} from '@spotlight/contracts';
 import { AuthRoutesDefinitions } from '../../routes/routes';
 
 const LOGGER = LoggerFactory.get('auth.validator.ts');
