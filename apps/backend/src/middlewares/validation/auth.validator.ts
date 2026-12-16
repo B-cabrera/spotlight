@@ -50,7 +50,7 @@ export const validateAuthData: RequestHandler = (req, res, next) => {
     next();
   } catch (error) {
     if (error instanceof ValidationError) {
-      const validationErrors = [...new Set([...error.errors.map((err) => err.message)])]; // hacky way to avoid duplicate error messages
+      const validationErrors = [...new Set(error.issues.map((issue) => issue.message))];
       res.status(StatusCodes.BAD_REQUEST).json({ validationErrors });
       return;
     }

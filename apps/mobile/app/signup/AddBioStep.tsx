@@ -80,7 +80,7 @@ export default function AddBioStep({ nextStep, finalizedAccountInfo }: AddBioSte
             setValidationError('');
             const validationResult = bioSchema.safeParse(bio);
             if (!validationResult.success) {
-              setValidationError(validationResult.error.errors[0].message);
+              setValidationError(validationResult.error.issues[0].message);
               return;
             }
 

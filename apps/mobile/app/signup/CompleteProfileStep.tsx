@@ -97,7 +97,7 @@ export default function CompleteProfileStep({
   );
 
   function handleValidationError(error: ValidationError) {
-    error.errors.forEach((err) => {
+    error.issues.forEach((err) => {
       if (err.path.includes('username')) {
         setUsernameErrorMessage(err.message);
       }
