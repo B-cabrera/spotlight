@@ -12,15 +12,15 @@ export default [
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['frontend/**/*.{ts,tsx}'],
+    files: ['apps/mobile/**/*.{ts,tsx}'],
     ...reactHooks.configs.flat.recommended,
   },
   ...pluginQuery.configs['flat/recommended'].map((config) => ({
     ...config,
-    files: ['frontend/**/*.{ts,tsx}'],
+    files: ['apps/mobile/**/*.{ts,tsx}'],
   })),
   {
-    files: ['frontend/**/*.{ts,tsx}'],
+    files: ['apps/mobile/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-syntax': [
         'error',
@@ -33,7 +33,7 @@ export default [
   },
   {
     // UI code reaches the API only through the query and mutation hooks
-    files: ['frontend/{app,components,utils,util-screens,hooks}/**/*.{ts,tsx}'],
+    files: ['apps/mobile/{app,components,utils,util-screens,hooks}/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-globals': ['error', 'fetch'],
       'no-restricted-imports': [
@@ -51,7 +51,7 @@ export default [
   },
   {
     // TODO: back to errors once Phase 5 rebuilds the post screens
-    files: ['frontend/app/(tabs)/post/**'],
+    files: ['apps/mobile/app/(tabs)/post/**'],
     rules: {
       'no-restricted-syntax': 'warn',
       'react-hooks/set-state-in-effect': 'warn',
