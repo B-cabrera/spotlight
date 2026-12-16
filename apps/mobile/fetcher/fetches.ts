@@ -6,6 +6,9 @@ import {
   VerifyOTPRequest,
   CompleteProfileRequest,
   EditProfileRequest,
+  GenrePreferencesResponse,
+  GenresResponse,
+  PfpUploadUrlResponse,
   UserProfileResponse,
 } from '@spotlight/contracts';
 import { saveTokens } from './tokenService';
@@ -13,7 +16,7 @@ import { saveTokens } from './tokenService';
 type EMPTY = Record<string, never>;
 
 export const signUpWithPhoneNumber = async (phoneNumber: string) =>
-  fetcher<SignUpRequest, EMPTY>(
+  fetcher<SignUpRequest, void>(
     '/auth/signup',
     {
       method: 'POST',
@@ -43,7 +46,7 @@ export const logout = async () => fetcher<EMPTY, void>('/auth/logout', { method:
 export const deleteAccount = async () => fetcher<EMPTY, void>('/me', { method: 'DELETE' });
 
 export const getGenres = async () =>
-  fetcher<EMPTY, { genres: string[] }>('/genres', {
+  fetcher<EMPTY, GenresResponse>('/genres', {
     method: 'GET',
   });
 
@@ -53,7 +56,7 @@ export const completeProfile = async ({
   bio,
   city,
 }: CompleteProfileRequest) =>
-  fetcher<CompleteProfileRequest, { signedUrl: string; token: string; path: string }>(
+  fetcher<CompleteProfileRequest, PfpUploadUrlResponse>(
     '/me/profile',
     {
       method: 'PUT',
@@ -62,7 +65,7 @@ export const completeProfile = async ({
   );
 
 export const login = async (phoneNumber: string) =>
-  fetcher<LoginRequest, EMPTY>(
+  fetcher<LoginRequest, void>(
     '/auth/login',
     {
       method: 'POST',
@@ -77,12 +80,12 @@ export const getUserProfile = async () =>
   });
 
 export const getGenrePreferences = async () =>
-  fetcher<EMPTY, { genre: string; isPreferred: boolean }[]>('/me/preferences', {
+  fetcher<EMPTY, GenrePreferencesResponse>('/me/preferences', {
     method: 'GET',
   });
 
 export const editUserProfile = async ({ username, bio, genrePreferences }: EditProfileRequest) =>
-  fetcher<EditProfileRequest, EMPTY>(
+  fetcher<EditProfileRequest, void>(
     '/me/profile',
     {
       method: 'PATCH',
@@ -95,13 +98,6 @@ export const editUserProfile = async ({ username, bio, genrePreferences }: EditP
   );
 
 export const getSignedPfpUploadUrl = async () =>
-  fetcher<
-    EMPTY,
-    {
-      signedUrl: string;
-      token: string;
-      path: string;
-    }
-  >('/me/pfp/upload', {
+  fetcher<EMPTY, PfpUploadUrlResponse>('/me/pfp/upload', {
     method: 'GET',
   });

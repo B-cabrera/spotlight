@@ -1,10 +1,10 @@
-import { Request, RequestHandler, Response } from 'express';
 import { isAuthApiError } from '@supabase/supabase-js';
 import { createAuthClient } from '../db/supabase/supabase.ts';
 import { StatusCodes } from 'http-status-codes';
 import { checkIfUserExists } from '../repos/auth.repo.ts';
 import { LoggerFactory } from '../../logger.ts';
 import { getAuth } from '../middlewares/auth/auth.guard.ts';
+import { ApiHandler } from './ApiHandler.ts';
 import {
   LoginRequest,
   RefreshSessionRequest,
@@ -22,8 +22,8 @@ const SESSION_OVER_STATUSES = new Set<number>([
   StatusCodes.FORBIDDEN,
 ]);
 
-export const signUserUp: RequestHandler = async (req: Request, res: Response) => {
-  const { phoneNumber } = req.body as SignUpRequest;
+export const signUserUp: ApiHandler<never, SignUpRequest> = async (req, res) => {
+  const { phoneNumber } = req.body;
   const userExists = await checkIfUserExists(phoneNumber);
 
   if (userExists instanceof Error) {
@@ -51,12 +51,11 @@ export const signUserUp: RequestHandler = async (req: Request, res: Response) =>
     return;
   }
 
-  res.status(StatusCodes.OK).json('Signup verification code sent.');
-  return;
+  res.status(StatusCodes.NO_CONTENT).end();
 };
 
-export const verifyOTP: RequestHandler = async (req: Request, res: Response) => {
-  const { phoneNumber, code } = req.body as VerifyOTPRequest;
+export const verifyOTP: ApiHandler<SessionResponse, VerifyOTPRequest> = async (req, res) => {
+  const { phoneNumber, code } = req.body;
 
   const { data, error } = await createAuthClient().auth.verifyOtp({
     phone: `+${phoneNumber}`,
@@ -89,8 +88,8 @@ export const verifyOTP: RequestHandler = async (req: Request, res: Response) => 
   res.status(StatusCodes.OK).json(session);
 };
 
-export const logUserIn: RequestHandler = async (req: Request, res: Response) => {
-  const { phoneNumber } = req.body as LoginRequest;
+export const logUserIn: ApiHandler<never, LoginRequest> = async (req, res) => {
+  const { phoneNumber } = req.body;
 
   const { error } = await createAuthClient().auth.signInWithOtp({
     phone: `+${phoneNumber}`,
@@ -110,8 +109,7 @@ export const logUserIn: RequestHandler = async (req: Request, res: Response) => 
     return;
   }
 
-  res.status(StatusCodes.OK).json('Login verification code sent.');
-  return;
+  res.status(StatusCodes.NO_CONTENT).end();
 };
 
 /**
@@ -122,8 +120,11 @@ export const logUserIn: RequestHandler = async (req: Request, res: Response) => 
  * Anything else keeps the app's tokens so it can retry: 429 when Supabase is rate limiting, and 502
  * for everything else (Supabase unreachable, etc.).
  */
-export const refreshSession: RequestHandler = async (req: Request, res: Response) => {
-  const { refreshToken } = req.body as RefreshSessionRequest;
+export const refreshSession: ApiHandler<SessionResponse, RefreshSessionRequest> = async (
+  req,
+  res,
+) => {
+  const { refreshToken } = req.body;
 
   try {
     const { data, error } = await createAuthClient().auth.refreshSession({
@@ -167,7 +168,7 @@ export const refreshSession: RequestHandler = async (req: Request, res: Response
  * Revokes the caller's current session on Supabase (this device only), so its refresh token
  * stops working. The app deletes its tokens whatever this returns.
  */
-export const logUserOut: RequestHandler = async (req: Request, res: Response) => {
+export const logUserOut: ApiHandler<never> = async (req, res) => {
   const { accessToken } = getAuth(res);
 
   try {

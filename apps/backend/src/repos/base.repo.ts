@@ -10,7 +10,7 @@ export const getGenresFromLookupTable = async () => {
       .select({ genre: genreLookupTable.genre })
       .from(genreLookupTable);
 
-    return genresFromLookupTable.map((result) => result.genre);
+    return genresFromLookupTable.flatMap(({ genre }) => genre ?? []);
   } catch (error) {
     const typedError = error as Error;
     LOGGER.error(`Error getting genres from lookup table: ${typedError.message}`);

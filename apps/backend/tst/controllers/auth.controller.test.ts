@@ -98,14 +98,13 @@ describe('AuthController', () => {
       expect(response._getJSONData()).toBe('fake supabase error');
     });
 
-    it('should respond with 200 if new user and verification code sends', async () => {
+    it('should respond with 204 if new user and verification code sends', async () => {
       jest.spyOn(authRepo, 'checkIfUserExists').mockResolvedValueOnce(false);
       mockAuthClient({ signInWithOtp: jest.fn(async () => noSession()) });
 
       await signUserUp(request, response, () => {});
 
-      expect(response.statusCode).toBe(StatusCodes.OK);
-      expect(response._getJSONData()).toBe('Signup verification code sent.');
+      expect(response.statusCode).toBe(StatusCodes.NO_CONTENT);
     });
   });
 
@@ -238,13 +237,12 @@ describe('AuthController', () => {
       expect(response._getJSONData()).toBe('fake supabase error');
     });
 
-    it('should respond with 200 if valid user and verification code sends', async () => {
+    it('should respond with 204 if valid user and verification code sends', async () => {
       mockAuthClient({ signInWithOtp: jest.fn(async () => noSession()) });
 
       await logUserIn(request, response, () => {});
 
-      expect(response.statusCode).toBe(StatusCodes.OK);
-      expect(response._getJSONData()).toBe('Login verification code sent.');
+      expect(response.statusCode).toBe(StatusCodes.NO_CONTENT);
     });
   });
 

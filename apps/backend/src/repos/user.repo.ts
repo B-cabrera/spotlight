@@ -108,7 +108,7 @@ export async function getProfile(auth: AuthLocals) {
     return await db.rls(async (tx) => {
       const [profile] = await tx
         .select({
-          userID: usersTable.id,
+          userId: usersTable.id,
           username: usersTable.username,
           userBio: usersTable.bio,
           userCity: usersTable.city,
@@ -123,16 +123,13 @@ export async function getProfile(auth: AuthLocals) {
         throw SpotlightError.fromStatusCodeAndMessage(StatusCodes.NOT_FOUND, 'User does not exist.');
       }
 
-      const { userID, username, userBio, userCity, supporterCount, supportingCount, totalPostCount } =
-        profile;
-
-      const initPosts = await tx
+      const posts = await tx
         .select()
         .from(snippetsTable)
         .where(eq(snippetsTable.artistId, userId))
         .limit(10);
 
-      const pfpPath = getProfilePicUploadPath(userID);
+      const pfpPath = getProfilePicUploadPath(userId);
       const { data: pfpInfo } = await storage.from(BUCKET_NAME).info(pfpPath);
 
       let pfpLink: string | null = null;
@@ -144,15 +141,13 @@ export async function getProfile(auth: AuthLocals) {
       }
 
       return {
-        userID,
-        username,
-        userBio,
-        userCity,
-        supporterCount,
-        supportingCount,
-        initPosts,
+        ...profile,
+        initPosts: posts.map((post) => ({
+          ...post,
+          submittedTimestamp: post.submittedTimestamp?.toISOString() ?? null,
+          spotlightedTimestamp: post.spotlightedTimestamp?.toISOString() ?? null,
+        })),
         pfpLink,
-        totalPostCount,
       };
     });
   } catch (error) {
@@ -178,15 +173,14 @@ export async function getGenrePreferences(auth: AuthLocals) {
 
       const allGenres = await tx.select().from(genreLookupTable);
 
-      return allGenres.map((genre) => {
+      return allGenres.flatMap((genre) => {
+        if (genre.genre === null) return [];
+
         const userPreferred = genrePreferences.some(
           (userPreferredGenre) => userPreferredGenre.user_preferences.genrePreference === genre.id,
         );
 
-        return {
-          genre: genre.genre,
-          isPreferred: userPreferred,
-        };
+        return [{ genre: genre.genre, isPreferred: userPreferred }];
       });
     });
   } catch (error) {

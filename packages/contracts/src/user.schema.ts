@@ -15,7 +15,10 @@ export const completeProfileSchema = z.object({
   genrePreferences: z
     .array(
       z.string({ error: 'Genre preferences must be an array of strings.' }).min(1).max(20),
-      typeErrors('Genre preferences are required.', 'Genre preferences must be an array of strings.'),
+      typeErrors(
+        'Genre preferences are required.',
+        'Genre preferences must be an array of strings.',
+      ),
     )
     .min(1, 'Genre preferences should not be empty'), // not validating values here, will happen using db lookup table
   bio: bioSchema,
@@ -33,10 +36,9 @@ export const editProfileSchema = z
       .regex(/^[a-zA-Z0-9]+$/, 'Username must not contain spaces or special characters')
       .optional(),
     genrePreferences: z
-      .array(
-        z.string({ error: 'Genre preferences must be an array of strings.' }).min(1).max(20),
-        { error: 'Genre preferences must be an array of strings.' },
-      )
+      .array(z.string({ error: 'Genre preferences must be an array of strings.' }).min(1).max(20), {
+        error: 'Genre preferences must be an array of strings.',
+      })
       .min(1, 'Genre preferences should not be empty') // not validating values here, will happen using db lookup table
       .optional(),
     bio: bioSchema,
@@ -53,23 +55,3 @@ export const editProfileSchema = z
 
 export type CompleteProfileRequest = z.infer<typeof completeProfileSchema>;
 export type EditProfileRequest = z.infer<typeof editProfileSchema>;
-
-export type UserProfileResponse = {
-  userID: string;
-  username: string;
-  userBio: string | null;
-  userCity: string;
-  supporterCount: number;
-  supportingCount: number;
-  initPosts: {
-    id: number;
-    artistId: string | null;
-    genre: number | null;
-    songId: number | null;
-    submittedForSpotlight: boolean | null;
-    submittedTimestamp: string | null;
-    spotlightedTimestamp: string | null;
-  }[];
-  pfpLink: string | null;
-  totalPostCount: number;
-};

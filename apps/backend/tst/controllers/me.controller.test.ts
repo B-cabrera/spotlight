@@ -87,7 +87,7 @@ describe('MeController', () => {
 
     it('should return 200 if everything went well', async () => {
       const profile = {
-        userID: 'caller-id',
+        userId: 'caller-id',
         username: 'test',
         userBio: null,
         userCity: 'test city',
@@ -144,14 +144,13 @@ describe('MeController', () => {
       expect(response._getJSONData()).toBe('this is a fake error');
     });
 
-    it('should return 200 if everything went well', async () => {
+    it('should return 204 if everything went well', async () => {
       jest.spyOn(userRepo, 'editProfile').mockResolvedValueOnce(undefined);
       const response = verifiedResponse();
 
       await editMyProfile(createRequest({ body: { bio: 'hi' } }), response, jest.fn());
 
-      expect(response.statusCode).toBe(StatusCodes.OK);
-      expect(response._getJSONData()).toBe('Profile updated succesfully.');
+      expect(response.statusCode).toBe(StatusCodes.NO_CONTENT);
     });
   });
 

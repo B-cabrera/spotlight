@@ -1,6 +1,7 @@
 import { ApiError, request, SESSION_EXPIRED_MESSAGE, toApiError } from './ApiError';
-import { clearTokens, retrieveToken, saveTokens, SessionTokens } from './tokenService';
+import { clearTokens, retrieveToken, saveTokens } from './tokenService';
 import { API_URL } from './config';
+import { SessionResponse } from '@spotlight/contracts';
 
 type FetcherOptions = Omit<RequestInit, 'body'> & {
   /** Send the access token, and refresh the session once if it has expired. Default true. */
@@ -102,5 +103,5 @@ async function refreshSession() {
     throw await toApiError(response);
   }
 
-  await saveTokens((await response.json()) as SessionTokens);
+  await saveTokens((await response.json()) as SessionResponse);
 }

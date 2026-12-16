@@ -26,10 +26,3 @@ export const refreshSessionSchema = z.object({
     .min(1, 'Refresh token is required.'),
 });
 export type RefreshSessionRequest = z.infer<typeof refreshSessionSchema>;
-
-/** Returned by `/auth/verify` and `/auth/refresh`. */
-export type SessionResponse = {
-  userId: string;
-  accessToken: string;
-  refreshToken: string;
-};

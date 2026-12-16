@@ -137,7 +137,7 @@ export const EditProfileModal = ({
               <LabeledTextInput
                 label="Username"
                 onTextChange={(username) => updateDraft({ username })}
-                text={draft.username ?? profile.username}
+                text={draft.username ?? profile.username ?? undefined}
               />
               <LabeledTextInput
                 label="Bio"
