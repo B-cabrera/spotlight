@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
