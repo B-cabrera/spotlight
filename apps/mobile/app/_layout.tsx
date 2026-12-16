@@ -1,24 +1,10 @@
 import '../global.css';
 import { Stack } from 'expo-router';
 import {
-  Montserrat_100Thin,
-  Montserrat_100Thin_Italic,
-  Montserrat_200ExtraLight,
-  Montserrat_200ExtraLight_Italic,
   Montserrat_300Light,
-  Montserrat_300Light_Italic,
   Montserrat_400Regular,
-  Montserrat_400Regular_Italic,
-  Montserrat_500Medium,
-  Montserrat_500Medium_Italic,
   Montserrat_600SemiBold,
-  Montserrat_600SemiBold_Italic,
   Montserrat_700Bold,
-  Montserrat_700Bold_Italic,
-  Montserrat_800ExtraBold,
-  Montserrat_800ExtraBold_Italic,
-  Montserrat_900Black,
-  Montserrat_900Black_Italic,
   useFonts,
 } from '@expo-google-fonts/montserrat';
 import * as SplashScreen from 'expo-splash-screen';
@@ -30,27 +16,16 @@ import { View } from 'react-native';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { queryClient } from '../fetcher/queryClient';
 
+// Android resolves custom fonts by registered name and ignores fontWeight, so each weight gets its own family.
+const fonts = {
+  'Montserrat-Light': Montserrat_300Light,
+  Montserrat: Montserrat_400Regular,
+  'Montserrat-SemiBold': Montserrat_600SemiBold,
+  'Montserrat-Bold': Montserrat_700Bold,
+};
+
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    Montserrat_100Thin,
-    Montserrat_200ExtraLight,
-    Montserrat_100Thin_Italic,
-    Montserrat_200ExtraLight_Italic,
-    Montserrat_300Light,
-    Montserrat_300Light_Italic,
-    Montserrat_400Regular,
-    Montserrat_400Regular_Italic,
-    Montserrat_500Medium,
-    Montserrat_500Medium_Italic,
-    Montserrat_600SemiBold,
-    Montserrat_600SemiBold_Italic,
-    Montserrat_700Bold,
-    Montserrat_700Bold_Italic,
-    Montserrat_800ExtraBold,
-    Montserrat_800ExtraBold_Italic,
-    Montserrat_900Black,
-    Montserrat_900Black_Italic,
-  });
+  const [loaded, error] = useFonts(fonts);
 
   useEffect(() => {
     if (loaded || error) {

@@ -19,8 +19,7 @@ export const LoadingScreen = ({ mainText, descriptionText }: LoadingScreenProps)
           style={{
             fontSize: 30,
             color: TERTIARY_COLOR,
-            fontFamily: 'Montserrat',
-            fontWeight: 800,
+            fontFamily: 'Montserrat-Bold',
           }}
         >
           {mainText}
@@ -32,7 +31,6 @@ export const LoadingScreen = ({ mainText, descriptionText }: LoadingScreenProps)
                 fontSize: 12,
                 color: TERTIARY_COLOR,
                 fontFamily: 'Montserrat',
-                fontWeight: 400,
                 textAlign: 'center',
               }}
             >

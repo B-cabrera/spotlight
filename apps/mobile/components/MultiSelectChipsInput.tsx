@@ -82,8 +82,7 @@ export const MultiSelectChipsInput = ({
                 <Text
                   style={{
                     color: TERTIARY_COLOR,
-                    fontFamily: 'Montserrat',
-                    fontWeight: 300,
+                    fontFamily: 'Montserrat-Light',
                     fontSize: 15,
                   }}
                 >

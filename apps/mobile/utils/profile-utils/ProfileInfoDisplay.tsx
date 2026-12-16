@@ -44,8 +44,7 @@ export const ProfileInfoDisplay = ({
 
 const styles = StyleSheet.create({
   numberStyle: {
-    fontFamily: 'Montserrat',
-    fontWeight: 900,
+    fontFamily: 'Montserrat-Bold',
     color: TERTIARY_COLOR,
     fontSize: 16,
   },

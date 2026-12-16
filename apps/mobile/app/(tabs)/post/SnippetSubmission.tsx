@@ -13,9 +13,7 @@ const SnippetSubmission = ({ snippetFilename }: SnippetSubmissionProps) => {
     <View style={{ height: '100%', padding: 10, gap: 20 }}>
       <View style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-around' }}>
         <View>
-          <Text style={{ fontWeight: 900, fontFamily: 'Montserrat', color: TERTIARY_COLOR }}>
-            Filename
-          </Text>
+          <Text style={{ fontFamily: 'Montserrat-Bold', color: TERTIARY_COLOR }}>Filename</Text>
           <Text style={{ fontFamily: 'Montserrat', color: TERTIARY_COLOR }}>{snippetFilename}</Text>
         </View>
         <View>
@@ -38,7 +36,7 @@ const SnippetSubmission = ({ snippetFilename }: SnippetSubmissionProps) => {
         }}
       >
         <FontAwesome name="file-photo-o" size={20} color="white" />
-        <Text style={{ color: TERTIARY_COLOR, fontFamily: 'Montserrat', fontWeight: 800 }}>
+        <Text style={{ color: TERTIARY_COLOR, fontFamily: 'Montserrat-Bold' }}>
           Upload snippet photo
         </Text>
       </TouchableOpacity>

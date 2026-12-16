@@ -29,8 +29,7 @@ export const ErrorScreen = (props: ErrorScreenProps) => {
           style={{
             fontSize: 30,
             color: '#FF6347',
-            fontFamily: 'Montserrat',
-            fontWeight: 800,
+            fontFamily: 'Montserrat-Bold',
             textAlign: 'center',
           }}
         >
@@ -41,7 +40,6 @@ export const ErrorScreen = (props: ErrorScreenProps) => {
             fontSize: 15,
             color: TERTIARY_COLOR,
             fontFamily: 'Montserrat',
-            fontWeight: 400,
             textAlign: 'center',
           }}
         >
@@ -54,7 +52,6 @@ export const ErrorScreen = (props: ErrorScreenProps) => {
             fontSize: 12,
             color: TERTIARY_COLOR,
             fontFamily: 'Montserrat',
-            fontWeight: 400,
             textAlign: 'center',
           }}
         >

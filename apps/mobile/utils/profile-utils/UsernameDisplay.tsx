@@ -15,11 +15,10 @@ export const UsernameDisplay = ({ username, isLoading }: UsernameDisplayProps) =
     >
       <Text
         style={{
-          fontFamily: 'Montserrat',
+          fontFamily: 'Montserrat-Bold',
           color: TERTIARY_COLOR,
           fontSize: 20,
           textAlign: 'center',
-          fontWeight: 700,
         }}
       >
         {isLoading || username == null ? '...' : `@${username}`}

@@ -26,11 +26,7 @@ export const LabeledTextInput = ({
         gap: 5,
       }}
     >
-      <Text
-        style={{ color: TERTIARY_COLOR, fontFamily: 'Montserrat', fontSize: 12, fontWeight: 400 }}
-      >
-        {label}
-      </Text>
+      <Text style={{ color: TERTIARY_COLOR, fontFamily: 'Montserrat', fontSize: 12 }}>{label}</Text>
       <TextInput
         style={{
           backgroundColor: '#424242',
@@ -39,7 +35,6 @@ export const LabeledTextInput = ({
           color: TERTIARY_COLOR,
           fontFamily: 'Montserrat',
           fontSize: 15,
-          fontWeight: 400,
           paddingLeft: 10,
           textAlignVertical: multiline ? 'top' : 'center',
         }}
@@ -56,9 +51,8 @@ export const LabeledTextInput = ({
         <Text
           style={{
             color: '#FF6347',
-            fontFamily: 'Montserrat',
+            fontFamily: 'Montserrat-Light',
             fontSize: 13,
-            fontWeight: 300,
           }}
         >
           {errorMessage}
