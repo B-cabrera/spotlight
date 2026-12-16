@@ -12,6 +12,12 @@ export default [
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    // Babel, Metro and Tailwind load these configs as CommonJS
+    files: ['apps/mobile/*.config.js'],
+    languageOptions: { sourceType: 'commonjs' },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
     files: ['apps/mobile/**/*.{ts,tsx}'],
     ...reactHooks.configs.flat.recommended,
   },
