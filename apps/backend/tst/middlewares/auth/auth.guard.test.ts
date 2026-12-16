@@ -59,7 +59,10 @@ describe('Auth Guard', () => {
     // unverified access token
     const refreshSession = jest.fn();
     mockAuthClient({
-      getUser: jest.fn(async () => ({ data: { user: null }, error: new AuthError('bad jwt', 401) })),
+      getUser: jest.fn(async () => ({
+        data: { user: null },
+        error: new AuthError('bad jwt', 401),
+      })),
       refreshSession,
     });
     const request = createRequest({

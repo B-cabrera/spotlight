@@ -60,7 +60,9 @@ describe('RLS helper', () => {
     it('should return the claims of the verified token', () => {
       const accessToken = jwtWith({ sub: 'user-123', role: 'authenticated' });
 
-      expect(claimsFromVerifiedToken({ user: { id: 'user-123' } as User, accessToken })).toStrictEqual({
+      expect(
+        claimsFromVerifiedToken({ user: { id: 'user-123' } as User, accessToken }),
+      ).toStrictEqual({
         sub: 'user-123',
         role: 'authenticated',
       });

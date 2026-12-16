@@ -32,14 +32,19 @@ export function createDrizzle(
   return {
     admin,
     rls: (async (transaction, ...rest) => {
-      return await client.transaction(async (tx) => {
-        // one statement per execute: parameterized queries can't contain several statements
-        await tx.execute(sql`select set_config('request.jwt.claims', ${JSON.stringify(claims)}, true)`);
-        await tx.execute(sql`select set_config('request.jwt.claim.sub', ${claims.sub}, true)`);
-        await tx.execute(sql`set local role authenticated`);
+      return await client.transaction(
+        async (tx) => {
+          // one statement per execute: parameterized queries can't contain several statements
+          await tx.execute(
+            sql`select set_config('request.jwt.claims', ${JSON.stringify(claims)}, true)`,
+          );
+          await tx.execute(sql`select set_config('request.jwt.claim.sub', ${claims.sub}, true)`);
+          await tx.execute(sql`set local role authenticated`);
 
-        return await transaction(tx);
-      }, ...rest);
+          return await transaction(tx);
+        },
+        ...rest,
+      );
     }) as typeof client.transaction,
   };
 }

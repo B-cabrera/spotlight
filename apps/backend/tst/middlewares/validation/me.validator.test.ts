@@ -127,10 +127,13 @@ describe('MeValidator', () => {
   });
 
   describe('routes without a body', () => {
-    it.each(['/profile', '/preferences', '/pfp/upload'])('should let GET %s through', async (path) => {
-      const { next } = await validate('GET', path);
+    it.each(['/profile', '/preferences', '/pfp/upload'])(
+      'should let GET %s through',
+      async (path) => {
+        const { next } = await validate('GET', path);
 
-      expect(next).toBeCalled();
-    });
+        expect(next).toBeCalled();
+      },
+    );
   });
 });

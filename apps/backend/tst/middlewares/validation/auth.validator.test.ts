@@ -210,7 +210,9 @@ describe('AuthValidator', () => {
       await validateAuthData(request, response, mockNextFn);
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getJSONData().validationErrors).toStrictEqual(['Refresh token is required.']);
+      expect(response._getJSONData().validationErrors).toStrictEqual([
+        'Refresh token is required.',
+      ]);
       expect(mockNextFn).not.toBeCalled();
     });
 

@@ -36,7 +36,7 @@ export const SpotlightButton = forwardRef<View, SpotlightButtonProps>(
       textStyle,
       disabled,
     }: SpotlightButtonProps,
-    ref
+    ref,
   ) => {
     const { background, text } = getColorSchemeFromVariant(variant);
 
@@ -61,7 +61,7 @@ export const SpotlightButton = forwardRef<View, SpotlightButtonProps>(
         </Text>
       </TouchableOpacity>
     );
-  }
+  },
 );
 
 function getColorSchemeFromVariant(variant: Variant): { background: string; text: string } {

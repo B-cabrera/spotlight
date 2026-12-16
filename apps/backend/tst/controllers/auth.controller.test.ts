@@ -276,7 +276,13 @@ describe('AuthController', () => {
     it('should respond 401 when Supabase rejects the refresh token', async () => {
       mockAuthClient({
         refreshSession: jest.fn(async () =>
-          noSession(new AuthApiError('Invalid Refresh Token: Already Used', 400, 'refresh_token_already_used')),
+          noSession(
+            new AuthApiError(
+              'Invalid Refresh Token: Already Used',
+              400,
+              'refresh_token_already_used',
+            ),
+          ),
         ),
       });
 

@@ -120,7 +120,10 @@ export async function getProfile(auth: AuthLocals) {
         .where(eq(usersTable.id, userId));
 
       if (!profile) {
-        throw SpotlightError.fromStatusCodeAndMessage(StatusCodes.NOT_FOUND, 'User does not exist.');
+        throw SpotlightError.fromStatusCodeAndMessage(
+          StatusCodes.NOT_FOUND,
+          'User does not exist.',
+        );
       }
 
       const posts = await tx

@@ -46,7 +46,9 @@ describe('MeController', () => {
 
   describe('completeProfile', () => {
     it('should return same status and message if custom error was returned', async () => {
-      const repoMock = jest.spyOn(userRepo, 'completeUserProfile').mockResolvedValueOnce(conflict());
+      const repoMock = jest
+        .spyOn(userRepo, 'completeUserProfile')
+        .mockResolvedValueOnce(conflict());
       const request = createRequest({ body: { username: 'test' } });
       const response = verifiedResponse();
 
@@ -109,7 +111,9 @@ describe('MeController', () => {
 
   describe('getMyGenrePreferences', () => {
     it('should return same status and message if custom error was returned', async () => {
-      const repoMock = jest.spyOn(userRepo, 'getGenrePreferences').mockResolvedValueOnce(conflict());
+      const repoMock = jest
+        .spyOn(userRepo, 'getGenrePreferences')
+        .mockResolvedValueOnce(conflict());
       const response = verifiedResponse();
 
       await getMyGenrePreferences(requestTargetingSomeoneElse(), response, jest.fn());

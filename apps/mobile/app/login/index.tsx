@@ -29,9 +29,7 @@ export default function LoginScreen() {
           />
         );
       case LoginSteps.VERIFY:
-        return (
-          <VerifyOtpStep finalizedPhoneNumber={finalizedPhoneNumber} next={signIn} />
-        );
+        return <VerifyOtpStep finalizedPhoneNumber={finalizedPhoneNumber} next={signIn} />;
     }
   };
 

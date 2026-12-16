@@ -28,10 +28,10 @@ export default function CompleteProfileStep({
 
   useEffect(() => {
     const showSubscription = Keyboard.addListener('keyboardWillShow', () =>
-      setIsKeyboardVisible(true)
+      setIsKeyboardVisible(true),
     );
     const hideSubscription = Keyboard.addListener('keyboardWillHide', () =>
-      setIsKeyboardVisible(false)
+      setIsKeyboardVisible(false),
     );
 
     return () => {
