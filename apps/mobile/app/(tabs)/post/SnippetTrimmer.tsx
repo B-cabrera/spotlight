@@ -7,7 +7,8 @@ import { AudioPlayer } from 'expo-audio';
 import AudioTrimmerRectangle from './AudioTrimmerRectangle';
 import { debounce } from 'radash';
 import Feather from '@expo/vector-icons/Feather';
-import { SpotlightButton } from '@/components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 
 type SnippetTrimmerProps = {
   player: AudioPlayer;
@@ -122,23 +123,25 @@ export default function SnippetTrimmer({
             gap: 20,
           }}
         >
-          <SpotlightButton
-            text="Trim"
+          <Button
             onPress={() => {
               player.pause();
               clearTimeout(timeoutRef.current ?? undefined);
               trimSnippet(startTime, startTime + SNIPPET_LENGTH_IN_SECONDS);
             }}
-          />
-          <SpotlightButton
-            text="Back"
+          >
+            <UIText>Trim</UIText>
+          </Button>
+          <Button
             onPress={() => {
               clearTimeout(timeoutRef.current ?? undefined);
               player.pause();
               goBack();
             }}
-            variant="alt1"
-          />
+            variant="tertiary"
+          >
+            <UIText>Back</UIText>
+          </Button>
         </View>
       </View>
       <View style={{ display: 'flex', alignItems: 'center', height: '10%', width: '100%' }}>

@@ -23,12 +23,6 @@ const commonStyles = StyleSheet.create({
     fontFamily: 'Montserrat',
     color: TERTIARY_COLOR,
   },
-  buttonStyle: {
-    width: '100%',
-  },
-  buttonTextStyle: {
-    textAlign: 'center',
-  },
 });
 
 const phoneNumberStepStyles = StyleSheet.create({
@@ -60,9 +54,6 @@ const verifyStepStyles = StyleSheet.create({
     display: 'flex',
     width: '100%',
     gap: '30%',
-  },
-  nextButtonStyle: {
-    width: '90%',
   },
   errorBannerStyle: {
     paddingHorizontal: 50,

@@ -1,6 +1,7 @@
 import { KeyboardAvoidingView, Text, View, TouchableOpacity } from 'react-native';
 import styles from './styles';
-import { SpotlightButton } from '../../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
@@ -75,19 +76,12 @@ export default function ProfilePictureUploadStep({
       </View>
 
       <View style={{ display: 'flex', gap: '5%', flexDirection: 'row' }}>
-        <SpotlightButton
-          text="Skip"
-          style={{ ...commonStyles.buttonTextStyle, flex: 0.5 }}
-          textStyle={commonStyles.buttonTextStyle}
-          variant="alt1"
-          disabled={isUploadPending}
-          onPress={next}
-        />
-        <SpotlightButton
+        <Button className="flex-1" variant="tertiary" disabled={isUploadPending} onPress={next}>
+          <UIText>Skip</UIText>
+        </Button>
+        <Button
           disabled={!image || isUploadPending}
-          text="Continue"
-          style={{ ...commonStyles.buttonTextStyle, flex: 0.5 }}
-          textStyle={commonStyles.buttonTextStyle}
+          className="flex-1"
           onPress={() => {
             uploadPfp(
               { signedUrl, fileURI: image! },
@@ -102,7 +96,9 @@ export default function ProfilePictureUploadStep({
               },
             );
           }}
-        />
+        >
+          <UIText>Continue</UIText>
+        </Button>
       </View>
     </KeyboardAvoidingView>
   );

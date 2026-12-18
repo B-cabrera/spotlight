@@ -1,7 +1,8 @@
 import { ActivityIndicator, KeyboardAvoidingView, Text, View } from 'react-native';
 import { OtpInput } from 'react-native-otp-entry';
 import { useState } from 'react';
-import { SpotlightButton } from '../../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 import styles from './styles';
 import { useVerifyOtpMutation } from '../../fetcher/mutations/useVerifyOtpMutation';
 import { Banner } from '../../components/Banner';
@@ -37,18 +38,18 @@ export default function VerifyOtpStep({ finalizedPhoneNumber, next }: VerifyOtpS
           }}
           theme={otpInputStyle}
         />
-        <SpotlightButton
-          text="Next"
+        <Button
           onPress={() =>
             verifyCode(
               { phoneNumber: finalizedPhoneNumber, code: otp },
               { onSuccess: () => next() },
             )
           }
-          style={verifyStepStyles.nextButtonStyle}
-          textStyle={commonStyles.buttonTextStyle}
+          className="w-[90%]"
           disabled={otp.length < 6 || isPending}
-        />
+        >
+          <UIText>Next</UIText>
+        </Button>
       </View>
       <View style={verifyStepStyles.errorBannerStyle}>
         {delayedLoading && <ActivityIndicator />}

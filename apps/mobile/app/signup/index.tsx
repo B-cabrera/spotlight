@@ -1,5 +1,6 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { SpotlightButton } from '../../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import SignUpPhoneNumberStep from './SignUpPhoneNumberStep';
@@ -107,7 +108,9 @@ export default function SignUpScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <SpotlightButton text="Back" onPress={() => router.back()} />
+      <Button onPress={() => router.back()}>
+        <Text>Back</Text>
+      </Button>
       {renderStepContent()}
     </SafeAreaView>
   );

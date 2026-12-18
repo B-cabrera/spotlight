@@ -3,7 +3,8 @@ import styles from './styles';
 import { LabeledTextInput } from '../../components/LabeledTextInput';
 import { useEffect, useState } from 'react';
 import { MultiSelectChipsInput } from '../../components/MultiSelectChipsInput';
-import { SpotlightButton } from '../../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 import { completeProfileSchema, ValidationError } from '@spotlight/contracts';
 
 const { commonStyles } = styles;
@@ -70,11 +71,9 @@ export default function CompleteProfileStep({
           errorMessage={cityErrorMessage}
         />
       </View>
-      <SpotlightButton
+      <Button
         disabled={!username || genrePreferences.length == 0 || !city}
-        text="Continue"
-        style={commonStyles.buttonStyle}
-        textStyle={commonStyles.buttonTextStyle}
+        className="w-full"
         onPress={() => {
           setUsernameErrorMessage('');
           setCityErrorMessage('');
@@ -92,7 +91,9 @@ export default function CompleteProfileStep({
 
           submitAccountDetails({ username, genrePreferences, city });
         }}
-      />
+      >
+        <UIText>Continue</UIText>
+      </Button>
     </KeyboardAvoidingView>
   );
 
