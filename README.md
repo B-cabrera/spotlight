@@ -8,6 +8,9 @@ A music discovery app. (better info soon..)
 
 - `apps/backend`: Express API (`@spotlight/backend`)
 - `apps/mobile`: Expo app (`@spotlight/mobile`)
+  - `app/`: Expo Router routes
+  - `components/`: shared components; `components/ui/` holds the RN Reusables primitives
+  - `features/`: one folder per product area (`auth`, `signup`, `profile`, `post`) with its screens and hooks
 - `packages/contracts`: zod schemas shared by both apps (`@spotlight/contracts`)
 
 ## Development Setup
