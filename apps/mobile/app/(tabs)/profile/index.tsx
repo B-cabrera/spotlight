@@ -1,5 +1,5 @@
 import { Alert, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/ui/screen';
 import { TERTIARY_COLOR } from '../../../globalStyles';
 import UpperProfileInfo from './UpperProfileInfo';
 import { useGetUserProfileQuery } from '../../../fetcher/queries/useGetUserProfileQuery';
@@ -44,7 +44,7 @@ export default function ProfileTab() {
     ]);
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <Screen>
       <View style={{ alignItems: 'flex-end' }}>
         <SpotlightButton
           text="Log out"
@@ -62,6 +62,6 @@ export default function ProfileTab() {
       </View>
       <UpperProfileInfo isLoadingProfile={isPending} profile={data} />
       <LowerPostsDisplay />
-    </SafeAreaView>
+    </Screen>
   );
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { SafeAreaView } from 'react-native';
+import { Screen } from '@/components/ui/screen';
 import { SpotlightButton } from '../../components/SpotlightButton';
-import { PRIMARY_BACKGROUND } from '../../globalStyles';
 import { router } from 'expo-router';
 import LoginPhoneNumberStep from './LoginPhoneNumberStep';
 import VerifyOtpStep from '../signup/VerifyOtpStep';
@@ -34,14 +33,9 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: PRIMARY_BACKGROUND,
-      }}
-    >
+    <Screen>
       <SpotlightButton text="Back" onPress={() => router.back()} />
       {renderStepContent()}
-    </SafeAreaView>
+    </Screen>
   );
 }
