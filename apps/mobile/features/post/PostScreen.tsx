@@ -1,63 +1,62 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import SnippetUploadBox from './SnippetUploadBox';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { useDelayedLoading } from '@/hooks/useDelayedLoading';
 import Toast from 'react-native-toast-message';
+import { Screen } from '@/components/ui/screen';
+import { useDelayedLoading } from '@/hooks/useDelayedLoading';
+import { SnippetUploadBox, type SnippetFile } from './SnippetUploadBox';
 import SnippetTrimmer from './SnippetTrimmer';
 import SnippetSubmission from './SnippetSubmission';
 
-type AudioProcessingModes = 'UPLOAD' | 'TRIM' | 'SUBMIT' | 'REJECT';
+type Step = 'UPLOAD' | 'TRIM' | 'SUBMIT';
 
 export const MIN_DURATION_IN_SECONDS = 14;
 export const MAX_DURATION_IN_SECONDS = 16;
 
-export default function PostTab() {
-  const [snippetFile, setSnippetFile] = useState<{ name: string; uri: string } | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [mode, setMode] = useState<AudioProcessingModes>('UPLOAD');
-  const { delayedLoading } = useDelayedLoading(isLoading);
+export function PostScreen() {
+  const [snippetFile, setSnippetFile] = useState<SnippetFile | null>(null);
+  const [isValidating, setIsValidating] = useState(false);
+  const [step, setStep] = useState<Step>('UPLOAD');
+  const { delayedLoading } = useDelayedLoading(isValidating);
   const player = useAudioPlayer(null, { updateInterval: 100 });
+  // The trimmer reads player.currentTime, so this keeps the screen re-rendering during playback
   const status = useAudioPlayerStatus(player);
+  const validatingRef = useRef(false);
 
+  // A picked file is validated once the player reports it loaded
   useEffect(() => {
-    if (snippetFile) {
-      setIsLoading(true);
-      player.replace({ uri: snippetFile.uri });
-    }
-  }, [snippetFile]);
+    let wasLoaded = player.currentStatus.isLoaded;
+    const subscription = player.addListener('playbackStatusUpdate', (update) => {
+      const justLoaded = update.isLoaded && !wasLoaded;
+      wasLoaded = update.isLoaded;
+      if (!justLoaded || !validatingRef.current) return;
 
-  useEffect(() => {
-    if (status.isLoaded && snippetFile) {
-      const resultingMode = processAudio();
-      setMode(resultingMode);
-      setIsLoading(false);
-    }
-  }, [status.isLoaded]);
+      validatingRef.current = false;
+      setIsValidating(false);
+      if (update.duration < MIN_DURATION_IN_SECONDS) {
+        Toast.show({
+          type: 'error',
+          text1: 'Snippet is too short! The people need to hear at least 15 secs of your work!',
+        });
+      } else {
+        setStep(update.duration > MAX_DURATION_IN_SECONDS ? 'TRIM' : 'SUBMIT');
+      }
+    });
+    return () => subscription.remove();
+  }, [player]);
 
-  useEffect(() => {
-    if (mode === 'REJECT') {
-      setMode('UPLOAD');
-      Toast.show({
-        type: 'error',
-        text1: 'Snippet is too short! The people need to hear at least 15 secs of your work!',
-      });
-    }
-  }, [mode]);
-
-  return <SafeAreaView className="flex-1 bg-background">{renderStep(mode)}</SafeAreaView>;
-
-  function processAudio(): AudioProcessingModes {
-    if (status.duration < MIN_DURATION_IN_SECONDS) return 'REJECT';
-    if (status.duration > MAX_DURATION_IN_SECONDS) return 'TRIM';
-
-    return 'SUBMIT';
+  function pickSnippet(file: SnippetFile) {
+    setSnippetFile(file);
+    setIsValidating(true);
+    validatingRef.current = true;
+    player.replace({ uri: file.uri });
   }
 
-  function renderStep(mode: AudioProcessingModes) {
-    switch (mode) {
+  return <Screen>{renderStep()}</Screen>;
+
+  function renderStep() {
+    switch (step) {
       case 'UPLOAD':
-        return <SnippetUploadBox chooseSnippetFile={setSnippetFile} isLoading={delayedLoading} />;
+        return <SnippetUploadBox onPick={pickSnippet} isLoading={delayedLoading} />;
       case 'TRIM':
         return (
           <SnippetTrimmer
@@ -65,11 +64,11 @@ export default function PostTab() {
             player={player}
             goBack={() => {
               setSnippetFile(null);
-              setMode('UPLOAD');
+              setStep('UPLOAD');
             }}
             trimSnippet={(startTime, endTime) => {
               console.log(`trimming the damn snippet from ${startTime} to ${endTime}`);
-              setMode('SUBMIT');
+              setStep('SUBMIT');
             }}
           />
         );
