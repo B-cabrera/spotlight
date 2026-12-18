@@ -1,4 +1,3 @@
-import { TERTIARY_COLOR } from '@/globalStyles';
 import { useEffect } from 'react';
 import { useAnimatedValue, View } from 'react-native';
 import { Animated } from 'react-native';
@@ -31,16 +30,10 @@ export default function AudioTrimmerRectangle({
   return (
     <View
       pointerEvents="none"
-      style={{
-        position: 'absolute',
-        borderWidth: 1,
-        borderRadius: 10,
-        borderColor: TERTIARY_COLOR,
-        width: width,
-        height: '100%',
-        backgroundColor: 'rgba(227, 225, 222, 0.5)',
-      }}
+      className="absolute h-full rounded-[10px] border border-foreground bg-foreground/50"
+      style={{ width }}
     >
+      {/* Animated.View takes no className, so the fill is a plain child */}
       <Animated.View
         style={{
           height: '100%',
@@ -48,10 +41,10 @@ export default function AudioTrimmerRectangle({
             inputRange: [0, 1],
             outputRange: ['0%', '100%'],
           }),
-          borderRadius: 10,
-          backgroundColor: 'rgba(227, 225, 222, 0.9)',
         }}
-      />
+      >
+        <View className="flex-1 rounded-[10px] bg-foreground/90" />
+      </Animated.View>
     </View>
   );
 }
