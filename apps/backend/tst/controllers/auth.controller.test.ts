@@ -12,10 +12,12 @@ import {
 import * as authRepo from '../../src/repos/auth.repo.ts';
 import * as supabase from '../../src/db/supabase/supabase.ts';
 import {
+  AUTH_ERROR_MESSAGES,
   logUserIn,
   logUserOut,
   refreshSession,
   signUserUp,
+  toAuthErrorResponse,
   verifyOTP,
 } from '../../src/controllers/auth.controller.ts';
 import { AuthLocals } from '../../src/middlewares/auth/auth.guard.ts';
@@ -37,6 +39,60 @@ const fakeSession = {
 } as Session;
 
 describe('AuthController', () => {
+  describe('toAuthErrorResponse', () => {
+    const apiError = (message: string, status: number, code?: string) =>
+      new AuthApiError(message, status, code);
+
+    type Case = [
+      Parameters<typeof toAuthErrorResponse>[1],
+      AuthError,
+      number,
+      keyof typeof AUTH_ERROR_MESSAGES,
+    ];
+
+    it.each<Case>([
+      [
+        'verify',
+        apiError('Token has expired or is invalid', 403, 'otp_expired'),
+        400,
+        'invalidCode',
+      ],
+      ['verify', apiError('Token has expired or is invalid', 403), 400, 'invalidCode'],
+      ['verify', apiError('Invalid token', 400, 'validation_failed'), 400, 'invalidCode'],
+      [
+        'signup',
+        apiError('Invalid phone number format', 400, 'validation_failed'),
+        400,
+        'invalidPhoneNumber',
+      ],
+      [
+        'login',
+        apiError('Invalid phone number format', 400, 'validation_failed'),
+        400,
+        'invalidPhoneNumber',
+      ],
+      ['signup', apiError('After 60 seconds', 429, 'over_sms_send_rate_limit'), 429, 'rateLimited'],
+      [
+        'verify',
+        apiError('Request rate limit reached', 429, 'over_request_rate_limit'),
+        429,
+        'rateLimited',
+      ],
+      ['login', apiError('Too many', 429), 429, 'rateLimited'],
+      ['login', apiError('Signups not allowed for otp', 422, 'otp_disabled'), 404, 'userNotFound'],
+      ['login', apiError('User not found', 404, 'user_not_found'), 404, 'userNotFound'],
+      ['signup', apiError('Error sending sms: twilio', 400, 'sms_send_failed'), 400, 'smsFailed'],
+      ['signup', apiError('Signups not allowed for otp', 422, 'otp_disabled'), 500, 'unexpected'],
+      ['verify', apiError('Database error', 500, 'unexpected_failure'), 500, 'unexpected'],
+      ['login', new AuthRetryableFetchError('fetch failed', 0), 500, 'unexpected'],
+    ])('maps a %s error (case %#)', (flow, error, status, messageKey) => {
+      expect(toAuthErrorResponse(error, flow)).toStrictEqual({
+        status,
+        message: AUTH_ERROR_MESSAGES[messageKey],
+      });
+    });
+  });
+
   describe('signUserUp', () => {
     let request: MockRequest<Request>;
     let response: MockResponse<Response>;
@@ -49,16 +105,16 @@ describe('AuthController', () => {
       response = createResponse();
     });
 
-    it('should respond with 500 if user existence check fails', async () => {
+    it('should respond with a generic 500 if user existence check fails', async () => {
       jest
         .spyOn(authRepo, 'checkIfUserExists')
-        .mockImplementationOnce(async () => new Error('test error'));
+        .mockImplementationOnce(async () => new Error('relation "users" does not exist'));
       mockAuthClient({ signInWithOtp: jest.fn(async () => noSession()) });
 
       await signUserUp(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getJSONData()).toBe('test error');
+      expect(response._getJSONData()).toBe(AUTH_ERROR_MESSAGES.unexpected);
     });
 
     it('should respond with 409 conflict if user exists', async () => {
@@ -71,31 +127,30 @@ describe('AuthController', () => {
       expect(response._getJSONData()).toBe('Phone number already in use.');
     });
 
-    it('should respond with status from supabase error if present', async () => {
+    it('should send a friendly message, not the Supabase one', async () => {
       jest.spyOn(authRepo, 'checkIfUserExists').mockResolvedValueOnce(false);
-      const fakeSupabaseError = {
-        status: StatusCodes.BAD_REQUEST,
-        message: 'fake supabase error',
-      } as AuthError;
-      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
+      const supabaseError = new AuthApiError(
+        'For security purposes, you can only request this after 42 seconds.',
+        429,
+        'over_sms_send_rate_limit',
+      );
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(supabaseError)) });
 
       await signUserUp(request, response, () => {});
 
-      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getJSONData()).toBe('fake supabase error');
+      expect(response.statusCode).toBe(StatusCodes.TOO_MANY_REQUESTS);
+      expect(response._getJSONData()).toBe(AUTH_ERROR_MESSAGES.rateLimited);
     });
 
-    it('should respond with 500 if no status from supabase error', async () => {
+    it('should respond with a generic 500 for an unknown Supabase error', async () => {
       jest.spyOn(authRepo, 'checkIfUserExists').mockResolvedValueOnce(false);
-      const fakeSupabaseError = {
-        message: 'fake supabase error',
-      } as AuthError;
-      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
+      const supabaseError = { message: 'fake supabase error' } as AuthError;
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(supabaseError)) });
 
       await signUserUp(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getJSONData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe(AUTH_ERROR_MESSAGES.unexpected);
     });
 
     it('should respond with 204 if new user and verification code sends', async () => {
@@ -132,29 +187,24 @@ describe('AuthController', () => {
       expect(verifyOtp).toBeCalledWith({ phone: '+123', token: '123456', type: 'sms' });
     });
 
-    it('should respond with supabase status if supabase error', async () => {
-      const fakeSupabaseError = {
-        status: StatusCodes.BAD_REQUEST,
-        message: 'fake supabase error',
-      } as AuthError;
-      mockAuthClient({ verifyOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
+    it('should respond 400 with a friendly message for a wrong or expired code', async () => {
+      const supabaseError = new AuthApiError('Token has expired or is invalid', 403, 'otp_expired');
+      mockAuthClient({ verifyOtp: jest.fn(async () => noSession(supabaseError)) });
 
       await verifyOTP(request, response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getJSONData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe(AUTH_ERROR_MESSAGES.invalidCode);
     });
 
-    it('should respond with 500 if no status from supabase error', async () => {
-      const fakeSupabaseError = {
-        message: 'fake supabase error',
-      } as AuthError;
-      mockAuthClient({ verifyOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
+    it('should respond with a generic 500 for an unknown Supabase error', async () => {
+      const supabaseError = { message: 'fake supabase error' } as AuthError;
+      mockAuthClient({ verifyOtp: jest.fn(async () => noSession(supabaseError)) });
 
       await verifyOTP(request, response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getJSONData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe(AUTH_ERROR_MESSAGES.unexpected);
     });
 
     it('should respond with 500 if no data or session from supabase', async () => {
@@ -163,7 +213,7 @@ describe('AuthController', () => {
       await verifyOTP(request, response, jest.fn());
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getJSONData()).toBe('Error verifying OTP.');
+      expect(response._getJSONData()).toBe(AUTH_ERROR_MESSAGES.unexpected);
     });
 
     it('should return the new session in the body if verification succeeds', async () => {
@@ -185,8 +235,6 @@ describe('AuthController', () => {
     });
   });
 
-  // basically duplicate tests as sign up
-  // it is essentially the same logic, just doesn't create a user
   describe('logUserIn', () => {
     let request: MockRequest<Request>;
     let response: MockResponse<Response>;
@@ -199,42 +247,36 @@ describe('AuthController', () => {
       response = createResponse();
     });
 
-    it('should respond with 422 and custom message if user doesnt exist', async () => {
-      const fakeSupabaseError = {
-        status: StatusCodes.UNPROCESSABLE_ENTITY,
-        message: 'fake supabase error',
-      } as AuthError;
-      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
+    it('should not create users', async () => {
+      const signInWithOtp = jest.fn(async () => noSession());
+      mockAuthClient({ signInWithOtp });
 
       await logUserIn(request, response, () => {});
 
-      expect(response.statusCode).toBe(StatusCodes.UNPROCESSABLE_ENTITY);
-      expect(response._getJSONData()).toBe("User doesn't exist.");
+      expect(signInWithOtp).toBeCalledWith({
+        phone: '+1234',
+        options: { shouldCreateUser: false },
+      });
     });
 
-    it('should respond with supabase status and message if error is not 422', async () => {
-      const fakeSupabaseError = {
-        status: StatusCodes.BAD_REQUEST,
-        message: 'fake supabase error',
-      } as AuthError;
-      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
+    it('should respond 404 with a friendly message if the user does not exist', async () => {
+      const supabaseError = new AuthApiError('Signups not allowed for otp', 422, 'otp_disabled');
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(supabaseError)) });
 
       await logUserIn(request, response, () => {});
 
-      expect(response.statusCode).toBe(StatusCodes.BAD_REQUEST);
-      expect(response._getJSONData()).toBe('fake supabase error');
+      expect(response.statusCode).toBe(StatusCodes.NOT_FOUND);
+      expect(response._getJSONData()).toBe(AUTH_ERROR_MESSAGES.userNotFound);
     });
 
-    it('should respond with 500 if no status from supabase error', async () => {
-      const fakeSupabaseError = {
-        message: 'fake supabase error',
-      } as AuthError;
-      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(fakeSupabaseError)) });
+    it('should respond with a generic 500 for an unknown Supabase error', async () => {
+      const supabaseError = { message: 'fake supabase error' } as AuthError;
+      mockAuthClient({ signInWithOtp: jest.fn(async () => noSession(supabaseError)) });
 
       await logUserIn(request, response, () => {});
 
       expect(response.statusCode).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(response._getJSONData()).toBe('fake supabase error');
+      expect(response._getJSONData()).toBe(AUTH_ERROR_MESSAGES.unexpected);
     });
 
     it('should respond with 204 if valid user and verification code sends', async () => {
