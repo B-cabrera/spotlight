@@ -1,19 +1,24 @@
 import { useState } from 'react';
 import { View } from 'react-native';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { TERTIARY_COLOR } from '../../../globalStyles';
-import { IconTabs } from '../../../components/IconTabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function LowerPostsDisplay() {
-  const [tabIndex, setTabIndex] = useState(0);
+  const [tab, setTab] = useState('snippets');
 
   return (
     <View style={{ flex: 1 }}>
-      <IconTabs
-        icons={['graphic-eq', 'library-music']}
-        value={tabIndex}
-        onChange={setTabIndex}
-        color={TERTIARY_COLOR}
-      />
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList>
+          <TabsTrigger value="snippets">
+            <MaterialIcons name="graphic-eq" size={24} color={TERTIARY_COLOR} />
+          </TabsTrigger>
+          <TabsTrigger value="library">
+            <MaterialIcons name="library-music" size={24} color={TERTIARY_COLOR} />
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
     </View>
   );
 }
