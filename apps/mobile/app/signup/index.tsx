@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import SignUpPhoneNumberStep from './SignUpPhoneNumberStep';
-import VerifyOtpStep from './VerifyOtpStep';
+import { SignUpPhoneNumberStep } from '@/features/auth/SignUpPhoneNumberStep';
+import { VerifyOtpStep } from '@/features/auth/VerifyOtpStep';
 import { useGenresQuery } from '../../fetcher/queries/useGenresQuery';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { LoadingScreen } from '../../components/LoadingScreen';
@@ -43,6 +43,7 @@ export default function SignUpScreen() {
       case SignUpSteps.PHONE_NUMBER:
         return (
           <SignUpPhoneNumberStep
+            defaultPhoneNumber={finalPhoneNumber}
             finalizePhoneNumber={(phoneNumber) => {
               setFinalPhoneNumber(phoneNumber);
               setCurrentStep(SignUpSteps.VERIFY);
@@ -53,7 +54,7 @@ export default function SignUpScreen() {
         return (
           <VerifyOtpStep
             next={() => setCurrentStep(SignUpSteps.COMPLETE_PROFILE)}
-            finalizedPhoneNumber={finalPhoneNumber}
+            phoneNumber={finalPhoneNumber}
           />
         );
       case SignUpSteps.COMPLETE_PROFILE:
@@ -108,7 +109,13 @@ export default function SignUpScreen() {
 
   return (
     <Screen>
-      <Button onPress={() => router.back()}>
+      <Button
+        onPress={() =>
+          currentStep === SignUpSteps.VERIFY
+            ? setCurrentStep(SignUpSteps.PHONE_NUMBER)
+            : router.back()
+        }
+      >
         <Text>Back</Text>
       </Button>
       {renderStepContent()}
