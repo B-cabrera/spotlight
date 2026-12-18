@@ -1,7 +1,8 @@
 import { StyleSheet, View, Text } from 'react-native';
 import { TERTIARY_COLOR } from '../../globalStyles';
-import { Avatar } from '../../components/Avatar';
-import { SkeletonCircle } from '../../components/SkeletonCircle';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type ProfileInfoDisplayProps = {
   isLoading: boolean;
@@ -20,7 +21,16 @@ export const ProfileInfoDisplay = ({
   return (
     <View style={styles.infoContainer}>
       <View style={{ flex: 0 }}>
-        {isLoading ? <SkeletonCircle size={80} /> : <Avatar size={80} uri={pfpLink} />}
+        {isLoading ? (
+          <Skeleton className="size-20 rounded-full" />
+        ) : (
+          <Avatar alt="Profile picture" className="size-20">
+            <AvatarImage source={{ uri: pfpLink ?? undefined }} />
+            <AvatarFallback>
+              <Ionicons name="person-sharp" size={40} color="white" style={{ opacity: 0.5 }} />
+            </AvatarFallback>
+          </Avatar>
+        )}
       </View>
       {!isLoading && (
         <View style={styles.numbersContainer}>

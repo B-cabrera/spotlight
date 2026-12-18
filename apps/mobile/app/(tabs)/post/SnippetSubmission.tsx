@@ -49,7 +49,7 @@ const SnippetSubmission = ({ snippetFilename }: SnippetSubmissionProps) => {
         onTextChange={() => null}
         maxLength={150}
         multiline={true}
-        numberofLines={3}
+        numberOfLines={3}
       />
       <Button className="w-full">
         <UIText>Post</UIText>

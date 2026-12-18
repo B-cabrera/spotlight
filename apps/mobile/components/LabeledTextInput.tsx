@@ -1,62 +1,45 @@
-import { View, Text, TextInput } from 'react-native';
-import { BLACK, TERTIARY_COLOR } from '../globalStyles';
+import { View } from 'react-native';
+import { Input } from '@/components/ui/input';
+import { Text } from '@/components/ui/text';
+import { BLACK } from '../globalStyles';
 
 type LabeledTextInputProps = {
   label: string;
   maxLength?: number;
   onTextChange: (text: string) => void;
   multiline?: boolean;
-  numberofLines?: number;
+  numberOfLines?: number;
   errorMessage?: string;
   text?: string;
 };
+
+const LINE_HEIGHT = 32;
 
 export const LabeledTextInput = ({
   label,
   maxLength,
   onTextChange,
   multiline,
-  numberofLines,
+  numberOfLines = 1,
   errorMessage,
   text,
 }: LabeledTextInputProps) => {
   return (
-    <View
-      style={{
-        gap: 5,
-      }}
-    >
-      <Text style={{ color: TERTIARY_COLOR, fontFamily: 'Montserrat', fontSize: 12 }}>{label}</Text>
-      <TextInput
-        style={{
-          backgroundColor: '#424242',
-          height: multiline ? numberofLines! * 32 : 32,
-          borderRadius: 5,
-          color: TERTIARY_COLOR,
-          fontFamily: 'Montserrat',
-          fontSize: 15,
-          paddingLeft: 10,
-          textAlignVertical: multiline ? 'top' : 'center',
-        }}
+    <View className="gap-[5px]">
+      <Text className="text-[12px]">{label}</Text>
+      <Input
+        style={multiline ? { height: numberOfLines * LINE_HEIGHT } : undefined}
         selectionColor={BLACK}
         autoCapitalize="none"
         autoCorrect={false}
         onChangeText={onTextChange}
         maxLength={maxLength}
         multiline={multiline}
-        numberOfLines={numberofLines}
+        numberOfLines={numberOfLines}
         value={text}
       />
       {errorMessage && (
-        <Text
-          style={{
-            color: '#FF6347',
-            fontFamily: 'Montserrat-Light',
-            fontSize: 13,
-          }}
-        >
-          {errorMessage}
-        </Text>
+        <Text className="text-destructive font-light text-[13px]">{errorMessage}</Text>
       )}
     </View>
   );
