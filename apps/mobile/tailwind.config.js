@@ -53,6 +53,7 @@ module.exports = {
         },
         gold: 'hsl(var(--gold))',
         sky: 'hsl(var(--sky))',
+        inactive: 'hsl(var(--inactive))',
       },
       borderRadius: {
         lg: 'var(--radius)',

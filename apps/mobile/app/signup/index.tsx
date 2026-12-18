@@ -1,4 +1,4 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Screen } from '@/components/ui/screen';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { router } from 'expo-router';
@@ -107,11 +107,11 @@ export default function SignUpScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-background">
+    <Screen>
       <Button onPress={() => router.back()}>
         <Text>Back</Text>
       </Button>
       {renderStepContent()}
-    </SafeAreaView>
+    </Screen>
   );
 }

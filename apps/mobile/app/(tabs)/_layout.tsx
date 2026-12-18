@@ -2,7 +2,8 @@ import { Tabs } from 'expo-router';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { BLACK, TERTIARY_COLOR } from '../../globalStyles';
-import { Text } from 'react-native';
+import { Text } from '@/components/ui/text';
+import { cn } from '@/lib/utils';
 
 export default function TabLayout() {
   return (
@@ -13,9 +14,7 @@ export default function TabLayout() {
           backgroundColor: BLACK,
           borderTopWidth: 0,
         },
-        tabBarLabelStyle: {
-          fontFamily: 'Montserrat',
-        },
+        tabBarLabel: TabBarLabel,
       }}
     >
       <Tabs.Screen
@@ -28,17 +27,6 @@ export default function TabLayout() {
               size={24}
               color={TERTIARY_COLOR}
             />
-          ),
-          tabBarLabel: ({ focused }) => (
-            <Text
-              style={{
-                color: focused ? TERTIARY_COLOR : 'grey',
-                fontFamily: 'Montserrat',
-                fontSize: 11,
-              }}
-            >
-              Home
-            </Text>
           ),
         }}
       />
@@ -53,17 +41,6 @@ export default function TabLayout() {
               color={TERTIARY_COLOR}
             />
           ),
-          tabBarLabel: ({ focused }) => (
-            <Text
-              style={{
-                color: focused ? TERTIARY_COLOR : 'grey',
-                fontFamily: 'Montserrat',
-                fontSize: 11,
-              }}
-            >
-              Spotlight
-            </Text>
-          ),
         }}
       />
       <Tabs.Screen
@@ -77,17 +54,6 @@ export default function TabLayout() {
               color={TERTIARY_COLOR}
             />
           ),
-          tabBarLabel: ({ focused }) => (
-            <Text
-              style={{
-                color: focused ? TERTIARY_COLOR : 'grey',
-                fontFamily: 'Montserrat',
-                fontSize: 11,
-              }}
-            >
-              Post
-            </Text>
-          ),
         }}
       />
       <Tabs.Screen
@@ -100,17 +66,6 @@ export default function TabLayout() {
               size={24}
               color={TERTIARY_COLOR}
             />
-          ),
-          tabBarLabel: ({ focused }) => (
-            <Text
-              style={{
-                color: focused ? TERTIARY_COLOR : 'grey',
-                fontFamily: 'Montserrat',
-                fontSize: 11,
-              }}
-            >
-              Saves
-            </Text>
           ),
         }}
       />
@@ -126,20 +81,17 @@ export default function TabLayout() {
               color={TERTIARY_COLOR}
             />
           ),
-          tabBarLabel: ({ focused }) => (
-            <Text
-              style={{
-                color: focused ? TERTIARY_COLOR : 'grey',
-                fontFamily: 'Montserrat',
-                fontSize: 11,
-              }}
-            >
-              Profile
-            </Text>
-          ),
           lazy: false,
         }}
       />
     </Tabs>
+  );
+}
+
+function TabBarLabel({ focused, children }: { focused: boolean; children: string }) {
+  return (
+    <Text className={cn('text-[11px]', focused ? 'text-foreground' : 'text-inactive')}>
+      {children}
+    </Text>
   );
 }
