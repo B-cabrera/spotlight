@@ -3,6 +3,7 @@ import pluginJs from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import pluginQuery from '@tanstack/eslint-plugin-query';
+import { builtinRules } from 'eslint/use-at-your-own-risk';
 
 /** @type {import('eslint').Linter.Config[]} */
 export default [
@@ -51,6 +52,34 @@ export default [
               message: 'Use a hook from fetcher/queries or fetcher/mutations.',
             },
           ],
+        },
+      ],
+    },
+  },
+  {
+    // A second copy of no-restricted-syntax, so styling can warn while the queryKey rule errors
+    files: ['apps/mobile/**/*.{js,ts,tsx}'],
+    ignores: [
+      'apps/mobile/tailwind.config.js',
+      'apps/mobile/globalStyles.ts',
+      'apps/mobile/**/{theme,tokens}/**',
+      'apps/mobile/**/{theme,tokens}.{js,ts}',
+    ],
+    plugins: {
+      local: { rules: { 'no-restricted-style': builtinRules.get('no-restricted-syntax') } },
+    },
+    rules: {
+      // TODO: error once the screens are on tokens
+      'local/no-restricted-style': [
+        'warn',
+        {
+          selector: 'Literal[value=/^#([0-9a-f]{3,8})$/i]',
+          message: 'Use a color token from tailwind.config.js instead of a hex color.',
+        },
+        {
+          selector: "Property[key.name='fontFamily'], Property[key.value='fontFamily']",
+          message:
+            'Use a font-light, font-sans, font-semibold or font-bold class instead of fontFamily.',
         },
       ],
     },
