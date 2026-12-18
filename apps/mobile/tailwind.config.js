@@ -3,7 +3,7 @@ const { hairlineWidth } = require('nativewind/theme');
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
-  content: ['./{app,components,lib,utils,util-screens,hooks,auth}/**/*.{ts,tsx}'],
+  content: ['./{app,components,features,lib,utils,util-screens,hooks,auth}/**/*.{ts,tsx}'],
   presets: [require('nativewind/preset')],
   // Custom fonts on Android ignore fontWeight, so each weight is its own family:
   // font-light / font-normal / font-semibold / font-bold switch family, not weight.

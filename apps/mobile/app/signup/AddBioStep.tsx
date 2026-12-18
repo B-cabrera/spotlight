@@ -7,7 +7,7 @@ import { Text as UIText } from '@/components/ui/text';
 import { bioSchema } from '@spotlight/contracts';
 import { useCompleteProfileMutation } from '../../fetcher/mutations/useCompleteProfileMutation';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
-import { LoadingScreen } from '../../util-screens/LoadingScreen';
+import { LoadingScreen } from '../../components/LoadingScreen';
 import { Banner } from '../../components/Banner';
 
 const { commonStyles } = styles;
