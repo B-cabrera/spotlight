@@ -1,6 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { BLACK, PRIMARY_COLOR, TERTIARY_COLOR } from '../../globalStyles';
-import { Theme } from 'react-native-otp-entry';
+import { TERTIARY_COLOR } from '../../globalStyles';
 
 const commonStyles = StyleSheet.create({
   rootView: {
@@ -25,70 +24,6 @@ const commonStyles = StyleSheet.create({
   },
 });
 
-const phoneNumberStepStyles = StyleSheet.create({
-  phoneNumberContainer: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  countryCodeText: {
-    fontSize: 26,
-    marginRight: 8,
-    color: TERTIARY_COLOR,
-    fontFamily: 'Montserrat-Light',
-  },
-  phoneNumberInput: {
-    borderBottomColor: BLACK,
-    borderBottomWidth: 2,
-    flex: 0.9,
-    fontSize: 26,
-    color: TERTIARY_COLOR,
-    fontFamily: 'Montserrat-Light',
-    letterSpacing: 2,
-    paddingLeft: 8,
-  },
-});
-
-const verifyStepStyles = StyleSheet.create({
-  inputView: {
-    display: 'flex',
-    width: '100%',
-    gap: '30%',
-  },
-  errorBannerStyle: {
-    paddingHorizontal: 50,
-  },
-});
-const otpInputStyle: Theme = {
-  containerStyle: {
-    paddingHorizontal: 20,
-    alignSelf: 'center',
-    width: undefined,
-    gap: 9,
-  },
-  pinCodeContainerStyle: {
-    width: 50,
-    height: 54,
-    borderWidth: 0,
-    backgroundColor: BLACK,
-    borderRadius: 5,
-  },
-  pinCodeTextStyle: {
-    fontSize: 15,
-    color: 'white',
-    fontFamily: 'Montserrat-SemiBold',
-  },
-  filledPinCodeContainerStyle: {
-    backgroundColor: '#424242',
-  },
-  focusStickStyle: {
-    backgroundColor: PRIMARY_COLOR,
-  },
-};
-
 export default {
   commonStyles,
-  phoneNumberStepStyles,
-  verifyStepStyles,
-  otpInputStyle,
 };
