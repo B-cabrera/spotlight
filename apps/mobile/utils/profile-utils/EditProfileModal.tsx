@@ -1,5 +1,7 @@
 import { Modal, View, TouchableOpacity, Text } from 'react-native';
-import { Avatar } from '../../components/Avatar';
+import Feather from '@expo/vector-icons/Feather';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LabeledTextInput } from '../../components/LabeledTextInput';
 import { SpotlightButton } from '../../components/SpotlightButton';
 import { PRIMARY_BACKGROUND, BLACK, TERTIARY_COLOR } from '../../globalStyles';
@@ -119,7 +121,17 @@ export const EditProfileModal = ({
             </View>
             <View style={{ padding: 20, gap: 10 }}>
               <View style={{ alignSelf: 'center', flexDirection: 'row', gap: 10 }}>
-                <Avatar size={80} uri={draft.pfpUri ?? profile.pfpLink} />
+                <Avatar alt="Profile picture" className="size-20">
+                  <AvatarImage source={{ uri: draft.pfpUri ?? profile.pfpLink ?? undefined }} />
+                  <AvatarFallback>
+                    <Ionicons
+                      name="person-sharp"
+                      size={40}
+                      color="white"
+                      style={{ opacity: 0.5 }}
+                    />
+                  </AvatarFallback>
+                </Avatar>
                 <TouchableOpacity
                   onPress={async () => {
                     const result = await ImagePicker.launchImageLibraryAsync({
@@ -130,7 +142,11 @@ export const EditProfileModal = ({
                     if (!result.canceled) updateDraft({ pfpUri: result.assets[0].uri });
                   }}
                 >
-                  <Avatar size={80} icon="camera" />
+                  <Avatar alt="Choose a new profile picture" className="size-20">
+                    <AvatarFallback>
+                      <Feather name="camera" size={40} color="white" style={{ opacity: 0.5 }} />
+                    </AvatarFallback>
+                  </Avatar>
                 </TouchableOpacity>
               </View>
               <LabeledTextInput
