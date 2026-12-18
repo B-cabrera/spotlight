@@ -1,12 +1,12 @@
 import { Alert, View } from 'react-native';
 import { Screen } from '@/components/ui/screen';
-import { TERTIARY_COLOR } from '../../../globalStyles';
 import UpperProfileInfo from './UpperProfileInfo';
 import { useGetUserProfileQuery } from '../../../fetcher/queries/useGetUserProfileQuery';
 import LowerPostsDisplay from './LowerPostsDisplay';
 import { useEffect } from 'react';
 import Toast from 'react-native-toast-message';
-import { SpotlightButton } from '../../../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
 import { useAuth } from '../../../auth/AuthProvider';
 import { useDeleteAccountMutation } from '../../../fetcher/mutations/useDeleteAccountMutation';
 
@@ -46,19 +46,12 @@ export default function ProfileTab() {
   return (
     <Screen>
       <View style={{ alignItems: 'flex-end' }}>
-        <SpotlightButton
-          text="Log out"
-          variant="justText"
-          textStyle={{ color: TERTIARY_COLOR }}
-          onPress={signOut}
-        />
-        <SpotlightButton
-          text="Delete account"
-          variant="justText"
-          textStyle={{ color: TERTIARY_COLOR }}
-          onPress={confirmDeleteAccount}
-          disabled={isDeletingAccount}
-        />
+        <Button variant="ghost" onPress={signOut}>
+          <Text className="text-foreground">Log out</Text>
+        </Button>
+        <Button variant="ghost" onPress={confirmDeleteAccount} disabled={isDeletingAccount}>
+          <Text className="text-foreground">Delete account</Text>
+        </Button>
       </View>
       <UpperProfileInfo isLoadingProfile={isPending} profile={data} />
       <LowerPostsDisplay />

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Screen } from '@/components/ui/screen';
-import { SpotlightButton } from '../../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text } from '@/components/ui/text';
 import { router } from 'expo-router';
 import LoginPhoneNumberStep from './LoginPhoneNumberStep';
 import VerifyOtpStep from '../signup/VerifyOtpStep';
@@ -34,7 +35,9 @@ export default function LoginScreen() {
 
   return (
     <Screen>
-      <SpotlightButton text="Back" onPress={() => router.back()} />
+      <Button onPress={() => router.back()}>
+        <Text>Back</Text>
+      </Button>
       {renderStepContent()}
     </Screen>
   );
