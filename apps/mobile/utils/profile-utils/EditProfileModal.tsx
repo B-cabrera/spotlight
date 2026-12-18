@@ -144,7 +144,7 @@ export const EditProfileModal = ({
                 text={draft.bio ?? profile.userBio ?? undefined}
                 multiline
                 maxLength={102}
-                numberofLines={3}
+                numberOfLines={3}
               />
               <MultiSelectChipsInput
                 placeholderText="What are your preferred genres?"

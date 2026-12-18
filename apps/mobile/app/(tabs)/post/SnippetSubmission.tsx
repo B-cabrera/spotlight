@@ -46,7 +46,7 @@ const SnippetSubmission = ({ snippetFilename }: SnippetSubmissionProps) => {
         onTextChange={() => null}
         maxLength={150}
         multiline={true}
-        numberofLines={3}
+        numberOfLines={3}
       />
       <SpotlightButton text="Post" style={{ width: '100%' }} textStyle={{ textAlign: 'center' }} />
     </View>

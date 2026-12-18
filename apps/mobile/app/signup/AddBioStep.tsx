@@ -58,7 +58,7 @@ export default function AddBioStep({ nextStep, finalizedAccountInfo }: AddBioSte
         }}
         multiline
         maxLength={102}
-        numberofLines={4}
+        numberOfLines={4}
         errorMessage={validationError}
       />
 
