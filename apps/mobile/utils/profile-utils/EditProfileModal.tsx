@@ -3,7 +3,8 @@ import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LabeledTextInput } from '../../components/LabeledTextInput';
-import { SpotlightButton } from '../../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 import { PRIMARY_BACKGROUND, BLACK, TERTIARY_COLOR } from '../../globalStyles';
 import { useState } from 'react';
 import { MultiSelectChipsInput } from '../../components/MultiSelectChipsInput';
@@ -56,22 +57,18 @@ export const EditProfileModal = ({
   return (
     <>
       <View style={{ marginTop: 15, marginHorizontal: 20 }}>
-        <SpotlightButton
-          text={isLoading ? 'Loading profile..' : 'Edit Profile'}
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full"
           disabled={isLoading}
-          textStyle={{ fontFamily: 'Montserrat', textAlign: 'center' }}
-          style={{
-            width: '100%',
-            backgroundColor: 'transparent',
-            borderWidth: 1,
-            paddingVertical: 5,
-            borderColor: TERTIARY_COLOR,
-          }}
           onPress={() => {
             setDraft({});
             setIsEditingProfile(true);
           }}
-        />
+        >
+          <UIText>{isLoading ? 'Loading profile..' : 'Edit Profile'}</UIText>
+        </Button>
       </View>
       <Modal visible={isEditingProfile} animationType="slide" transparent>
         <View style={{ flex: 1, alignItems: 'center' }}>
@@ -96,12 +93,9 @@ export const EditProfileModal = ({
                 borderBottomWidth: 0.2,
               }}
             >
-              <SpotlightButton
-                text="Close"
-                textStyle={{ color: TERTIARY_COLOR }}
-                onPress={() => setIsEditingProfile(false)}
-                variant="justText"
-              />
+              <Button onPress={() => setIsEditingProfile(false)} variant="ghost">
+                <UIText className="text-foreground">Close</UIText>
+              </Button>
               <Text
                 style={{
                   color: TERTIARY_COLOR,
@@ -111,13 +105,9 @@ export const EditProfileModal = ({
               >
                 Edit Profile
               </Text>
-              <SpotlightButton
-                disabled={!hasChanges}
-                text="Save"
-                onPress={save}
-                textStyle={{ color: TERTIARY_COLOR }}
-                variant="justText"
-              />
+              <Button disabled={!hasChanges} onPress={save} variant="ghost">
+                <UIText className="text-foreground">Save</UIText>
+              </Button>
             </View>
             <View style={{ padding: 20, gap: 10 }}>
               <View style={{ alignSelf: 'center', flexDirection: 'row', gap: 10 }}>

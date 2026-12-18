@@ -2,7 +2,8 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { TERTIARY_COLOR } from '@/globalStyles';
 import { LabeledTextInput } from '@/components/LabeledTextInput';
-import { SpotlightButton } from '@/components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 
 type SnippetSubmissionProps = {
   snippetFilename: string;
@@ -17,7 +18,9 @@ const SnippetSubmission = ({ snippetFilename }: SnippetSubmissionProps) => {
           <Text style={{ fontFamily: 'Montserrat', color: TERTIARY_COLOR }}>{snippetFilename}</Text>
         </View>
         <View>
-          <SpotlightButton text="Replace" />
+          <Button>
+            <UIText>Replace</UIText>
+          </Button>
         </View>
       </View>
       <TouchableOpacity
@@ -48,7 +51,9 @@ const SnippetSubmission = ({ snippetFilename }: SnippetSubmissionProps) => {
         multiline={true}
         numberOfLines={3}
       />
-      <SpotlightButton text="Post" style={{ width: '100%' }} textStyle={{ textAlign: 'center' }} />
+      <Button className="w-full">
+        <UIText>Post</UIText>
+      </Button>
     </View>
   );
 };

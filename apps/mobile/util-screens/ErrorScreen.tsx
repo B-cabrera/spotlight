@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { TERTIARY_COLOR } from '../globalStyles';
-import { SpotlightButton } from '../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 
 type ErrorScreenProps =
   | {
@@ -58,11 +59,11 @@ export const ErrorScreen = (props: ErrorScreenProps) => {
           {props.error.message}
         </Text>
         {props.retryable && (
-          <SpotlightButton text={props.retryButtonText} onPress={props.retryFn} />
+          <Button onPress={props.retryFn}>
+            <UIText>{props.retryButtonText}</UIText>
+          </Button>
         )}
       </View>
     </View>
   );
 };
-
-<SpotlightButton text="testing" />;

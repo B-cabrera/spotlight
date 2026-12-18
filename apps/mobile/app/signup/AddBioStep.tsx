@@ -2,7 +2,8 @@ import { KeyboardAvoidingView, Text, View } from 'react-native';
 import { LabeledTextInput } from '../../components/LabeledTextInput';
 import styles from './styles';
 import { useState } from 'react';
-import { SpotlightButton } from '../../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 import { bioSchema } from '@spotlight/contracts';
 import { useCompleteProfileMutation } from '../../fetcher/mutations/useCompleteProfileMutation';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
@@ -63,19 +64,12 @@ export default function AddBioStep({ nextStep, finalizedAccountInfo }: AddBioSte
       />
 
       <View style={{ display: 'flex', gap: '5%', flexDirection: 'row' }}>
-        <SpotlightButton
-          text="Skip"
-          style={{ ...commonStyles.buttonTextStyle, flex: 0.5 }}
-          textStyle={commonStyles.buttonTextStyle}
-          variant="alt1"
-          disabled={isPending}
-          onPress={() => submit()}
-        />
-        <SpotlightButton
+        <Button className="flex-1" variant="tertiary" disabled={isPending} onPress={() => submit()}>
+          <UIText>Skip</UIText>
+        </Button>
+        <Button
           disabled={bio.length === 0 || isPending}
-          text="Continue"
-          style={{ ...commonStyles.buttonTextStyle, flex: 0.5 }}
-          textStyle={commonStyles.buttonTextStyle}
+          className="flex-1"
           onPress={() => {
             setValidationError('');
             const validationResult = bioSchema.safeParse(bio);
@@ -86,7 +80,9 @@ export default function AddBioStep({ nextStep, finalizedAccountInfo }: AddBioSte
 
             submit(bio);
           }}
-        />
+        >
+          <UIText>Continue</UIText>
+        </Button>
       </View>
       {error && <Banner type="error" text={error.message} withIcon />}
     </KeyboardAvoidingView>
