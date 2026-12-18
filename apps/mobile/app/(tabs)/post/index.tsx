@@ -1,1 +1,3 @@
-export { default } from '@/features/post/PostScreen';
+import { PostScreen } from '@/features/post/PostScreen';
+
+export default PostScreen;
