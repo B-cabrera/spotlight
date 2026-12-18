@@ -86,7 +86,7 @@ export default [
   },
   {
     // TODO: back to errors once Phase 5 rebuilds the post screens
-    files: ['apps/mobile/app/(tabs)/post/**'],
+    files: ['apps/mobile/features/post/**'],
     rules: {
       'no-restricted-syntax': 'warn',
       'react-hooks/set-state-in-effect': 'warn',
