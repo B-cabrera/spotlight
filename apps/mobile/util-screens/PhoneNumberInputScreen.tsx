@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, View, TextInput, ActivityIndicator, Text } from 'react-native';
 import { signUpSchema } from '@spotlight/contracts';
 import { Banner } from '../components/Banner';
-import { SpotlightButton } from '../components/SpotlightButton';
+import { Button } from '@/components/ui/button';
+import { Text as UIText } from '@/components/ui/text';
 import { BLACK, TERTIARY_COLOR } from '../globalStyles';
 import { useDelayedLoading } from '../hooks/useDelayedLoading';
 
@@ -119,8 +120,7 @@ export default function PhoneNumberStep({
         {isInvalidPhoneNumber && <Banner text="Invalid phone number." type="error" />}
         {error && <Banner text={error.message} type="error" />}
         {delayedLoading && <ActivityIndicator />}
-        <SpotlightButton
-          text="Next"
+        <Button
           onPress={async () => {
             if (!signUpSchema.safeParse({ phoneNumber: `1${rawPhoneNumber}` }).success) {
               setIsInvalidPhoneNumber(true);
@@ -129,14 +129,11 @@ export default function PhoneNumberStep({
 
             onSubmit(`1${rawPhoneNumber}`);
           }}
-          style={{
-            width: '100%',
-          }}
-          textStyle={{
-            textAlign: 'center',
-          }}
+          className="w-full"
           disabled={rawPhoneNumber.length < 10 || isPending}
-        />
+        >
+          <UIText>Next</UIText>
+        </Button>
       </View>
     </KeyboardAvoidingView>
   );
