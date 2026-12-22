@@ -3,7 +3,7 @@ import type { UserProfileResponse } from '@spotlight/contracts';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Text } from '@/components/ui/text';
-import { IonIcon } from './icons';
+import { IonIcon } from '@/components/icons';
 
 export function ProfileSummary({ profile }: { profile: UserProfileResponse }) {
   const counts = [

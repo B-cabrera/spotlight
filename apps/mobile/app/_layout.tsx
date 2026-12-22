@@ -15,6 +15,7 @@ import { Banner } from '../components/Banner';
 import { View } from 'react-native';
 import { AuthProvider, useAuth } from '../auth/AuthProvider';
 import { queryClient } from '../fetcher/queryClient';
+import { useGetUserProfileQuery } from '../fetcher/queries/useGetUserProfileQuery';
 
 // Android resolves custom fonts by registered name and ignores fontWeight, so each weight gets its own family.
 const fonts = {
@@ -59,21 +60,28 @@ export default function RootLayout() {
   );
 }
 
-/** Signed-in users only reach the tabs; signed-out users only reach welcome, signup and login. */
+/** Each auth status only reaches its own screens. */
 function RootNavigator() {
-  const { status } = useAuth();
+  const { status, startProfileSetup } = useAuth();
+  const { data: profile } = useGetUserProfileQuery({ enabled: status === 'signedIn' });
+  const isMissingProfile = status === 'signedIn' && profile?.username === null;
+
+  useEffect(() => {
+    if (isMissingProfile) startProfileSetup();
+  }, [isMissingProfile, startProfileSetup]);
 
   // reading the stored session takes a moment; render nothing rather than flash the wrong screen
   if (status === 'loading') return null;
 
-  const signedIn = status === 'signedIn';
-
   return (
     <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={status === 'signedIn'}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={status === 'needsProfile'}>
+        <Stack.Screen name="complete-profile" />
+      </Stack.Protected>
+      <Stack.Protected guard={status === 'signedOut'}>
         <Stack.Screen name="index" />
         <Stack.Screen name="signup" />
         <Stack.Screen name="login" />

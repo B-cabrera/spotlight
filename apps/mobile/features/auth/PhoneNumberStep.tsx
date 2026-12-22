@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { useDelayedLoading } from '@/hooks/useDelayedLoading';
-import { DismissKeyboardView } from './DismissKeyboardView';
-import { StepHeader } from './StepHeader';
+import { DismissKeyboardView } from '@/components/DismissKeyboardView';
+import { StepHeader } from '@/components/StepHeader';
 import {
   formatNationalDigits,
   fromApiPhoneNumber,

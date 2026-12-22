@@ -1,6 +1,6 @@
 import { TouchableOpacity, View } from 'react-native';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { LabeledTextInput } from '@/components/LabeledTextInput';
+import { LabeledField } from '@/components/LabeledField';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 
@@ -26,14 +26,8 @@ const SnippetSubmission = ({ snippetFilename }: SnippetSubmissionProps) => {
         <FontAwesome name="file-photo-o" size={20} color="white" />
         <Text className="font-bold text-[14px]">Upload snippet photo</Text>
       </TouchableOpacity>
-      <LabeledTextInput label="Song" onTextChange={() => null} maxLength={10} />
-      <LabeledTextInput
-        label="Caption"
-        onTextChange={() => null}
-        maxLength={150}
-        multiline={true}
-        numberOfLines={3}
-      />
+      <LabeledField label="Song" maxLength={10} />
+      <LabeledField label="Caption" maxLength={150} multiline />
       <Button className="w-full">
         <Text>Post</Text>
       </Button>

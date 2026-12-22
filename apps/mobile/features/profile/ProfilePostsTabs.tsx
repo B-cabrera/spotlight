@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MaterialIcon } from './icons';
+import { MaterialIcon } from '@/components/icons';
 
 export function ProfilePostsTabs() {
   const [tab, setTab] = useState('snippets');

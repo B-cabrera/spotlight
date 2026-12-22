@@ -2,7 +2,10 @@ import { View, type TextInputProps } from 'react-native';
 import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 
-type LabeledFieldProps = Pick<TextInputProps, 'value' | 'onChangeText' | 'multiline'> & {
+type LabeledFieldProps = Pick<
+  TextInputProps,
+  'value' | 'onChangeText' | 'multiline' | 'maxLength'
+> & {
   label: string;
   error?: string;
 };
