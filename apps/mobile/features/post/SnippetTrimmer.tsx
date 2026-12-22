@@ -1,5 +1,4 @@
-import { View, Text, Pressable } from 'react-native';
-import { TERTIARY_COLOR } from '@/globalStyles';
+import { View, Pressable } from 'react-native';
 import { ScrollView } from 'react-native';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Dimensions } from 'react-native';
@@ -8,7 +7,7 @@ import AudioTrimmerRectangle from './AudioTrimmerRectangle';
 import { debounce } from 'radash';
 import Feather from '@expo/vector-icons/Feather';
 import { Button } from '@/components/ui/button';
-import { Text as UIText } from '@/components/ui/text';
+import { Text } from '@/components/ui/text';
 
 type SnippetTrimmerProps = {
   player: AudioPlayer;
@@ -53,51 +52,21 @@ export default function SnippetTrimmer({
   }, [startTime]);
 
   return (
-    <View style={{ flex: 1, justifyContent: 'space-around' }}>
-      <View style={{ paddingHorizontal: 20 }}>
-        <Text
-          style={{
-            fontSize: 32,
-            letterSpacing: 2,
-            fontFamily: 'Montserrat-SemiBold',
-            color: TERTIARY_COLOR,
-          }}
-        >
+    <View className="flex-1 justify-around">
+      <View className="px-5">
+        <Text className="font-semibold text-[32px] tracking-[2px]">
           Audio too long, choose the best 15 seconds!
         </Text>
       </View>
       <View>
-        <Text
-          style={{
-            fontSize: 40,
-            letterSpacing: 2,
-            fontFamily: 'Montserrat-SemiBold',
-            color: TERTIARY_COLOR,
-            textAlign: 'center',
-          }}
-        >
+        <Text className="text-center font-semibold text-[40px] tracking-[2px]">
           {formatTime(startTime)}
         </Text>
-        <Text
-          style={{
-            fontSize: 20,
-            letterSpacing: 2,
-            fontFamily: 'Montserrat-SemiBold',
-            color: TERTIARY_COLOR,
-            textAlign: 'center',
-          }}
-        >
+        <Text className="text-center font-semibold text-[20px] tracking-[2px]">
           {formatTime(player.currentTime)}
         </Text>
       </View>
-      <View
-        style={{
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 60,
-        }}
-      >
+      <View className="w-full items-center gap-[60px]">
         <Pressable
           onPress={() => {
             if (player.playing) {
@@ -114,15 +83,7 @@ export default function SnippetTrimmer({
             <Feather name="play-circle" size={60} color="white" />
           )}
         </Pressable>
-        <View
-          style={{
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'center',
-            gap: 20,
-          }}
-        >
+        <View className="w-full flex-row justify-center gap-5">
           <Button
             onPress={() => {
               player.pause();
@@ -130,7 +91,7 @@ export default function SnippetTrimmer({
               trimSnippet(startTime, startTime + SNIPPET_LENGTH_IN_SECONDS);
             }}
           >
-            <UIText>Trim</UIText>
+            <Text>Trim</Text>
           </Button>
           <Button
             onPress={() => {
@@ -140,11 +101,11 @@ export default function SnippetTrimmer({
             }}
             variant="tertiary"
           >
-            <UIText>Back</UIText>
+            <Text>Back</Text>
           </Button>
         </View>
       </View>
-      <View style={{ display: 'flex', alignItems: 'center', height: '10%', width: '100%' }}>
+      <View className="h-[10%] w-full items-center">
         <ScrollView
           showsHorizontalScrollIndicator={false}
           horizontal={true}
@@ -161,27 +122,14 @@ export default function SnippetTrimmer({
             player.pause();
           }}
         >
-          <View
-            style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: BLIP_GAP }}
-          >
+          <View className="flex-row items-center" style={{ gap: BLIP_GAP }}>
             {Array.from({ length: duration }, (_, i) => (
               <Fragment key={i}>
                 <View
-                  style={{
-                    height: '30%',
-                    backgroundColor: TERTIARY_COLOR,
-                    borderRadius: 5,
-                    width: blipWidth,
-                  }}
+                  className="h-[30%] rounded-[5px] bg-foreground"
+                  style={{ width: blipWidth }}
                 />
-                <View
-                  style={{
-                    height: '50%',
-                    backgroundColor: TERTIARY_COLOR,
-                    borderRadius: 5,
-                    width: blipWidth,
-                  }}
-                />
+                <View className="h-1/2 rounded-[5px] bg-foreground" style={{ width: blipWidth }} />
               </Fragment>
             ))}
           </View>

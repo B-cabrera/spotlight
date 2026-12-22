@@ -85,12 +85,8 @@ export default [
     },
   },
   {
-    // TODO: back to errors once Phase 5 rebuilds the post screens
-    files: ['apps/mobile/app/(tabs)/post/**'],
-    rules: {
-      'no-restricted-syntax': 'warn',
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/use-memo': 'warn',
-    },
+    // The trimmer is due for a redesign; its audio replay effects are left as they are until then
+    files: ['apps/mobile/features/post/SnippetTrimmer.tsx'],
+    rules: { 'react-hooks/use-memo': 'warn' },
   },
 ];
