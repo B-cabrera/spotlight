@@ -79,15 +79,7 @@ export async function completeUserProfile(auth: AuthLocals, values: CompleteProf
       return pfpSignedUrlInfo;
     });
   } catch (error) {
-    if (error instanceof postgres.PostgresError) {
-      if (error.code === '23505') {
-        // username is taken
-        return SpotlightError.fromStatusCodeAndMessage(
-          StatusCodes.CONFLICT,
-          'Username is already in use.',
-        );
-      }
-    }
+    if (isUniqueViolation(error)) return usernameTakenError();
 
     if (error instanceof SpotlightError) return error;
 
@@ -96,6 +88,17 @@ export async function completeUserProfile(auth: AuthLocals, values: CompleteProf
 
     return SpotlightError.fromMessage((error as Error).message);
   }
+}
+
+function isUniqueViolation(error: unknown) {
+  return error instanceof postgres.PostgresError && error.code === '23505';
+}
+
+function usernameTakenError() {
+  return SpotlightError.fromStatusCodeAndMessage(
+    StatusCodes.CONFLICT,
+    'Username is already in use.',
+  );
 }
 
 export async function getProfile(auth: AuthLocals) {
@@ -229,6 +232,8 @@ export async function editProfile(auth: AuthLocals, values: EditProfileRequest) 
       }
     });
   } catch (error) {
+    if (isUniqueViolation(error)) return usernameTakenError();
+
     if (error instanceof SpotlightError) return error;
 
     return SpotlightError.fromMessage((error as Error).message);
