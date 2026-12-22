@@ -1,4 +1,4 @@
-import { isAuthApiError } from '@supabase/supabase-js';
+import { AuthError, isAuthApiError } from '@supabase/supabase-js';
 import { createAuthClient } from '../db/supabase/supabase.ts';
 import { StatusCodes } from 'http-status-codes';
 import { checkIfUserExists } from '../repos/auth.repo.ts';
@@ -22,12 +22,66 @@ const SESSION_OVER_STATUSES = new Set<number>([
   StatusCodes.FORBIDDEN,
 ]);
 
+export const AUTH_ERROR_MESSAGES = {
+  invalidCode: 'That code is wrong or has expired. Check it or go back to get a new one.',
+  rateLimited: 'Too many attempts. Please wait a minute and try again.',
+  invalidPhoneNumber: "That phone number doesn't look right. Check it and try again.",
+  smsFailed: "We couldn't text that number. Check it and try again.",
+  userNotFound: 'No account uses this phone number. Sign up instead.',
+  unexpected: 'Something went wrong. Please try again.',
+} as const;
+
+type AuthFlow = 'signup' | 'verify' | 'login';
+type AuthErrorResponse = { status: number; message: string };
+
+/**
+ * Turns a Supabase auth error into a stable status and message for the app. Supabase's own
+ * messages (e.g. "Token has expired or is invalid") are logged, never sent.
+ */
+export function toAuthErrorResponse(error: AuthError, flow: AuthFlow): AuthErrorResponse {
+  const { code, status } = error;
+
+  if (status === StatusCodes.TOO_MANY_REQUESTS || code?.startsWith('over_')) {
+    return { status: StatusCodes.TOO_MANY_REQUESTS, message: AUTH_ERROR_MESSAGES.rateLimited };
+  }
+
+  if (flow === 'verify' && (code === 'otp_expired' || status === StatusCodes.FORBIDDEN)) {
+    return { status: StatusCodes.BAD_REQUEST, message: AUTH_ERROR_MESSAGES.invalidCode };
+  }
+
+  // with shouldCreateUser: false, Supabase answers 422 otp_disabled for an unknown number
+  if (
+    flow === 'login' &&
+    (code === 'otp_disabled' ||
+      code === 'user_not_found' ||
+      status === StatusCodes.UNPROCESSABLE_ENTITY)
+  ) {
+    return { status: StatusCodes.NOT_FOUND, message: AUTH_ERROR_MESSAGES.userNotFound };
+  }
+
+  if (code === 'validation_failed') {
+    return {
+      status: StatusCodes.BAD_REQUEST,
+      message:
+        flow === 'verify'
+          ? AUTH_ERROR_MESSAGES.invalidCode
+          : AUTH_ERROR_MESSAGES.invalidPhoneNumber,
+    };
+  }
+
+  if (code === 'sms_send_failed') {
+    return { status: StatusCodes.BAD_REQUEST, message: AUTH_ERROR_MESSAGES.smsFailed };
+  }
+
+  return { status: StatusCodes.INTERNAL_SERVER_ERROR, message: AUTH_ERROR_MESSAGES.unexpected };
+}
+
 export const signUserUp: ApiHandler<never, SignUpRequest> = async (req, res) => {
   const { phoneNumber } = req.body;
   const userExists = await checkIfUserExists(phoneNumber);
 
   if (userExists instanceof Error) {
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(userExists.message);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(AUTH_ERROR_MESSAGES.unexpected);
     return;
   }
 
@@ -41,13 +95,8 @@ export const signUserUp: ApiHandler<never, SignUpRequest> = async (req, res) => 
 
   if (error) {
     LOGGER.error(`Error sending signup OTP: ${error.message}`);
-
-    if (error.status) {
-      res.status(error.status).json(error.message);
-      return;
-    }
-
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(error.message);
+    const { status, message } = toAuthErrorResponse(error, 'signup');
+    res.status(status).json(message);
     return;
   }
 
@@ -65,18 +114,14 @@ export const verifyOTP: ApiHandler<SessionResponse, VerifyOTPRequest> = async (r
 
   if (error) {
     LOGGER.error(`Error verifying OTP: ${error.message}`);
-
-    if (error.status) {
-      res.status(error.status).json(error.message);
-      return;
-    }
-
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(error.message);
+    const { status, message } = toAuthErrorResponse(error, 'verify');
+    res.status(status).json(message);
     return;
   }
 
   if (!data.session || !data.user) {
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json('Error verifying OTP.');
+    LOGGER.error('Verifying OTP returned no session');
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(AUTH_ERROR_MESSAGES.unexpected);
     return;
   }
 
@@ -99,13 +144,9 @@ export const logUserIn: ApiHandler<never, LoginRequest> = async (req, res) => {
   });
 
   if (error) {
-    if (error.status) {
-      // supabase sends 422 here if user doesn't exist
-      res.status(error.status).json(error.status == 422 ? "User doesn't exist." : error.message);
-      return;
-    }
-
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json(error.message);
+    LOGGER.error(`Error sending login OTP: ${error.message}`);
+    const { status, message } = toAuthErrorResponse(error, 'login');
+    res.status(status).json(message);
     return;
   }
 
