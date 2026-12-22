@@ -12,12 +12,15 @@ import { clearTokens, retrieveToken } from '../fetcher/tokenService';
 import { setSessionExpiredHandler } from '../fetcher/fetcher';
 import { logout } from '../fetcher/fetches';
 
-export type AuthStatus = 'loading' | 'signedIn' | 'signedOut';
+/** `needsProfile`: signed in, but signup stopped before a username was saved. */
+export type AuthStatus = 'loading' | 'signedOut' | 'needsProfile' | 'signedIn';
 
 type AuthContextValue = {
   status: AuthStatus;
-  /** Call once a verified session's tokens are saved. */
+  /** Call once a verified session's tokens are saved and the profile is set up. */
   signIn: () => void;
+  /** Call for a verified session whose profile isn't set up yet. */
+  startProfileSetup: () => void;
   /** Revokes the session on the server (best effort), then signs out on this device. */
   signOut: () => Promise<void>;
   /** Signs out on this device only, for when the server session is already gone. */
@@ -52,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       signIn: () => setStatus('signedIn'),
+      startProfileSetup: () => setStatus('needsProfile'),
       signOut: async () => {
         try {
           await logout();

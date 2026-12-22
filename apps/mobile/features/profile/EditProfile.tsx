@@ -6,12 +6,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { Banner } from '@/components/Banner';
-import { MultiSelectChipsInput } from '@/components/MultiSelectChipsInput';
+import { MultiSelectInput } from '@/components/MultiSelectInput';
 import { useEditProfileMutation } from '@/fetcher/mutations/useEditProfileMutation';
 import { useUpdateProfilePictureMutation } from '@/fetcher/mutations/useUpdateProfilePictureMutation';
 import { useGetGenrePreferencesQuery } from '@/fetcher/queries/useGetGenrePreferencesQuery';
-import { FeatherIcon, IonIcon } from './icons';
-import { LabeledField } from './LabeledField';
+import { FeatherIcon, IonIcon } from '@/components/icons';
+import { LabeledField } from '@/components/LabeledField';
 import {
   draftFromProfile,
   getProfileChanges,
@@ -154,11 +154,11 @@ function EditProfileForm({ onClose, profile, genrePreferences }: EditProfileForm
           error={errors?.bio}
           multiline
         />
-        <MultiSelectChipsInput
-          placeholderText="What are your preferred genres?"
-          items={genrePreferences.map(({ genre }) => ({ value: genre }))}
-          selectedItems={draft.genres}
-          onItemSelect={(genres) => updateDraft({ genres })}
+        <MultiSelectInput
+          placeholder="What are your preferred genres?"
+          options={genrePreferences.map(({ genre }) => genre)}
+          selected={draft.genres}
+          onChange={(genres) => updateDraft({ genres })}
         />
         {errors?.genrePreferences && (
           <Text className="font-light text-[13px] text-destructive">{errors.genrePreferences}</Text>

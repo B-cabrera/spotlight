@@ -40,7 +40,7 @@ export default [
   },
   {
     // UI code reaches the API only through the query and mutation hooks
-    files: ['apps/mobile/{app,components,features,utils,util-screens,hooks}/**/*.{ts,tsx}'],
+    files: ['apps/mobile/{app,components,features,hooks}/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-globals': ['error', 'fetch'],
       'no-restricted-imports': [

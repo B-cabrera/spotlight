@@ -7,6 +7,7 @@ export const useCompleteProfileMutation = () => {
 
   return useMutation({
     mutationFn: completeProfile,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.me.all }),
+    // reset, not invalidate: a cached profile without a username would reopen profile setup
+    onSuccess: () => queryClient.resetQueries({ queryKey: queryKeys.me.all }),
   });
 };

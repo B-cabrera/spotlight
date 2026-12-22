@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { typeErrors } from './messages';
 
+export const BIO_MAX_LENGTH = 100;
+
 export const bioSchema = z
   .string({ error: 'Bio must be a string.' })
-  .max(100, 'Bio must be no longer than 100 characters.')
+  .max(BIO_MAX_LENGTH, `Bio must be no longer than ${BIO_MAX_LENGTH} characters.`)
   .optional();
 
 export const completeProfileSchema = z.object({

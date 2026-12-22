@@ -4,12 +4,11 @@ import { useLoginMutation } from '@/fetcher/mutations/useLoginMutation';
 import { useSignUpWithPhoneNumberMutation } from '@/fetcher/mutations/useSignUpWithPhoneNumberMutation';
 import { useVerifyOtpMutation } from '@/fetcher/mutations/useVerifyOtpMutation';
 import { LoginScreen } from '../LoginScreen';
-import SignUpScreen from '@/app/signup';
+import { SignUpScreen } from '@/features/signup/SignUpScreen';
 
 jest.mock('expo-router', () => ({ router: { back: jest.fn() } }));
-jest.mock('@/auth/AuthProvider', () => ({ useAuth: () => ({ signIn: jest.fn() }) }));
-jest.mock('@/fetcher/queries/useGenresQuery', () => ({
-  useGenresQuery: () => ({ data: undefined, error: null, isLoading: false, refetch: jest.fn() }),
+jest.mock('@/auth/AuthProvider', () => ({
+  useAuth: () => ({ signIn: jest.fn(), startProfileSetup: jest.fn() }),
 }));
 jest.mock('@/fetcher/mutations/useLoginMutation');
 jest.mock('@/fetcher/mutations/useSignUpWithPhoneNumberMutation');

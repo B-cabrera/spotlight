@@ -6,8 +6,8 @@ import { Text } from '@/components/ui/text';
 import { useVerifyOtpMutation } from '@/fetcher/mutations/useVerifyOtpMutation';
 import { useDelayedLoading } from '@/hooks/useDelayedLoading';
 import { CodeInput } from './CodeInput';
-import { DismissKeyboardView } from './DismissKeyboardView';
-import { StepHeader } from './StepHeader';
+import { DismissKeyboardView } from '@/components/DismissKeyboardView';
+import { StepHeader } from '@/components/StepHeader';
 
 const CODE_LENGTH = 6;
 
