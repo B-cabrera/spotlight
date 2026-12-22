@@ -17,7 +17,10 @@ export function PostScreen() {
   const [isValidating, setIsValidating] = useState(false);
   const [step, setStep] = useState<Step>('UPLOAD');
   const { delayedLoading } = useDelayedLoading(isValidating);
-  const player = useAudioPlayer(null, { updateInterval: 100 });
+  // A new source creates a new player, so every pick starts unloaded and reports its own load
+  const player = useAudioPlayer(snippetFile ? { uri: snippetFile.uri } : null, {
+    updateInterval: 100,
+  });
   // The trimmer reads player.currentTime, so this keeps the screen re-rendering during playback
   const status = useAudioPlayerStatus(player);
   const validatingRef = useRef(false);
@@ -33,6 +36,7 @@ export function PostScreen() {
       validatingRef.current = false;
       setIsValidating(false);
       if (update.duration < MIN_DURATION_IN_SECONDS) {
+        setSnippetFile(null);
         Toast.show({
           type: 'error',
           text1: 'Snippet is too short! The people need to hear at least 15 secs of your work!',
@@ -48,7 +52,6 @@ export function PostScreen() {
     setSnippetFile(file);
     setIsValidating(true);
     validatingRef.current = true;
-    player.replace({ uri: file.uri });
   }
 
   return <Screen>{renderStep()}</Screen>;
